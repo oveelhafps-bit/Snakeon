@@ -443,6 +443,9 @@ body.land #dpad [data-d="2"]{grid-area:3/2}
 #hint small{font-size:14px;color:var(--mut);font-weight:500}
 .tut.none{display:none}
 body.duelgame .hst{visibility:hidden}
+body.freegame #hud{padding-bottom:10px;background:linear-gradient(rgba(4,24,14,.6),rgba(4,24,14,.32) 70%,transparent)}
+body.freegame .stk .sb{background:radial-gradient(circle,rgba(0,0,0,.2) 0 55%,rgba(0,0,0,.4))}
+body.freegame .hsc small{color:#e4f3dc}
 </style>
 <div id="hud" aria-live="off">
   <div class="h1r">
@@ -1324,6 +1327,7 @@ function stickGeom() {
 function gameArea() {
   let top = $('#hud').offsetHeight + (LAND ? 12 : 6);
   const free = G && G.free, dp = S.set.ctrl === 'dpad' && !free && !AREA_DUEL, stk = stickWanted(free);
+  if (free) return { x: 0, y: 0, w: W, h: H }; // modos livres: o mapa ocupa a tela toda e os controles ficam por cima
   if (AREA_DUEL && !LAND) top += 2 * stickR() + 22;
   let left = Math.max(10, SA.l + 6), right = Math.max(10, SA.r + 6), bottom = SA.b + 12;
   if (LAND) { // deitado: placar em cima; setas ou joystick numa lateral, turbo na outra
@@ -2949,6 +2953,7 @@ function ffx(name, d) {
 function layoutFree() {
   const a = gameArea();
   L.bx = a.x; L.by = a.y; L.bw = a.w; L.bh = a.h; L.pad = 0;
+  L.top = $('#hud').offsetHeight + 6; // ranking e minimapa ficam abaixo do placar
   L.cell = Math.round(clamp(Math.min(a.w, a.h) / 15, 18, 30) * DPR) / DPR;
 }
 function freePattern(cell) {
@@ -3038,7 +3043,7 @@ function drawLiveRank(g) {
   if (!rows.length) return;
   let show = rows.slice(0, 5).map((s, i) => [i + 1, s]);
   if (me >= 5) show[4] = [me + 1, rows[me]];
-  const c = ctx, rh = 19, w = 150, x = L.bx + 8, y = L.by + 8, h = 24 + show.length * rh + 5;
+  const c = ctx, rh = 19, w = 150, x = L.bx + Math.max(10, SA.l + 4), y = L.by + (L.top || 8), h = 24 + show.length * rh + 5;
   c.save();
   c.fillStyle = 'rgba(0,0,0,.42)'; roundRect(c, x, y, w, h, 10); c.fill();
   c.textBaseline = 'middle'; c.textAlign = 'left';
@@ -3056,7 +3061,7 @@ function drawLiveRank(g) {
   c.restore();
 }
 function drawMinimap(g) {
-  const wide = FW > FH, k = Math.min((wide ? 110 : 64) / FW, (wide ? 64 : 100) / FH), m = FW * k, mh = FH * k, x = L.bx + L.bw - m - 8, y = L.by + 8, cell = L.cell;
+  const wide = FW > FH, k = Math.min((wide ? 110 : 64) / FW, (wide ? 64 : 100) / FH), m = FW * k, mh = FH * k, x = L.bx + L.bw - m - Math.max(10, SA.r + 4), y = L.by + (L.top || 8), cell = L.cell;
   ctx.fillStyle = 'rgba(0,0,0,.35)'; roundRect(ctx, x, y, m, mh, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
   const vw = L.bw / cell * k, vh = L.bh / cell * k;
