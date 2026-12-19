@@ -443,6 +443,8 @@ body.land #dpad [data-d="2"]{grid-area:3/2}
 #hint small{font-size:14px;color:var(--mut);font-weight:500}
 .tut.none{display:none}
 body.duelgame .hst{visibility:hidden}
+#hlen{display:inline-block}
+#hlen.bump{animation:bump .3s ease-out;color:#ff9a9a}
 body.freegame #hud{padding-bottom:10px;background:linear-gradient(rgba(4,24,14,.6),rgba(4,24,14,.32) 70%,transparent)}
 body.freegame .stk .sb{background:radial-gradient(circle,rgba(0,0,0,.2) 0 55%,rgba(0,0,0,.4))}
 body.freegame .hsc small{color:#e4f3dc}
@@ -763,8 +765,8 @@ const Hap = (() => {
 /* ---------- modos, velocidades, skins, cenários, conquistas ---------- */
 const MODES = [
   { id: 'classico', name: 'Clássico', desc: 'O original: bateu na parede, acabou. Fica mais rápida a cada fruta.', wrap: false, power: false, speedUp: true, fruits: 1 },
-  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Empurre o joystick até o fim para o turbo.', free: true, power: true, boss: true, bots: 9, fruits: 90 },
-  { id: 'royale', name: 'Zona que fecha', desc: 'Onze cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 11, fruits: 80 },
+  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Empurre o joystick até o fim para o turbo.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
+  { id: 'royale', name: 'Zona que fecha', desc: 'Dezesseis cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 15, fruits: 100 },
   { id: 'infinito', name: 'Sem bordas', desc: 'Atravesse as bordas e saia do outro lado. Com poderes!', wrap: true, power: true, speedUp: true, fruits: 1 },
   { id: 'labirinto', name: 'Labirinto', desc: 'Desvie dos muros e use os portais. Mapa novo a cada partida.', wrap: true, maze: true, power: true, speedUp: true, fruits: 1 },
   { id: 'tempo', name: 'Contra o tempo', desc: '60 segundos para comer tudo. Relógios dão tempo extra.', wrap: true, power: true, timer: 60, speedUp: false, fruits: 2 },
@@ -837,7 +839,7 @@ const ACHS = [
   { id: 'games25', name: 'Veterana', desc: 'Jogue 25 partidas', goal: 25, coins: 60, p: s => s.games }
 ];
 const BOT_NAMES = ['Sucuri', 'Jiboia', 'Naja', 'Cascavel', 'Mamba', 'Píton', 'Jararaca', 'Surucucu'];
-const FREE_NAMES = BOT_NAMES.concat(['Coral', 'Urutu', 'Caninana', 'Anaconda', 'Víbora', 'Cipó']);
+const FREE_NAMES = BOT_NAMES.concat(['Coral', 'Urutu', 'Caninana', 'Anaconda', 'Víbora', 'Cipó', 'Boipeva', 'Muçurana', 'Dormideira', 'Jararacuçu']);
 const MISSIONS = [
   { id: 'fruits', txt: 'Coma 40 frutas', goal: 40, coins: 40 },
   { id: 'games', txt: 'Jogue 5 partidas', goal: 5, coins: 30 },
@@ -2555,7 +2557,7 @@ function openHelp() {
     + `<div><p><b>Controles:</b> ${esc(ctrlNote(S.set.ctrl))} No computador, use as setas ou W A S D.</p></div>`
     + '<div><p><b>Em pé ou deitado:</b> vire o celular de lado para jogar deitado. Se a rotação estiver travada, toque no botão de girar no menu. Em Ajustes dá para deixar a tela sempre em pé ou sempre deitada.</p></div>'
     + items.map(t => `<div><canvas data-it="${t}" aria-hidden="true"></canvas><span><b>${esc(ITEM_INFO[t].name)}</b><span>${esc(ITEM_INFO[t].txt)}</span></span></div>`).join('')
-    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, empurre até o anel de fora ou segure o botão Turbo. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
+    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, empurre até o anel de fora ou segure o botão Turbo. O turbo gasta um pouco do seu tamanho, que fica no chão como comida, e só funciona com tamanho acima de 6. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
     + '<div><p><b>Combo:</b> coma uma coisa atrás da outra, rapidinho, para multiplicar os pontos até ×5.</p></div>'
     + '<div><p><b>Velocidade:</b> Lenta vale ×1, Normal ×2 e Rápida ×3 nos pontos.</p></div>'
     + '<div><p><b>Moedas:</b> cada partida rende moedas pelos pontos feitos. Use em Visual para liberar skins novas.</p></div>';
@@ -2643,7 +2645,7 @@ function fRespawn(g, s, first) {
   const p = g.snakes[0];
   for (let k = 0; k < 40; k++) {
     const x = rnd(g.z[0] + 5, g.z[2] - 5), y = rnd(g.z[1] + 5, g.z[3] - 5);
-    if (p !== s && p.alive && (p.x - x) ** 2 + (p.y - y) ** 2 < 120) continue;
+    if (p !== s && p.alive && (p.x - x) ** 2 + (p.y - y) ** 2 < (first ? 230 : 150)) continue;
     if (!fClear(g, x, y, 4, s)) continue;
     fPlace(s, x, y, Math.atan2(FH / 2 - y, FW / 2 - x) + rnd(-0.8, 0.8), first ? rnd(6, 15) : 6);
     s.ghost = first ? 0 : 1600;
@@ -2686,6 +2688,7 @@ function createFreeGame(speed, modeId) {
   for (let i = 0; i < (m.bots || 4); i++) {
     const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square)) || pick(SKINS.filter(s => !s.square)); used.add(sk.id);
     const b = fSnake(i + 1, true, names[i], sk.id);
+    b.agg = Math.random(); // cada robô tem um jeito: uns só comem, outros caçam
     g.snakes.push(b); fRespawn(g, b, true);
   }
   for (let i = 0; i < m.fruits; i++) fAddFood(g, 'fruit');
@@ -2705,21 +2708,28 @@ function fMove(g, s, sec) {
   let ax = s.pts[0], ay = s.pts[1], d = Math.hypot(s.x - ax, s.y - ay);
   while (d >= FSEG) { const k = FSEG / d; ax += (s.x - ax) * k; ay += (s.y - ay) * k; s.pts.unshift(ax, ay); d -= FSEG; }
   if (boosting) {
-    s.len = Math.max(6, s.len - 0.55 * sec);
+    const l0 = Math.round(s.len);
+    s.len = Math.max(6, s.len - 0.9 * sec); // turbo gasta tamanho: 0,9 por segundo, e é isso que cai no chão
+    if (!s.bot && Math.round(s.len) < l0) bump('hlen');
     s.dropT += sec;
-    if (s.dropT > 0.35 && g.foods.length < 320) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
+    if (s.dropT > 0.28 && g.foods.length < 400) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
   }
   const need = (Math.ceil(s.len / FSEG) + 2) * 2;
   if (s.pts.length > need) s.pts.length = need;
   fSync(s);
 }
 function fDanger(g, s, a) {
-  const zm = g.royale ? 1.6 : 0.9; // a zona anda: os robôs guardam mais distância dela
-  for (const dd of [1.0, 2.0, 3.2]) {
-    const px = s.x + Math.cos(a) * dd, py = s.y + Math.sin(a) * dd;
+  const zm = g.royale ? 2 : 1.4; // margem da parede (a zona anda, então lá é maior)
+  const far = s.boost && s.len > 6 ? 1.9 : 1; // no turbo a curva é mais aberta: olha mais longe
+  for (const dd of [0.8, 1.6, 2.4, 3.3]) {
+    const px = s.x + Math.cos(a) * dd * far, py = s.y + Math.sin(a) * dd * far;
     if (px < g.z[0] + zm || py < g.z[1] + zm || px > g.z[2] - zm || py > g.z[3] - zm) return (4.2 - dd) / 3.2;
-    const P = g.snakes[0];
-    if (s.bot && P.alive && !P.bot) for (const k of [0.8, 1.8, 2.8]) { const hx = P.x + Math.cos(P.ang) * k, hy = P.y + Math.sin(P.ang) * k; if ((hx - px) ** 2 + (hy - py) ** 2 < 1.4) return 0.6 * (4.2 - dd) / 3.2; } // não corta na frente da pessoa
+    // para onde as outras cabeças vão estar: não cruza na frente de quem vem vindo (só de quem ele está caçando)
+    if (s.bot) for (const o of g.snakes) {
+      if (o === s || !o.alive || o.ghost > 0 || o.id === s.prey) continue;
+      const ob = o.boost && o.len > 6 ? 1.8 : 1, hx = o.x + Math.cos(o.ang) * dd * 0.9 * ob, hy = o.y + Math.sin(o.ang) * dd * 0.9 * ob;
+      if ((hx - px) ** 2 + (hy - py) ** 2 < 1.5) return 0.8 * (4.2 - dd) / 3.2;
+    }
     for (const o of g.snakes) {
       if (o === s || !o.alive || o.ghost > 0) continue;
       if (px < o.bb[0] - 1 || px > o.bb[1] + 1 || py < o.bb[2] - 1 || py > o.bb[3] + 1) continue;
@@ -2734,7 +2744,7 @@ function fThink(g, s) {
   for (const f of g.foods) {
     if (!isFood(f.t)) continue;
     if (g.royale && (f.x < g.z[0] + 2 || f.x > g.z[2] - 2 || f.y < g.z[1] + 2 || f.y > g.z[3] - 2)) continue;
-    const d = (f.x - s.x) ** 2 + (f.y - s.y) ** 2 - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.rest ? 4 : 0);
+    const d = (f.x - s.x) ** 2 + (f.y - s.y) ** 2 - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.rest ? 12 : 0);
     if (d < bd) { bd = d; tx = f.x; ty = f.y; }
   }
   if (tx === undefined || bd > 220) {
@@ -2742,15 +2752,36 @@ function fThink(g, s) {
     tx = s.wx; ty = s.wy;
   }
   if (g.royale && (s.x < g.z[0] + 4 || s.x > g.z[2] - 4 || s.y < g.z[1] + 4 || s.y > g.z[3] - 4)) { tx = (g.z[0] + g.z[2]) / 2; ty = (g.z[1] + g.z[3]) / 2; } // perto da borda: volta para o meio
-  const want = Math.atan2(ty - s.y, tx - s.x), blind = Math.random() < [0.06, 0.03, 0.012][g.speed];
-  let best = s.ang, bs = -1e9;
-  for (const off of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5]) {
-    const a = s.ang + off, dz = blind ? 0 : fDanger(g, s, a);
-    const sc = -Math.abs(fang(a - want)) - dz * 8 - Math.abs(off) * 0.05;
-    if (sc > bs) { bs = sc; best = a; }
+  // malandragem: os mais atrevidos escolhem uma cobra por perto e passam na frente dela para fechar o caminho
+  const mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0);
+  let prey = s.prey !== undefined && g.time < (s.huntUntil || 0) ? g.snakes.find(o => o.id === s.prey && o.alive && !(o.ghost > 0)) : null;
+  if (!prey && s.len > 9 && g.time > 7000 && Math.random() < 0.02 * mean) { // nos primeiros segundos ninguém caça
+    let pd = 170;
+    for (const o of g.snakes) { if (o === s || !o.alive || o.ghost > 0 || o.boss) continue; const d2 = (o.x - s.x) ** 2 + (o.y - s.y) ** 2; if (d2 > 9 && d2 < pd) { pd = d2; prey = o; } }
+    if (prey) { s.prey = prey.id; s.huntUntil = g.time + rnd(1800, 3200); }
   }
-  s.tgt = best;
-  if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && !fDanger(g, s, s.ang)) s.boostUntil = g.time + 700;
+  let hunting = false;
+  if (prey) {
+    const dist = Math.hypot(prey.x - s.x, prey.y - s.y), lead = 1.8 + dist * 0.45;
+    tx = clamp(prey.x + Math.cos(prey.ang) * lead, g.z[0] + 2, g.z[2] - 2); ty = clamp(prey.y + Math.sin(prey.ang) * lead, g.z[1] + 2, g.z[3] - 2);
+    hunting = true;
+    if (dist > 16) s.huntUntil = 0;
+  }
+  const want = Math.atan2(ty - s.y, tx - s.x), blind = Math.random() < [0.05, 0.018, 0.006][g.speed];
+  let best = s.ang, bs = -1e9, bo = 0; const sweep = [0, 0];
+  for (const off of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5]) {
+    // virar muito para um lado passa pelas direções do meio: se elas são perigosas, a curva toda é
+    const a = s.ang + off, d0 = blind ? 0 : fDanger(g, s, a), side = off > 0 ? 1 : 0, dz = off ? Math.max(d0, sweep[side] * 0.9) : d0;
+    if (off) sweep[side] = Math.max(sweep[side], d0);
+    // perigo pesa mais que a vontade de comer, e ele não fica trocando de lado no meio da curva
+    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0);
+    if (sc > bs) { bs = sc; best = a; bo = off; }
+  }
+  s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
+  const clear = !fDanger(g, s, best);
+  if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
+  if (hunting && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
+  if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
 }
 function fCollide(g) {
@@ -2796,7 +2827,7 @@ function fKill(g, s) {
 function fConsume(g, s, f) {
   const t = f.t;
   if (isFood(t)) {
-    s.len += t === 'pellet' ? (f.small ? 0.15 : f.rest ? 0.5 : 0.35) : 1;
+    s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
     if (s.bot) { ffx('boteat', { g, f, s }); return; }
     g.combo = g.time - g.lastEat <= comboWindow(g) ? Math.min(5, g.combo + 1) : 1;
@@ -2833,7 +2864,7 @@ function fZone(g) {
 function fBoss(g) {
   const p = g.snakes[0];
   if (!p.alive || g.snakes.some(o => o.boss)) { g.nextBoss = g.time + 5000; return; }
-  const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, 'Chefão', 'ouro'); b.boss = true;
+  const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, 'Chefão', 'ouro'); b.boss = true; b.agg = 1;
   for (let k = 0; k < 40; k++) {
     const x = rnd(8, FW - 8), y = rnd(8, FH - 8), d = (p.x - x) ** 2 + (p.y - y) ** 2;
     if (d < 260 || d > 1400 || !fClear(g, x, y, 5, b)) continue;
