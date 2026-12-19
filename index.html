@@ -299,6 +299,9 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <div class="row col"><span class="lb">Joystick</span>
       <div class="seg" id="joyfix" role="group" aria-label="Tipo de joystick"><button data-v="1">Fixo no canto</button><button data-v="0">Onde eu tocar</button></div>
       <span class="note" id="joyfixnote" style="margin:2px"></span>
+      <span class="lb" style="margin-top:8px;font-size:15px">Sensibilidade do joystick</span>
+      <div class="seg" id="jsens" role="group" aria-label="Sensibilidade do joystick"><button data-v="baixa">Baixa</button><button data-v="media">Média</button><button data-v="alta">Alta</button></div>
+      <span class="note" style="margin:2px">Alta: um toque leve já vira, e a cobra faz curvas mais fechadas no Livre 360°.</span>
       <button class="btn ghost" id="bjedit" style="margin-top:6px"><svg class="i"><use href="#i-swipe"/></svg>Mudar lugar e tamanho</button>
     </div>
     <div class="row col"><span class="lb">Sensibilidade do deslize</span>
@@ -586,7 +589,7 @@ function defaultSave() {
   return {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
-    set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false },
+    set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media' },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [] },
     best: {}, scores: {}, ach: {}, updated: 0
   };
@@ -740,7 +743,7 @@ const Hap = (() => {
 /* ---------- modos, velocidades, skins, cenários, conquistas ---------- */
 const MODES = [
   { id: 'classico', name: 'Clássico', desc: 'O original: bateu na parede, acabou. Fica mais rápida a cada fruta.', wrap: false, power: false, speedUp: true, fruits: 1 },
-  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Empurre o joystick até o fim para o turbo.', free: true, power: true, bots: 4, fruits: 32 },
+  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Empurre o joystick até o fim para o turbo.', free: true, power: true, bots: 9, fruits: 90 },
   { id: 'infinito', name: 'Sem bordas', desc: 'Atravesse as bordas e saia do outro lado. Com poderes!', wrap: true, power: true, speedUp: true, fruits: 1 },
   { id: 'labirinto', name: 'Labirinto', desc: 'Desvie dos muros e use os portais. Mapa novo a cada partida.', wrap: true, maze: true, power: true, speedUp: true, fruits: 1 },
   { id: 'tempo', name: 'Contra o tempo', desc: '60 segundos para comer tudo. Relógios dão tempo extra.', wrap: true, power: true, timer: 60, speedUp: false, fruits: 2 },
@@ -812,6 +815,8 @@ const ACHS = [
   { id: 'games25', name: 'Veterana', desc: 'Jogue 25 partidas', goal: 25, coins: 60, p: s => s.games }
 ];
 const BOT_NAMES = ['Sucuri', 'Jiboia', 'Naja', 'Cascavel', 'Mamba', 'Píton', 'Jararaca', 'Surucucu'];
+const FREE_NAMES = BOT_NAMES.concat(['Coral', 'Urutu', 'Caninana', 'Anaconda', 'Víbora', 'Cipó']);
+const JSENS = { baixa: { dz: 0.32, turn: 4.0 }, media: { dz: 0.2, turn: 5.6 }, alta: { dz: 0.11, turn: 7.6 } };
 
 // mapas do Labirinto: borda com portais no meio de cada lado + desenho interno
 function mazeWalls(c, r, k) {
@@ -2387,7 +2392,7 @@ function renderSettings() {
   $('#joyfixnote').textContent = S.set.joyfix ? 'O joystick fica parado no canto esquerdo da tela; é só arrastar a bolinha. Em Mudar lugar e tamanho, dá para colocá-lo onde quiser.' : 'O joystick aparece onde você encostar o dedo.';
   $('#bjedit').hidden = !S.set.joyfix;
   $('#osidebox').hidden = S.set.orient !== 'land';
-  for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
+  for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
   $('#t-onehand').setAttribute('aria-pressed', !!S.set.onehand);
   $('#fctlnote').textContent = S.set.fctl === 'follow' ? 'A cobra vai na direção do seu dedo. Toque duas vezes e segure para o turbo.' : 'Arraste para virar. Empurre até o anel de fora para o turbo.';
   $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
@@ -2438,7 +2443,7 @@ function buildUI() {
   for (const k of ['sfx', 'music', 'vib', 'grid']) $('#t-' + k).addEventListener('click', () => toggleSet(k));
   for (const k of ['sfx', 'music', 'vib']) $('#q-' + k).addEventListener('click', () => toggleSet(k));
   for (const b of $$('#ctrl button')) b.addEventListener('click', () => { S.set.ctrl = b.dataset.c; save(); Snd.click(); renderSettings(); });
-  for (const id of ['sens', 'fctl', 'hand', 'orient', 'oside']) for (const b of $$('#' + id + ' button')) b.addEventListener('click', () => { S.set[id] = b.dataset.v; save(); Snd.click(); applyPrefs(); renderSettings(); });
+  for (const id of ['sens', 'fctl', 'hand', 'orient', 'oside', 'jsens']) for (const b of $$('#' + id + ' button')) b.addEventListener('click', () => { S.set[id] = b.dataset.v; save(); Snd.click(); applyPrefs(); renderSettings(); });
   $('#t-onehand').addEventListener('click', () => toggleSet('onehand'));
   for (const b of $$('#joyfix button')) b.addEventListener('click', () => { S.set.joyfix = b.dataset.v === '1'; save(); Snd.click(); applyPrefs(); renderSettings(); });
   $('#bjedit').onclick = () => { // abre o jogo parado, com o joystick pronto para arrastar
@@ -2464,7 +2469,7 @@ function buildUI() {
 }
 
 /* ---------- modo Livre 360°: movimento contínuo em qualquer direção, mapa grande e câmera ---------- */
-let FW = 34, FH = 58; // o mapa segue o formato da tela: em pé ou deitado
+let FW = 56, FH = 96; // o mapa segue o formato da tela: em pé ou deitado
 const FSEG = 0.2;
 const FSPEED = [4.6, 6.0, 7.4];
 const fang = d => ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
@@ -2529,7 +2534,7 @@ function fAddFood(g, t, extra) {
 }
 function createFreeGame(speed) {
   const m = modeById('livre');
-  if (LAND) { FW = 58; FH = 34; } else { FW = 34; FH = 58; }
+  if (LAND) { FW = 96; FH = 56; } else { FW = 56; FH = 96; }
   const g = {
     mode: 'livre', free: true, speed, cols: FW, rows: FH, wrap: false, zen: false, demo: false,
     obst: [], maze: -1, snakes: [], foods: [],
@@ -2541,9 +2546,9 @@ function createFreeGame(speed) {
   };
   const p = fSnake(0, false, 'Você', S.skin);
   g.snakes.push(p); fPlace(p, FW / 2, FH / 2 + 4, -Math.PI / 2, 5);
-  const names = BOT_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
+  const names = FREE_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
   for (let i = 0; i < (m.bots || 4); i++) {
-    const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square)); used.add(sk.id);
+    const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square)) || pick(SKINS.filter(s => !s.square)); used.add(sk.id);
     const b = fSnake(i + 1, true, names[i], sk.id);
     g.snakes.push(b); fRespawn(g, b, true);
   }
@@ -2553,7 +2558,7 @@ function createFreeGame(speed) {
 function fSpeed(g, s) { return FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1); }
 function fMove(g, s, sec) {
   const boosting = s.boost && s.len > 6, gh = s.ghost > 0 || (!s.bot && g.fx.ghost > 0);
-  const turn = 4.4 * (boosting ? 0.85 : 1) * sec;
+  const turn = (s.bot ? 4.4 : (JSENS[S.set.jsens] || JSENS.media).turn) * (boosting ? 0.85 : 1) * sec;
   s.ang = fang(s.ang + clamp(fang(s.tgt - s.ang), -turn, turn));
   const v = fSpeed(g, s) * sec;
   s.x += Math.cos(s.ang) * v; s.y += Math.sin(s.ang) * v;
@@ -2566,7 +2571,7 @@ function fMove(g, s, sec) {
   if (boosting) {
     s.len = Math.max(6, s.len - 0.55 * sec);
     s.dropT += sec;
-    if (s.dropT > 0.35 && g.foods.length < 170) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
+    if (s.dropT > 0.35 && g.foods.length < 320) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
   }
   const need = (Math.ceil(s.len / FSEG) + 2) * 2;
   if (s.pts.length > need) s.pts.length = need;
@@ -2847,8 +2852,32 @@ function renderFree(g, T, dt) {
   ctx.save(); ctx.translate(ox, oy); drawParts(ctx); ctx.restore();
   if (g.fx.slow > 0) { ctx.fillStyle = 'rgba(70,150,255,.08)'; ctx.fillRect(L.bx, L.by, L.bw, L.bh); }
   drawMinimap(g);
+  drawLiveRank(g);
   ctx.restore();
   ctx.restore();
+}
+// ranking ao vivo: as 5 maiores cobras; se você estiver fora, aparece na última linha com a sua posição
+function drawLiveRank(g) {
+  const rows = g.snakes.filter(s => s.alive).sort((a, b) => b.len - a.len), me = rows.findIndex(s => !s.bot);
+  if (!rows.length) return;
+  let show = rows.slice(0, 5).map((s, i) => [i + 1, s]);
+  if (me >= 5) show[4] = [me + 1, rows[me]];
+  const c = ctx, rh = 19, w = 132, x = L.bx + 8, y = L.by + 8, h = 24 + show.length * rh + 5;
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.42)'; roundRect(c, x, y, w, h, 10); c.fill();
+  c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.font = '600 11px Fredoka, ui-rounded, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.7)';
+  c.fillText('Ranking · ' + rows.length + ' cobras', x + 9, y + 13);
+  show.forEach(([pos, s], i) => {
+    const yy = y + 24 + i * rh + rh / 2, mine = !s.bot;
+    if (mine) { c.fillStyle = 'rgba(255,211,77,.2)'; roundRect(c, x + 4, yy - rh / 2 + 1, w - 8, rh - 2, 6); c.fill(); }
+    c.font = '600 13px Fredoka, ui-rounded, system-ui, sans-serif';
+    c.fillStyle = mine ? '#ffd34d' : 'rgba(255,255,255,.75)'; c.textAlign = 'right'; c.fillText(pos + 'º', x + 27, yy + 1);
+    c.fillStyle = skinById(s.skin).body[0]; c.beginPath(); c.arc(x + 37, yy, 4.5, 0, 6.283); c.fill();
+    c.fillStyle = mine ? '#ffd34d' : '#fff'; c.textAlign = 'left'; c.fillText(s.name, x + 46, yy + 1);
+    c.textAlign = 'right'; c.fillText(String(Math.round(s.len)), x + w - 9, yy + 1);
+  });
+  c.restore();
 }
 function drawMinimap(g) {
   const wide = FW > FH, k = Math.min((wide ? 110 : 64) / FW, (wide ? 64 : 100) / FH), m = FW * k, mh = FH * k, x = L.bx + L.bw - m - 8, y = L.by + 8, cell = L.cell;
@@ -2894,7 +2923,7 @@ function enterGameUI() {
   for (const k in HC) delete HC[k];
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
-  $('#hfx').innerHTML = (m.timer ? '<div class="tbar" id="tbar"><i></i></div><span class="pill" id="tsec"></span>' : '') + '<span class="pill combo" id="hcombo" hidden></span><span id="hpw" style="display:contents"></span>' + (m.bots ? '<span id="harena" style="display:contents"></span>' : '');
+  $('#hfx').innerHTML = (m.timer ? '<div class="tbar" id="tbar"><i></i></div><span class="pill" id="tsec"></span>' : '') + '<span class="pill combo" id="hcombo" hidden></span><span id="hpw" style="display:contents"></span>' + (m.bots && !G.free ? '<span id="harena" style="display:contents"></span>' : '');
   shownScore = G.score; lastSecs = ''; lastArena = '';
   PS.length = 0; SH.t = 0; FL.t = 0; G.intro = 0;
   layout(); boardKey = '';
@@ -3188,15 +3217,23 @@ function stickReset() { STK = null; stick.classList.remove('act', 'far'); knob.s
 function stickMove(e) {
   const P = lp(e), dx = P.x - SK.cx, dy = P.y - SK.cy, m = Math.hypot(dx, dy), R = SK.r, lim = R * 0.62, k = m > lim ? lim / m : 1;
   knob.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px)';
+  const dz = (JSENS[S.set.jsens] || JSENS.media).dz;
   if (G.free) {
-    if (m > R * 0.16) G.snakes[0].tgt = Math.atan2(dy, dx);
-    const far = m > R * 1.2;
+    if (m > R * dz * 0.7) G.snakes[0].tgt = Math.atan2(dy, dx);
+    const far = m > R * (STK.far ? 1.15 : 1.35); // folga para o turbo não ligar e desligar na borda
     if (far !== STK.far) { STK.far = far; stick.classList.toggle('far', far); if (far) Hap.buzz(12); }
     freeBoost();
-  } else if (m > R * 0.24) {
+  } else if (m > R * dz) {
     const ax = Math.abs(dx), ay = Math.abs(dy), d = ax > ay ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-    if (d !== STK.sent && Math.max(ax, ay) > Math.min(ax, ay) * 1.1) { STK.sent = d; stickArrow(d); inputDir(d); }
-  }
+    // trocar de direção pede um pouco mais de certeza do que manter a atual, para a diagonal não ficar tremendo
+    if (d !== STK.dir && Math.max(ax, ay) > Math.min(ax, ay) * 1.18) { STK.dir = d; STK.sent = d; stickArrow(d); inputDir(d); }
+  } else if (m < R * dz * 0.6 && STK.dir >= 0) { STK.dir = -1; stickArrow(-1); }
+}
+// a direção segurada no joystick continua valendo: se a curva não coube na hora, entra assim que puder
+function stickHold() {
+  if (!STK || !G || G.free || G.state !== 'play' || !(STK.dir >= 0)) return;
+  const p = G.snakes[0];
+  if (!p.q.length && STK.dir !== p.dir && STK.dir !== OPP(p.dir)) inputDir(STK.dir);
 }
 stick.addEventListener('pointerdown', e => {
   e.preventDefault(); Snd.init();
@@ -3206,7 +3243,7 @@ stick.addEventListener('pointerdown', e => {
     stick.classList.add('act'); return;
   }
   if (!G || !playing()) return;
-  STK = { id: e.pointerId, sent: -1, far: false };
+  STK = { id: e.pointerId, sent: -1, dir: -1, far: false };
   try { stick.setPointerCapture(e.pointerId); } catch (er) { }
   stick.classList.add('act'); stick.classList.remove('hintme');
   if (G.free) freeStart();
@@ -3446,6 +3483,7 @@ function fixSave() {
   if (!['auto', 'port', 'land'].includes(S.set.orient)) S.set.orient = 'auto';
   for (const k of ['jpx', 'jpy', 'jlx', 'jly']) if (!(typeof S.set[k] === 'number' && S.set[k] <= 1 && (S.set[k] >= 0 || S.set[k] === -1))) S.set[k] = -1;
   if (![0.85, 1, 1.2].includes(S.set.jsz)) S.set.jsz = 1;
+  if (!JSENS[S.set.jsens]) S.set.jsens = 'media';
   if (S.set.oside !== 'esq' && S.set.oside !== 'dir') S.set.oside = 'esq';
   if (typeof S.set.joyfix !== 'boolean') S.set.joyfix = true;
   S.set.cv = 2;
@@ -3471,6 +3509,7 @@ function frame(T) {
   lastT = T;
   try {
     const g = G || D;
+    stickHold();
     if (g) { if (g.free) updateFree(g, dt); else update(g, dt); animSnakes(g, dt); }
     if (G) {
       if (G.intro !== undefined && G.intro < 1) G.intro = Math.min(1, G.intro + dt / 320);
