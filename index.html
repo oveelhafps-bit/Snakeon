@@ -474,7 +474,7 @@ body.freegame .hsc small{color:#e4f3dc}
   <div class="h1r">
     <div class="hl"><button class="ico" id="bquit" aria-label="Sair da partida"><svg class="i"><use href="#i-x"/></svg></button><button class="ico" id="bpause" aria-label="Pausar"><svg class="i"><use href="#i-pause"/></svg></button></div>
     <div class="hsc"><b id="hscore">0</b><small id="hmode">Clássico</small></div>
-    <div class="hst"><span title="Recorde"><svg class="i"><use href="#i-crown"/></svg><b id="hbest">0</b></span><span title="Tamanho" id="hlenw">Tam. <b id="hlen">4</b></span></div>
+    <div class="hst"><span title="Recorde"><svg class="i"><use href="#i-crown"/></svg><b id="hbest">0</b></span><span title="Tamanho" id="hlenw" style="white-space:nowrap">Tam. <b id="hlen">4</b></span><span title="Cobras derrotadas" id="hkillw" hidden style="white-space:nowrap">Kills <b id="hkill">0</b></span></div>
   </div>
   <div class="h2r" id="hfx"></div>
 </div>
@@ -2916,6 +2916,8 @@ function fRespawn(g, s, first) {
   }
   s.respawn = g.time + 800;
 }
+// a cobra engorda conforme come: do tamanho 5 ao 65 vai de 1 a quase 2 vezes a largura
+function fThick(s) { return s.boss ? (s.thick || 1.5) : 1 + Math.min(0.9, Math.max(0, s.len - 5) / 66); }
 function wallAt(g, x, y, m) { const R = g.walls; if (!R) return false; for (const k of R) { const dx = Math.max(k[0] - x, 0, x - k[0] - k[2]), dy = Math.max(k[1] - y, 0, y - k[1] - k[3]); if (dx * dx + dy * dy < m * m) return true; } return false; }
 function rockAt(g, x, y, m) { if (wallAt(g, x, y, m)) return true; const R = g.rocks; if (!R) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1], rr = k[2] + m; if (dx * dx + dy * dy < rr * rr) return true; } return false; }
 // quanto espaço livre há numa direção (em passos de 1,2 casa): os robôs usam para não entrar em canto apertado
@@ -3147,7 +3149,7 @@ function fCollide(g) {
     for (const o of sn) {
       if (o === s || !o.alive || o.ghost > 0 || (!o.bot && g.fx.ghost > 0)) continue;
       if (g.teams && s.team && s.team === o.team) continue;
-      const rr = o.boss ? (0.68 * (o.thick || 1.5)) ** 2 : 0.5;
+      const rr = o.boss ? (0.68 * (o.thick || 1.5)) ** 2 : 0.5 * fThick(o) ** 2;
       if (o.old) { const q = o.old.pts; for (let i = 0; i < q.length; i += 2) { const dx = q[i] - s.x, dy = q[i + 1] - s.y; if (dx * dx + dy * dy < rr) { s.dies = 'cobra'; s.killer = o.id; break; } } if (s.dies) break; }
       if (s.x < o.bb[0] - 1 || s.x > o.bb[1] + 1 || s.y < o.bb[2] - 1 || s.y > o.bb[3] + 1) continue;
       if ((o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 0.6) { if (s.len <= o.len + 0.01) { s.dies = 'cobra'; s.killer = o.id; break; } continue; }
@@ -3523,12 +3525,13 @@ function renderFree(g, T, dt) {
     }
     ctx.globalAlpha = intro * snakeAlpha(g, s, T);
     const P = buildFreePath(s);
-    if (s.boss && P.n > 1) { const k = s.thick || 1.5; for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } BL.cell = lay.cell * k; BL.bx = lay.bx; BL.by = lay.by; drawSnakeAt(ctx, g, s, skinById(s.skin), P, BL, 0, 0, T, opt, true); continue; }
+    const k = fThick(s);
+    if (k > 1.02 && P.n > 1) { for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } BL.cell = lay.cell * k; BL.bx = lay.bx; BL.by = lay.by; drawSnakeAt(ctx, g, s, skinById(s.skin), P, BL, 0, 0, T, opt, true); continue; }
     if (P.n > 1) drawSnakeAt(ctx, g, s, skinById(s.skin), P, lay, 0, 0, T, opt, true);
     ctx.globalAlpha = intro;
   }
   for (const s of g.snakes) if (s.alive && s.old && s.old.pts.length >= 4) { // o resto do corpo ainda entrando no portal
-    const p = s.old.pts, sk = skinById(s.skin), w = cell * 0.74 * (s.boss ? (s.thick || 1.5) : 1);
+    const p = s.old.pts, sk = skinById(s.skin), w = cell * 0.74 * fThick(s);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = intro * snakeAlpha(g, s, T);
     for (const [col, lw] of [[sk.out, w + cell * 0.14], [sk.body[sk.body.length - 1], w]]) {
       ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(ox + p[0] * cell, oy + p[1] * cell);
@@ -4209,6 +4212,7 @@ function updateHud(dt) {
   if (Math.abs(g.score - shownScore) < 1) shownScore = g.score;
   setText('hscore', g.duel ? g.snakes[0].body.length + ' × ' + g.snakes[1].body.length : fmt(shownScore));
   setText('hlen', String(g.snakes[0].body.length));
+  { const kw = $('#hkillw'), show = !!(g.free && !g.duel && !g.zen); if (kw.hidden === show) kw.hidden = !show; if (show) setText('hkill', String(g.kills || 0)); }
   if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
   setText('hmode', g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
