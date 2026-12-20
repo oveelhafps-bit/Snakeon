@@ -310,6 +310,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
       <span class="lb" style="margin-top:8px;font-size:15px">Sensibilidade do joystick</span>
       <div class="seg" id="jsens" role="group" aria-label="Sensibilidade do joystick"><button data-v="baixa">Baixa</button><button data-v="media">Média</button><button data-v="alta">Alta</button></div>
     <div class="row"><svg class="i"><use href="#i-restart"/></svg><span class="lb">Curva fechada (a cobra vira mais rápido no 360°)</span><button class="sw" id="t-qturn" aria-label="Curva fechada"></button></div>
+    <div class="row"><svg class="i"><use href="#i-bolt"/></svg><span class="lb">Turbo ao empurrar o joystick até o fim</span><button class="sw" id="t-edget" aria-label="Turbo na borda do joystick"></button></div>
       <span class="note" style="margin:2px">Alta: um toque leve já vira, e a cobra faz curvas mais fechadas no Livre 360°.</span>
       <button class="btn ghost" id="bjedit" style="margin-top:6px"><svg class="i"><use href="#i-swipe"/></svg>Mudar lugar e tamanho</button>
     </div>
@@ -720,7 +721,7 @@ function defaultSave() {
   return {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
-    set: { qturn: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
+    set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
     best: {}, scores: {}, ach: {}, updated: 0, unl: [], xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
@@ -889,7 +890,7 @@ const Hap = (() => {
 /* ---------- modos, velocidades, skins, cenários, conquistas ---------- */
 const MODES = [
   { id: 'classico', name: 'Clássico', desc: 'O original: bateu na parede, acabou. Fica mais rápida a cada fruta.', wrap: false, power: false, speedUp: true, fruits: 1 },
-  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Empurre o joystick até o fim para o turbo.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
+  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Segure o botão Turbo para acelerar.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
   { id: 'royale', name: 'Zona que fecha', desc: 'Dezesseis cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 15, fruits: 100 },
   { id: 'tesouro', name: 'Caça ao tesouro', desc: 'Um baú aparece no mapa de tempos em tempos. Chegue antes das outras cobras! Dois minutos.', free: true, treasure: true, power: true, bots: 10, fruits: 90 },
   { id: 'online', name: 'Online com amigos', desc: 'Crie uma sala e passe o código. Seus amigos entram e jogam no mesmo mapa!', free: true, net: true, noRank: true, power: false, bots: 8, fruits: 100 },
@@ -2781,7 +2782,7 @@ function renderSettings() {
   for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens'], ['bots', 'bots']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
   $('#t-onehand').setAttribute('aria-pressed', !!S.set.onehand);
   $('#t-bigboard').setAttribute('aria-pressed', !!S.set.bigboard);
-  $('#t-qturn').setAttribute('aria-pressed', !!S.set.qturn); $('#t-eco').setAttribute('aria-pressed', !!S.set.eco); $('#t-cb').setAttribute('aria-pressed', !!S.set.cb);
+  $('#t-qturn').setAttribute('aria-pressed', !!S.set.qturn); $('#t-edget').setAttribute('aria-pressed', !!S.set.edget); $('#t-eco').setAttribute('aria-pressed', !!S.set.eco); $('#t-cb').setAttribute('aria-pressed', !!S.set.cb);
   $('#vsfx').value = Math.round(S.set.vsfx * 100); $('#vmus').value = Math.round(S.set.vmus * 100);
   $('#fctlnote').textContent = S.set.fctl === 'follow' ? 'A cobra vai na direção do seu dedo. Toque duas vezes e segure para o turbo.' : 'Arraste para virar. Empurre até o anel de fora para o turbo.';
   $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
@@ -2809,7 +2810,7 @@ function openHelp() {
     + `<div><p><b>Controles:</b> ${esc(ctrlNote(S.set.ctrl))} No computador, use as setas ou W A S D.</p></div>`
     + '<div><p><b>Em pé ou deitado:</b> vire o celular de lado para jogar deitado. Se a rotação estiver travada, toque no botão de girar no menu. Em Ajustes dá para deixar a tela sempre em pé ou sempre deitada.</p></div>'
     + items.map(t => `<div><canvas data-it="${t}" aria-hidden="true"></canvas><span><b>${esc(ITEM_INFO[t].name)}</b><span>${esc(ITEM_INFO[t].txt)}</span></span></div>`).join('')
-    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, empurre até o anel de fora ou segure o botão Turbo. O turbo gasta um pouco do seu tamanho, que fica no chão como comida, e só funciona com tamanho acima de 6. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
+    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, segure o botão Turbo (nos Ajustes dá para ligar o turbo também na borda do joystick). O turbo gasta um pouco do seu tamanho, que fica no chão como comida, e só funciona com tamanho acima de 6. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
     + '<div><p><b>Combo:</b> coma uma coisa atrás da outra, rapidinho, para multiplicar os pontos até ×5.</p></div>'
     + '<div><p><b>Velocidade:</b> Lenta vale ×1, Normal ×2 e Rápida ×3 nos pontos.</p></div>'
     + '<div><p><b>Moedas:</b> cada partida rende moedas pelos pontos feitos. Use em Visual para liberar skins novas.</p></div>';
@@ -2837,6 +2838,7 @@ function buildUI() {
   $('#t-bigboard').addEventListener('click', () => toggleSet('bigboard'));
   $('#t-eco').addEventListener('click', () => { toggleSet('eco'); resize(); });
   $('#t-qturn').addEventListener('click', () => toggleSet('qturn'));
+  $('#t-edget').addEventListener('click', () => toggleSet('edget'));
   $('#t-cb').addEventListener('click', () => toggleSet('cb'));
   for (const k of ['vsfx', 'vmus']) $('#' + k).addEventListener('input', e => { Snd.init(); S.set[k] = clamp(+e.target.value / 100, 0, 1); save(); Snd.vol(); if (k === 'vsfx') Snd.click(); });
   $('#tutok').onclick = () => { Snd.init(); Snd.click(); S.tut = true; save(); closeModal('mtut'); wantFull(); startGame(S.mode); };
@@ -4055,7 +4057,7 @@ function showHint(on) {
   if (on) {
     const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix;
     $('#hintt').textContent = fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
-    $('#hints').textContent = free ? (fix ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : joy ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
+    $('#hints').textContent = free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
     $('#tut').className = 'tut ' + (joy ? 'joy' : free ? 'tap' : S.set.ctrl);
     if (G && G.duel) { $('#hintt').textContent = 'Cada um no seu joystick'; $('#hints').textContent = 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
   }
@@ -4260,7 +4262,9 @@ let SW = null, JOY = null, TAPT = 0, TAPX = 0, TAPY = 0, TB = false, DP = null, 
 const KD = new Set();
 function playing() { return G && (G.state === 'play' || G.state === 'ready' || G.state === 'countdown'); }
 const joyR = () => clamp(Math.min(W, H) * 0.13, 44, 70);
-function freeBoost() { if (!G || !G.free) return; G.snakes[0].boost = !!(TB || KD.has(' ') || KD.has('Shift') || (JOY && (JOY.far || JOY.dbl)) || (SW && SW.dbl) || (STK && STK.far)); }
+function freeBoost() { if (!G || !G.free) return; G.snakes[0].boost = !!(TB || KD.has(' ') || KD.has('Shift') || (JOY && ((edgeT() && JOY.far) || JOY.dbl)) || (SW && SW.dbl) || (STK && STK.far)); }
+// turbo ao empurrar o joystick até o fim: só se a pessoa ligar nos Ajustes (no Duelo vale sempre, pois não há botão)
+function edgeT() { return !!(S.set.edget || (G && G.duel)); }
 function freeStart() { if (G && G.free && G.state === 'ready') { beginPlay(); Hap.buzz(8); } }
 function followAim(x, y) { const p = G.snakes[0]; if (p.hx === undefined) return; const dx = x - p.hx, dy = y - p.hy; if (dx * dx + dy * dy > 64) p.tgt = Math.atan2(dy, dx); }
 function releaseInputs() { JOY = null; SW = null; TB = false; KD.clear(); $('#bturbo').classList.remove('on'); stickReset(); stick2Reset(); freeBoost(); }
@@ -4288,7 +4292,7 @@ addEventListener('pointermove', e => {
     if (G.free) {
       if (m > 6) G.snakes[0].tgt = Math.atan2(dy, dx);
       const far = m > R * 1.3;
-      if (far !== JOY.far) { JOY.far = far; if (far) Hap.buzz(12); }
+      if (far !== JOY.far) { JOY.far = far; if (far && edgeT()) Hap.buzz(12); }
       freeBoost();
     } else if (m > Math.max(12, R * 0.28)) {
       const ax = Math.abs(dx), ay = Math.abs(dy), d = ax > ay ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
@@ -4337,7 +4341,7 @@ document.addEventListener('touchmove', e => { if (G && document.body.classList.c
 function drawJoy() {
   if (!JOY || !G) return;
   const R = joyR(), dx = JOY.x - JOY.ox, dy = JOY.y - JOY.oy, m = Math.hypot(dx, dy), lim = G.free ? R * 1.3 : R;
-  const k = m > lim ? lim / m : 1, kx = JOY.ox + dx * k, ky = JOY.oy + dy * k, boost = G.free && (JOY.far || JOY.dbl);
+  const k = m > lim ? lim / m : 1, kx = JOY.ox + dx * k, ky = JOY.oy + dy * k, boost = G.free && ((edgeT() && JOY.far) || JOY.dbl);
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.arc(JOY.ox, JOY.oy, R, 0, 6.283); ctx.fill();
   ctx.strokeStyle = boost ? 'rgba(255,211,77,.95)' : 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.stroke();
@@ -4380,7 +4384,7 @@ function stickMove(e) {
   const dz = (JSENS[S.set.jsens] || JSENS.media).dz;
   if (G.free) {
     if (m > R * dz * 0.7) G.snakes[0].tgt = Math.atan2(dy, dx);
-    const far = m > R * (STK.far ? 1.15 : 1.35); // folga para o turbo não ligar e desligar na borda
+    const far = edgeT() && m > R * (STK.far ? 1.15 : 1.35); // folga para o turbo não ligar e desligar na borda
     if (far !== STK.far) { STK.far = far; stick.classList.toggle('far', far); if (far) Hap.buzz(12); }
     freeBoost();
   } else if (m > R * dz) {
