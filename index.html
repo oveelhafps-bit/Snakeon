@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jogo da cobrinha</title>
-<meta name="claude:search" content="Jogo da cobrinha para celular: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), doze skins, seis cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
+<meta name="claude:search" content="Jogo da cobrinha para celular: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de vinte skins e uma que você monta, seis cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
 <meta name="theme-color" content="#0f3b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -939,9 +939,22 @@ const SKINS = [
   { id: 'retro', name: 'Retrô 8-bit', price: 250, body: ['#30491a'], out: '#16240a', square: true },
   { id: 'ouro', name: 'Ouro', price: 300, body: ['#fff0a6', '#f2c232', '#b8860b'], out: '#664600', shine: true },
   { id: 'galaxia', name: 'Galáxia', price: 400, body: ['#7a4be0', '#2a1466'], out: '#0f0730', stars: true, glow: '#8f6bff' },
+  { id: 'abelha', name: 'Abelha', price: 70, body: ['#ffd93b', '#f5b400'], out: '#3a2a00', stripes: { p: 1.2, b: [[0.5, 0.85, '#1f1a10']] } },
+  { id: 'zebra', name: 'Zebra', price: 90, body: ['#ffffff', '#e9e9ef'], out: '#1b1b22', stripes: { p: 1.1, b: [[0.45, 0.8, '#1b1b22']] } },
+  { id: 'melancia', name: 'Melancia', price: 110, body: ['#3fbf5a', '#1f8a3c'], out: '#0f4d22', head: '#ff5068', stripes: { p: 1.5, b: [[0.5, 0.75, '#0f5f2a']] } },
+  { id: 'chiclete', name: 'Chiclete', price: 130, body: ['#ff8fd0', '#ff5fb0'], out: '#a0206a', shine: true },
+  { id: 'camuflada', name: 'Camuflada', price: 140, body: ['#7a8f4a', '#4f6330'], out: '#2a3618', stripes: { p: 2.6, b: [[0.3, 0.9, '#3b4a22'], [1.4, 1.8, '#a3b070']] } },
+  { id: 'lava', name: 'Lava', price: 170, body: ['#3a1a12', '#1a0c08'], out: '#ff6a1f', glow: '#ff5a1f', ember: true, stripes: { p: 1.9, b: [[0.7, 1.0, '#ff8a1f'], [1.0, 1.15, '#ffd34d']] } },
+  { id: 'gelo', name: 'Gelo', price: 180, body: ['#f2fbff', '#aee4ff', '#6cc6f5'], out: '#2a78b8', shine: true, glow: '#cdefff' },
+  { id: 'neonrosa', name: 'Neon rosa', price: 190, body: ['#ff7af0', '#ff3bd0'], out: '#3cf5ff', glow: '#ff5ae6' },
+  { id: 'meianoite', name: 'Meia-noite', price: 220, body: ['#1d2a5c', '#0b1130'], out: '#05081a', stars: true, glow: '#5f7dff' },
+  { id: 'cobre', name: 'Cobre', price: 260, body: ['#ffc7a1', '#d9783f', '#8a3f1a'], out: '#4a1f0a', shine: true },
+  { id: 'esmeralda', name: 'Esmeralda', price: 320, body: ['#b6ffd9', '#2fd28a', '#0a7a4d'], out: '#044a2e', shine: true, glow: '#5fffb8' },
+  { id: 'sombra', name: 'Sombra', price: 350, body: ['#3b3b4a', '#15151d'], out: '#000000', head: '#8f5bff', glow: '#8f5bff' },
   { id: 'chefao', name: 'Chefão', price: 0, lock: 'Derrote o Chefão', body: ['#3a1620', '#12080c'], out: '#ffc93c', head: '#b3122b', glow: '#ff3b4f', stripes: { p: 2.2, b: [[0.8, 1.3, '#ffc93c']] } },
   { id: 'campea', name: 'Campeã', price: 0, lock: 'Vença a Zona que fecha', body: ['#ffffff', '#cfe9ff', '#7fc4ff'], out: '#1c5fa8', shine: true, glow: '#bfe6ff' }
 ];
+SKINS.sort((a, b) => (a.lock ? 1e6 : a.price) - (b.lock ? 1e6 : b.price)); // loja em ordem de preço, especiais no fim
 SKINS.push({ id: 'custom', name: 'Minha cobra', price: 0, custom: true, body: ['#86e86e', '#38a94c'], out: '#1c6a2c' });
 function applyCustom() { // skin montada por quem joga: duas cores, contorno e padrão
   const c = S.custom || {}, sk = SKINS.find(s => s.id === 'custom'), ok = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
