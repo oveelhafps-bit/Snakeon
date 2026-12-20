@@ -448,6 +448,11 @@ body.land #dpad [data-d="2"]{grid-area:3/2}
 .tut:not(.joy) .jb,.tut:not(.joy) .jk{display:none}
 #hint small{font-size:14px;color:var(--mut);font-weight:500}
 .tut.none{display:none}
+#hint.mini{padding:12px 16px}
+#hint.mini .tut{display:none}
+#hint.mini b{font-size:19px}
+/* jogando, só o aviso mais novo aparece */
+body.playing .toast:not(:last-child){display:none}
 body.duelgame .hst{visibility:hidden}
 #hlen{display:inline-block}
 #hlen.bump{animation:bump .3s ease-out;color:#ff9a9a}
@@ -591,7 +596,7 @@ body.netgame #react{display:flex}
 .lvl{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;min-height:40px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.3);font-size:14px;font-weight:600}
 .lvl i{display:block;width:52px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
 .lvl u{display:block;height:100%;background:#ffd34d;border-radius:3px}
-body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.72}
+body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
 .card .lk{font-size:13px;color:var(--mut);min-height:44px;display:grid;place-items:center;text-align:center}
 .nl{display:block;text-align:left;font-size:14px;color:var(--mut);margin:0 2px 6px}
 .nin{width:100%;height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 18px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px;outline:none}
@@ -3583,7 +3588,7 @@ function showHint(on) {
   if (on) {
     const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix;
     $('#hintt').textContent = fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
-    $('#hints').textContent = free ? (fix ? 'Arraste a bolinha do joystick para virar. Empurre até o anel de fora para o turbo.' : joy ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
+    $('#hints').textContent = free ? (fix ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : joy ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
     $('#tut').className = 'tut ' + (joy ? 'joy' : free ? 'tap' : S.set.ctrl);
     if (G && G.duel) { $('#hintt').textContent = 'Cada um no seu joystick'; $('#hints').textContent = 'Jogador 1 à esquerda, Jogador 2 à direita. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
   }
@@ -3594,12 +3599,21 @@ function showHint(on) {
 function placeHint() { // deitado, a dica vai para o lado do tabuleiro com mais espaço, sem cobrir a cobra
   const h = $('#hint');
   if (G && G.duel) { h.style.left = Math.round(L.bx + L.bw / 2) + 'px'; h.style.top = Math.round(L.by + L.bh * 0.27) + 'px'; h.style.maxWidth = Math.round(Math.min(330, L.bw - 20)) + 'px'; return; }
+  h.classList.toggle('mini', !!(G && G.free));
+  if (G && G.free) { // mapa em tela cheia: dica pequena, longe do ranking, do joystick e da cobra
+    const top = (L.top || 60) + 120;
+    h.style.maxWidth = '300px';
+    if (LAND) { h.style.left = Math.round(W * 0.72) + 'px'; h.style.top = Math.round(H * 0.5) + 'px'; }
+    else { h.style.left = Math.round(W / 2) + 'px'; h.style.top = Math.round(Math.max(top + 44, H * 0.36)) + 'px'; }
+    return;
+  }
   if (!LAND || !G) { h.style.left = h.style.top = h.style.maxWidth = ''; return; }
   let hx = L.bx + L.bw / 2;
   if (!G.free) hx = cellXY(G, G.snakes[0].body[0])[0];
   const lr = hx - L.bx, rr = L.bx + L.bw - hx, room = Math.max(lr, rr);
   h.style.maxWidth = Math.round(clamp(room - 44, 220, 360)) + 'px';
-  h.style.left = Math.round(lr >= rr ? (L.bx + hx) / 2 : (hx + L.bx + L.bw) / 2) + 'px';
+  const over = stickOn() && S.set.bigboard && !G.duel, left = over ? SK.cx > W / 2 : lr >= rr; // com o joystick por cima do tabuleiro, a dica vai para o outro lado
+  h.style.left = Math.round(left ? (L.bx + hx) / 2 : (hx + L.bx + L.bw) / 2) + 'px';
   h.style.top = Math.round(L.by + L.bh / 2) + 'px';
 }
 function beginPlay() { G.state = 'play'; showHint(false); }
