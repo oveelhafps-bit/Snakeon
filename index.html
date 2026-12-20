@@ -595,6 +595,7 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
     <div class="big" id="roomcode" style="letter-spacing:.14em"></div>
     <p class="why" id="roominfo"></p>
     <p class="why" id="roomlist"></p>
+    <p class="why" id="roomping" style="font-size:13px"></p>
     <div class="col">
       <button class="btn gold" id="roomback"><svg class="i"><use href="#i-play"/></svg>Voltar ao jogo</button>
       <button class="btn" id="roomstart" hidden><svg class="i"><use href="#i-clock"/></svg>Começar partida de 3 minutos</button>
@@ -3417,6 +3418,7 @@ function drawLiveRank(g) {
     c.fillStyle = mine ? '#ffd34d' : '#fff'; c.textAlign = 'left'; c.fillText(s.name, x + 46, yy + 1);
     c.textAlign = 'right'; c.fillText(bySc ? fmt(s.sc || 0) : String(Math.round(s.len)), x + w - 9, yy + 1);
   });
+  if (g.net === 'client' && NET.ping) { c.font = '600 11px Fredoka, ui-rounded, system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = NET.ping > 200 ? '#ff9a9a' : NET.ping > 110 ? '#ffe08a' : 'rgba(255,255,255,.75)'; c.fillText('atraso ' + Math.round(NET.ping) + ' ms', x + 9, y + h + 10); }
   c.restore();
 }
 function drawMinimap(g) {
@@ -3441,7 +3443,7 @@ function drawMinimap(g) {
 /* ---------- online com amigos ----------
    Uma pessoa cria a sala e o jogo dela comanda a partida; os amigos entram com o código.
    A ligação é direta entre os aparelhos (WebRTC, pela biblioteca PeerJS). */
-const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false };
+const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', pgT: 0, stT: 0 };
 const NET_MAX = 8, NET_PRE = 'snakeon-sala-';
 const EMO = ['😂', '😡', '👏', '😱'];
 const r2 = v => Math.round(v * 100) / 100;
@@ -3513,6 +3515,9 @@ function netAccept(c) {
       NET.conns.set(c.peer, e = { c, id, last: performance.now(), rid });
       try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [], lakes: g.lakes || [], ports: g.ports || [] }); } catch (x) { }
       toast(nm + ' entrou na sala', 'check'); Snd.spawn && Snd.spawn();
+    } else if (m.t === 'pg' && e) {
+      try { c.send({ t: 'pg', n: m.n }); } catch (x) { }
+      if (typeof m.p === 'number') e.ping = m.p; if (typeof m.w === 'string') e.path = m.w.slice(0, 14);
     } else if (m.t === 'emo' && e) {
       const s = g.snakes.find(o => o.id === e.id); if (s && m.e >= 1 && m.e <= 4) { s.emo = m.e | 0; s.emoT = g.time + 2500; }
     } else if (m.t === 'in' && e) {
@@ -3539,7 +3544,7 @@ function netSnap(g, me) {
     sn.push([s.id, s === g.snakes[0] ? netNick() : s.name, s.skin, s.alive ? 1 : 0, r2(s.x), r2(s.y), r2(s.ang), r2(s.tgt), r2(s.len), s.boost ? 1 : 0, s.ghost > 0 ? 1 : 0, pts, Math.round(s.sc || 0), s.emo && g.time < (s.emoT || 0) ? s.emo : 0, s.team || 0]);
   }
   for (const o of g.foods) if (Math.abs(o.x - me.x) < 23 && Math.abs(o.y - me.y) < 23) f.push([o.id, o.t, r2(o.x), r2(o.y), o.v == null ? null : o.v, o.col || 0, (o.small ? 1 : 0) | (o.rest ? 2 : 0)]);
-  return { t: 's', me: [Math.round(me.sc || 0), me.k || 0, 0], sn, f, mt: g.mt || 0, z: g.royale ? g.z.map(r2) : 0 };
+  return { t: 's', q: ++NET.seq, me: [Math.round(me.sc || 0), me.k || 0, 0], sn, f, mt: g.mt || 0, z: g.royale ? g.z.map(r2) : 0 };
 }
 function netHostTick(g, dt) {
   for (const s of g.snakes) if (s.net) s.boost = !!s.nb;
@@ -3578,13 +3583,14 @@ function netLink2(peer, hostId, to) {
         if (NET.peer !== peer || NET.conn !== c || !m || typeof m !== 'object') return;
         if (m.t === 'full') { clearTimeout(to); netFail('A sala está cheia.'); }
         else if (m.t === 'ok') {
-          clearTimeout(to); NET.myId = m.id; NET.lastSnap = performance.now(); NET.tries = 0; NET.host = hostId;
+          clearTimeout(to); NET.myId = m.id; NET.lastSnap = performance.now(); NET.tries = 0; NET.host = hostId; NET.lastQ = 0; NET.ping = 0; NET.path = '';
           if (NET.role === 'client' && G && G.net === 'client') { G.snakes[0].id = m.id; G.rocks = m.rocks || []; if (NET.back) { NET.back = false; toast('Conexão de volta!', 'check'); } }
           else { NET.role = 'client'; netBusy(false); closeModal('mnet'); netStartClient(m); }
         }
         else if (m.t === 'room') NET.succ = String(m.succ || '');
         else if (m.t === 'bye') { NET.tries = 9; netRecover(peer, c); }
-        else if (m.t === 's' && NET.role === 'client') netApply(m);
+        else if (m.t === 's' && NET.role === 'client') { if (m.q && m.q <= NET.lastQ && NET.lastQ - m.q < 2000) return; NET.lastQ = m.q || 0; netApply(m); }
+        else if (m.t === 'pg') { const r = performance.now() - m.n; NET.ping = NET.ping ? NET.ping * 0.7 + r * 0.3 : r; }
         else if (m.t === 'go' && NET.role === 'client') { closeModal('mpod'); closeModal('mroom'); toast(NET_GO[m.k] || NET_GO[1], 'clock'); Snd.level(); }
         else if (m.t === 'pod' && NET.role === 'client') netPodium(m.rows, m.k, m.tm);
       });
@@ -3664,6 +3670,20 @@ function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de qua
   g.score = m.me[0]; g.kills = m.me[1];
   g.mt = m.mt || null; g.royale = !!m.z; g.z = m.z || [0, 0, FW, FH]; g.teams = !!(g.mt && g.mt[0] === 3);
 }
+// a ligação é direta entre os aparelhos ou passa por um retransmissor? (no 5G costuma passar)
+function netPath(c) {
+  try {
+    const pc = c && c.peerConnection; if (!pc || !pc.getStats) return Promise.resolve('');
+    return pc.getStats().then(st => {
+      let pair = null; const by = {};
+      st.forEach(r => { by[r.id] = r; if (r.type === 'transport' && r.selectedCandidatePairId) pair = r.selectedCandidatePairId; });
+      let p = pair && by[pair]; if (!p) st.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) p = r; });
+      if (!p) return '';
+      const a = by[p.localCandidateId], b = by[p.remoteCandidateId];
+      return (a && a.candidateType === 'relay') || (b && b.candidateType === 'relay') ? 'retransmitida' : 'direta';
+    }).catch(() => '');
+  } catch (e) { return Promise.resolve(''); }
+}
 function netClientUpdate(g, dt) {
   g.time += dt;
   const sec = Math.min(dt, 40) / 1000;
@@ -3672,6 +3692,8 @@ function netClientUpdate(g, dt) {
   const p = g.snakes[0], k = Math.min(1, dt * 0.007);
   g.cam.x += (p.x - g.cam.x) * k; g.cam.y += (p.y - g.cam.y) * k;
   NET.sendT += dt;
+  NET.pgT += dt; if (NET.pgT > 1500) { NET.pgT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'pg', n: performance.now(), p: Math.round(NET.ping), w: NET.path }); } catch (e) { } }
+  NET.stT += dt; if (NET.stT > 4000) { NET.stT = 0; netPath(NET.conn).then(v => { if (v) NET.path = v; }); }
   if (NET.sendT >= 33) { NET.sendT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'in', a: r2(p.tgt), b: p.boost ? 1 : 0 }); } catch (e) { } }
   if (performance.now() - NET.lastSnap > 7000) { if (NET.conn) { const c = NET.conn; try { c.close(); } catch (e) { } netRecover(NET.peer, c); } else if (performance.now() - NET.lastSnap > 16000) netLostRoom('A sala parou de responder.'); }
 }
@@ -3684,6 +3706,7 @@ function openRoom() {
   const rows = g.snakes.filter(s => s.net || s === g.snakes[0] || (g.net === 'client' && s.human));
   const host = g.net === 'host', free = host && !g.match;
   $('#roomstart').hidden = !free; $('#roomzone').hidden = !free; $('#roomteam').hidden = !free;
+  $('#roomping').textContent = host ? [...NET.conns.values()].map(e => { const s = g.snakes.find(o => o.id === e.id); return s && e.ping ? `${s.name}: ${e.ping} ms${e.path ? ', ligação ' + e.path : ''}` : ''; }).filter(Boolean).join(' · ') : NET.ping ? `Sua ligação: ${Math.round(NET.ping)} ms${NET.path ? ', ' + NET.path : ''}.` + (NET.path === 'retransmitida' ? ' Ela passa por um servidor no meio do caminho, o que aumenta o atraso.' : '') : '';
   $('#roomlist').textContent = g.net === 'host' ? (rows.length === 1 ? 'Ninguém entrou ainda.' : 'Na sala: ' + rows.map(s => s === g.snakes[0] ? 'você' : s.name).join(', ')) : '';
   openModal('mroom');
 }
