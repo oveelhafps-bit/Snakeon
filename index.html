@@ -309,6 +309,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
       <span class="note" id="joyfixnote" style="margin:2px"></span>
       <span class="lb" style="margin-top:8px;font-size:15px">Sensibilidade do joystick</span>
       <div class="seg" id="jsens" role="group" aria-label="Sensibilidade do joystick"><button data-v="baixa">Baixa</button><button data-v="media">Média</button><button data-v="alta">Alta</button></div>
+    <div class="row"><svg class="i"><use href="#i-restart"/></svg><span class="lb">Curva fechada (a cobra vira mais rápido no 360°)</span><button class="sw" id="t-qturn" aria-label="Curva fechada"></button></div>
       <span class="note" style="margin:2px">Alta: um toque leve já vira, e a cobra faz curvas mais fechadas no Livre 360°.</span>
       <button class="btn ghost" id="bjedit" style="margin-top:6px"><svg class="i"><use href="#i-swipe"/></svg>Mudar lugar e tamanho</button>
     </div>
@@ -388,6 +389,7 @@ body.land #hint{max-width:360px;padding:14px 18px}
 body.lefty #gbar{flex-direction:row-reverse}
 .ico.big{width:54px;height:54px;border-radius:17px;background:rgba(0,0,0,.34)}
 .turbo{min-width:128px;height:54px;padding:0 18px;border-radius:27px;background:linear-gradient(#ffd966,#ffb81a);color:#3d2700;font-weight:700;font-size:19px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 #b37a00;touch-action:none;-webkit-user-select:none;user-select:none}
+.turbo{position:relative}.turbo::after{content:'';position:absolute;left:18%;right:18%;bottom:5px;height:5px;border-radius:3px;background:linear-gradient(90deg,#3d2700 calc(var(--tb,1)*100%),rgba(61,39,0,.22) 0)}.turbo.empty{filter:grayscale(.85);opacity:.6}
 .turbo.on{transform:translateY(3px);box-shadow:0 1px 0 #b37a00;filter:brightness(1.1)}
 #dpad svg.i{width:30px;height:30px}
 /* joystick fixo no canto: a base fica parada e a bolinha segue o dedo */
@@ -718,7 +720,7 @@ function defaultSave() {
   return {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
-    set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
+    set: { qturn: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
     best: {}, scores: {}, ach: {}, updated: 0, unl: [], xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
@@ -904,7 +906,7 @@ const SPEEDS = [
   { name: 'Normal', start: 140, min: 80, step: 2.2, mult: 2 },
   { name: 'Rápida', start: 108, min: 60, step: 1.8, mult: 3 }
 ];
-const POWER_MS = { slow: 6000, magnet: 8000, ghost: 6000, double: 10000, shield: 25000, freeze: 3500 };
+const POWER_MS = { slow: 6000, magnet: 8000, ghost: 6000, double: 10000, shield: 25000, freeze: 3500, dash: 1300 };
 const BOSSES = [
   { name: 'Chefão', len: 48, k: 1.5, v: 1, dash: [6000, 9000] },
   { name: 'Relâmpago', len: 30, k: 1.25, v: 1.22, dash: [3500, 5200] },
@@ -922,6 +924,8 @@ const ITEM_INFO = {
   double: { name: 'Pontos ×2', txt: 'Dobra todos os pontos por 10 segundos.', col: '#ff9f1c' },
   shield: { name: 'Escudo', txt: 'Aguenta uma batida e te deixa atravessar por um instante.', col: '#ffc93c' },
   freeze: { name: 'Gelo', txt: 'Congela as cobras robôs por 3 segundos.', col: '#8fe3ff' },
+  dash: { name: 'Disparo', txt: 'Um tiro de velocidade que atravessa tudo por um instante.', col: '#ff5fd2' },
+  bomb: { name: 'Bomba', txt: 'As cobras menores que você por perto viram comida.', col: '#ff7a3c' },
   shrink: { name: 'Encolher', txt: 'Corta 4 pedaços do rabo. Ótimo quando fica apertado.', col: '#ff6fb5' },
   clock: { name: 'Relógio', txt: 'Mais 5 segundos no modo Contra o tempo.', col: '#3ccf6e' }
 };
@@ -1720,7 +1724,7 @@ function buildSprites(cell) {
   for (let v = 0; v < 5; v++) SPR['fruit' + v] = mkSprite(s, c => drawFruit(c, s, v));
   SPR.gem = mkSprite(s, c => drawGem(c, s));
   SPR.chest = mkSprite(s, c => { const x = s / 2, y = s / 2, w = s * 0.62, h = s * 0.46; c.lineJoin = 'round'; c.fillStyle = '#8a4b14'; c.strokeStyle = '#3d1f05'; c.lineWidth = s * 0.05; roundRect(c, x - w / 2, y - h / 2, w, h, s * 0.08); c.fill(); c.stroke(); c.fillStyle = '#b8651c'; roundRect(c, x - w / 2, y - h / 2, w, h * 0.42, s * 0.08); c.fill(); c.stroke(); c.fillStyle = '#ffd34d'; c.fillRect(x - w / 2, y - h * 0.12, w, h * 0.1); c.fillRect(x - s * 0.05, y - h * 0.2, s * 0.1, h * 0.36); c.strokeRect(x - s * 0.05, y - h * 0.2, s * 0.1, h * 0.36); });
-  for (const t of ['slow', 'magnet', 'ghost', 'double', 'shrink', 'clock', 'shield', 'freeze']) SPR[t] = mkSprite(s, c => drawOrb(c, s, t));
+  for (const t of ['slow', 'magnet', 'ghost', 'double', 'shrink', 'clock', 'shield', 'freeze', 'dash', 'bomb']) SPR[t] = mkSprite(s, c => drawOrb(c, s, t));
 }
 function radG(c, x, y, r, c0, c1, c2) {
   const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r * 1.05);
@@ -1796,7 +1800,12 @@ function drawOrb(c, s, t) {
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = r * 0.12; c.beginPath(); c.arc(x, y, r * 0.93, 0, 6.283); c.stroke();
   c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = r * 0.15; c.lineCap = 'round'; c.lineJoin = 'round';
-  if (t === 'slow') {
+  if (t === 'dash') {
+    c.beginPath(); for (const k of [-0.3, 0.12]) { c.moveTo(x + r * k, y - r * 0.38); c.lineTo(x + r * (k + 0.36), y); c.lineTo(x + r * k, y + r * 0.38); } c.stroke();
+  } else if (t === 'bomb') {
+    c.beginPath(); c.arc(x - r * 0.05, y + r * 0.1, r * 0.36, 0, 6.283); c.fill();
+    c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(x + r * 0.18, y - r * 0.2); c.quadraticCurveTo(x + r * 0.3, y - r * 0.5, x + r * 0.5, y - r * 0.42); c.stroke();
+  } else if (t === 'slow') {
     c.beginPath(); c.moveTo(x - r * 0.36, y - r * 0.48); c.lineTo(x + r * 0.36, y - r * 0.48); c.lineTo(x - r * 0.36, y + r * 0.48); c.lineTo(x + r * 0.36, y + r * 0.48); c.closePath(); c.stroke();
     c.beginPath(); c.moveTo(x - r * 0.2, y + r * 0.42); c.lineTo(x + r * 0.2, y + r * 0.42); c.lineTo(x, y + r * 0.16); c.closePath(); c.fill();
   } else if (t === 'magnet') {
@@ -2772,7 +2781,7 @@ function renderSettings() {
   for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens'], ['bots', 'bots']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
   $('#t-onehand').setAttribute('aria-pressed', !!S.set.onehand);
   $('#t-bigboard').setAttribute('aria-pressed', !!S.set.bigboard);
-  $('#t-eco').setAttribute('aria-pressed', !!S.set.eco); $('#t-cb').setAttribute('aria-pressed', !!S.set.cb);
+  $('#t-qturn').setAttribute('aria-pressed', !!S.set.qturn); $('#t-eco').setAttribute('aria-pressed', !!S.set.eco); $('#t-cb').setAttribute('aria-pressed', !!S.set.cb);
   $('#vsfx').value = Math.round(S.set.vsfx * 100); $('#vmus').value = Math.round(S.set.vmus * 100);
   $('#fctlnote').textContent = S.set.fctl === 'follow' ? 'A cobra vai na direção do seu dedo. Toque duas vezes e segure para o turbo.' : 'Arraste para virar. Empurre até o anel de fora para o turbo.';
   $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
@@ -2795,7 +2804,7 @@ function setNick(v) {
   $('#rnick').textContent = v;
 }
 function openHelp() {
-  const items = ['fruit', 'gem', 'slow', 'magnet', 'ghost', 'double', 'shield', 'freeze', 'shrink', 'clock'];
+  const items = ['fruit', 'gem', 'slow', 'magnet', 'ghost', 'double', 'shield', 'freeze', 'dash', 'bomb', 'shrink', 'clock'];
   $('#hitems').innerHTML = `<div><p><b>Objetivo:</b> coma para crescer e fazer pontos sem bater na parede, nos muros, em outras cobras ou no próprio rabo.</p></div>`
     + `<div><p><b>Controles:</b> ${esc(ctrlNote(S.set.ctrl))} No computador, use as setas ou W A S D.</p></div>`
     + '<div><p><b>Em pé ou deitado:</b> vire o celular de lado para jogar deitado. Se a rotação estiver travada, toque no botão de girar no menu. Em Ajustes dá para deixar a tela sempre em pé ou sempre deitada.</p></div>'
@@ -2827,6 +2836,7 @@ function buildUI() {
   $('#t-onehand').addEventListener('click', () => toggleSet('onehand'));
   $('#t-bigboard').addEventListener('click', () => toggleSet('bigboard'));
   $('#t-eco').addEventListener('click', () => { toggleSet('eco'); resize(); });
+  $('#t-qturn').addEventListener('click', () => toggleSet('qturn'));
   $('#t-cb').addEventListener('click', () => toggleSet('cb'));
   for (const k of ['vsfx', 'vmus']) $('#' + k).addEventListener('input', e => { Snd.init(); S.set[k] = clamp(+e.target.value / 100, 0, 1); save(); Snd.vol(); if (k === 'vsfx') Snd.click(); });
   $('#tutok').onclick = () => { Snd.init(); Snd.click(); S.tut = true; save(); closeModal('mtut'); wantFull(); startGame(S.mode); };
@@ -2872,6 +2882,7 @@ function fSync(s) {
   let x0 = s.x, x1 = s.x, y0 = s.y, y1 = s.y;
   const p = s.pts;
   for (let i = 0; i < p.length; i += 2) { const x = p[i], y = p[i + 1]; if (x < x0) x0 = x; else if (x > x1) x1 = x; if (y < y0) y0 = y; else if (y > y1) y1 = y; }
+  if (s.old) { const q = s.old.pts; for (let i = 0; i < q.length; i += 2) { const x = q[i], y = q[i + 1]; if (x < x0) x0 = x; else if (x > x1) x1 = x; if (y < y0) y0 = y; else if (y > y1) y1 = y; } } // o pedaço que ainda está saindo também conta
   s.bb[0] = x0; s.bb[1] = x1; s.bb[2] = y0; s.bb[3] = y1;
 }
 function fPlace(s, x, y, ang, len) {
@@ -2903,7 +2914,22 @@ function fRespawn(g, s, first) {
   }
   s.respawn = g.time + 800;
 }
-function rockAt(g, x, y, m) { const R = g.rocks; if (!R) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1], rr = k[2] + m; if (dx * dx + dy * dy < rr * rr) return true; } return false; }
+function wallAt(g, x, y, m) { const R = g.walls; if (!R) return false; for (const k of R) { const dx = Math.max(k[0] - x, 0, x - k[0] - k[2]), dy = Math.max(k[1] - y, 0, y - k[1] - k[3]); if (dx * dx + dy * dy < m * m) return true; } return false; }
+function rockAt(g, x, y, m) { if (wallAt(g, x, y, m)) return true; const R = g.rocks; if (!R) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1], rr = k[2] + m; if (dx * dx + dy * dy < rr * rr) return true; } return false; }
+// quanto espaço livre há numa direção (em passos de 1,2 casa): os robôs usam para não entrar em canto apertado
+function fRay(g, s, a) {
+  const ca = Math.cos(a), sa = Math.sin(a);
+  for (let n = 1; n <= 7; n++) {
+    const px = s.x + ca * n * 1.2, py = s.y + sa * n * 1.2;
+    if ((!g.wrap && (px < g.z[0] + 0.6 || py < g.z[1] + 0.6 || px > g.z[2] - 0.6 || py > g.z[3] - 0.6)) || rockAt(g, px, py, 0.5)) return n - 1;
+    for (const o of g.snakes) {
+      if (!o.alive || o.ghost > 0 || px < o.bb[0] - 1 || px > o.bb[1] + 1 || py < o.bb[2] - 1 || py > o.bb[3] + 1) continue;
+      const p = o.old ? o.pts.concat(o.old.pts) : o.pts;
+      for (let i = o === s ? 24 : 0; i < p.length; i += 4) if ((p[i] - px) ** 2 + (p[i + 1] - py) ** 2 < 0.8) return n - 1;
+    }
+  }
+  return 7;
+}
 function fAddFood(g, t, extra) {
   extra = extra || {};
   let x = extra.x, y = extra.y;
@@ -2932,10 +2958,10 @@ function createFreeGame(speed, modeId) {
     obst: [], maze: -1, snakes: [], foods: [],
     score: 0, combo: 1, lastEat: -1e9, maxCombo: 1, fruits: 0, gems: 0, kills: 0, powers: 0, pellets: 0,
     time: 0, acc: 0, tickN: 0, cd: 0, state: 'ready', timeLeft: 0,
-    fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 },
+    fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0, dash: 0 },
     nextPower: rnd(6000, 10000), deathT: 0, cause: '', killerName: '', maxLen: 5, uid: 1,
     level: 1, prevBest: S.best[m.id] || 0, recShown: false, hit: null, cam: { x: FW / 2, y: FH / 2 + 4 }, ai: 0,
-    rocks: [], lakes: [], ports: [], rec: [], recT: 0, nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.treasure ? 120000 : m.timer ? m.timer * 1000 : 0,
+    rocks: [], walls: [], lakes: [], ports: [], rec: [], recT: 0, nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.treasure ? 120000 : m.timer ? m.timer * 1000 : 0,
     z: [0, 0, FW, FH], nextBoss: m.boss ? rnd(35000, 45000) : 1e15, place: 0
   };
   const p = fSnake(0, false, 'Você', S.skin);
@@ -2949,13 +2975,15 @@ function createFreeGame(speed, modeId) {
   }
   if (m.mazeF) { // muros: fileiras de pedras, longe do começo e umas das outras; mais dois pares de portais
     const cx = FW / 2, cy = FH / 2 + 4; let walls = 0;
-    for (let k = 0; k < 300 && walls < 12; k++) {
-      const hor = Math.random() < 0.5, n = rndi(4, 8), x = rnd(5, FW - 5 - (hor ? n * 1.5 : 0)), y = rnd(5, FH - 5 - (hor ? 0 : n * 1.5)), seg = [];
-      for (let i = 0; i < n; i++) seg.push([r2(x + (hor ? i * 1.5 : 0)), r2(y + (hor ? 0 : i * 1.5)), 0.95]);
-      if (seg.some(q => (q[0] - cx) ** 2 + (q[1] - cy) ** 2 < 81 || g.rocks.some(o => (o[0] - q[0]) ** 2 + (o[1] - q[1]) ** 2 < 34))) continue;
-      g.rocks.push(...seg); walls++;
+    const hits = (r, pad) => (cx > r[0] - 8 && cx < r[0] + r[2] + 8 && cy > r[1] - 8 && cy < r[1] + r[3] + 8) || r[0] < 4 || r[1] < 4 || r[0] + r[2] > FW - 4 || r[1] + r[3] > FH - 4 || g.walls.some(o => r[0] < o[0] + o[2] + pad && r[0] + r[2] > o[0] - pad && r[1] < o[1] + o[3] + pad && r[1] + r[3] > o[1] - pad);
+    for (let k = 0; k < 400 && walls < 15; k++) { // muros retos; alguns fazem um cotovelo
+      const hor = Math.random() < 0.5, n = r2(rnd(6, 13)), x = r2(rnd(4, FW - 4)), y = r2(rnd(4, FH - 4)), a = hor ? [x, y, n, 1.1] : [x, y, 1.1, n];
+      if (hits(a, 4.6)) continue;
+      const add = [a];
+      if (Math.random() < 0.4) { const m2 = r2(rnd(4, 8)), end = Math.random() < 0.5, b = hor ? [end ? x + n - 1.1 : x, Math.random() < 0.5 ? y - m2 : y + 1.1, 1.1, m2] : [Math.random() < 0.5 ? x - m2 : x + 1.1, end ? y + n - 1.1 : y, m2, 1.1]; if (!hits(b, 4.6)) add.push(b); }
+      g.walls.push(...add); walls++;
     }
-    for (let k = 0; k < 200 && g.ports.length < 4; k++) { const x = rnd(6, FW - 6), y = rnd(6, FH - 6); if ((x - cx) ** 2 + (y - cy) ** 2 > 110 && !g.rocks.concat(g.ports).some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < 30)) g.ports.push([r2(x), r2(y), 1.2]); }
+    for (let k = 0; k < 200 && g.ports.length < 4; k++) { const x = rnd(6, FW - 6), y = rnd(6, FH - 6); if ((x - cx) ** 2 + (y - cy) ** 2 > 110 && !wallAt(g, x, y, 3.2) && !g.ports.some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < 60)) g.ports.push([r2(x), r2(y), 1.2]); }
     if (g.ports.length % 2) g.ports.pop();
     g.map = 'Labirinto';
   } else if (!m.royale && !m.fit && !m.timer && NET.role !== 'client') { // sorteia o mapa: campo aberto, pedreira, lagoa ou portais
@@ -2978,10 +3006,10 @@ function createFreeGame(speed, modeId) {
   return g;
 }
 function inLake(g, x, y) { const R = g.lakes; if (!R || !R.length) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) return true; } return false; }
-function fSpeed(g, s) { return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1); }
+function fSpeed(g, s) { return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1) * (!s.bot && g.fx.dash > 0 ? 2 : 1); }
 function fMove(g, s, sec) {
   const boosting = s.boost && s.len > 6, gh = s.ghost > 0 || (!s.bot && g.fx.ghost > 0);
-  const turn = (s.net ? 5.6 : s.bot ? 4.4 : (JSENS[S.set.jsens] || JSENS.media).turn) * (boosting ? 0.85 : 1) * sec;
+  const turn = (s.net ? 5.6 : s.bot ? 4.4 : (JSENS[S.set.jsens] || JSENS.media).turn * (S.set.qturn ? 1.4 : 1)) * (boosting ? 0.85 : 1) * sec;
   s.ang = fang(s.ang + clamp(fang(s.tgt - s.ang), -turn, turn));
   const v = fSpeed(g, s) * sec;
   s.x += Math.cos(s.ang) * v; s.y += Math.sin(s.ang) * v;
@@ -3018,7 +3046,7 @@ function fDanger(g, s, a) {
     for (const o of g.snakes) {
       if (o === s || !o.alive || o.ghost > 0) continue;
       if (px < o.bb[0] - 1 || px > o.bb[1] + 1 || py < o.bb[2] - 1 || py > o.bb[3] + 1) continue;
-      const p = o.pts;
+      const p = o.old ? o.pts.concat(o.old.pts) : o.pts;
       for (let i = 0; i < p.length; i += 4) { const dx = p[i] - px, dy = p[i + 1] - py; if (dx * dx + dy * dy < 0.85) return (4.2 - dd) / 3.2; }
     }
   }
@@ -3038,7 +3066,8 @@ function fThink(g, s) {
   }
   if (g.royale && (s.x < g.z[0] + 4 || s.x > g.z[2] - 4 || s.y < g.z[1] + 4 || s.y > g.z[3] - 4)) { tx = (g.z[0] + g.z[2]) / 2; ty = (g.z[1] + g.z[3]) / 2; } // perto da borda: volta para o meio
   // malandragem: os mais atrevidos escolhem uma cobra por perto e passam na frente dela para fechar o caminho
-  const bk = BOTK[S.set.bots] || BOTK.normal, mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0) * bk.mean;
+  const bk = BOTK[S.set.bots] || BOTK.normal, mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0) * bk.mean * (g.net || g.royale ? 1 : 0.35 + 0.95 * clamp((g.maxLen - 5) / 45, 0, 1)); // começam calmos e esquentam conforme você cresce
+  const tight = g.fit || !!(g.walls && g.walls.length);
   if (s.boss) { // o chefão persegue quem joga e, de tempos em tempos, dá uma investida
     const P = g.snakes[0];
     if (P.alive && (P.x - s.x) ** 2 + (P.y - s.y) ** 2 < 900) { s.prey = P.id; s.huntUntil = g.time + 500; }
@@ -3064,7 +3093,7 @@ function fThink(g, s) {
     const a = s.ang + off, d0 = blind ? 0 : fDanger(g, s, a), side = off > 0 ? 1 : 0, dz = off ? Math.max(d0, sweep[side] * 0.9) : d0;
     if (off) sweep[side] = Math.max(sweep[side], d0);
     // perigo pesa mais que a vontade de comer, e ele não fica trocando de lado no meio da curva
-    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0);
+    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0) + (tight && !blind ? (fRay(g, s, a) - 7) * 0.45 : 0);
     if (sc > bs) { bs = sc; best = a; bo = off; }
   }
   s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
@@ -3072,6 +3101,7 @@ function fThink(g, s) {
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
   if (hunting && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
   if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
+  if (g.fit && !s.boss) s.boostUntil = 0; // mapa de uma tela: sem turbo, para dar tempo de virar
   if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
 }
@@ -3111,7 +3141,7 @@ function fCollide(g) {
     const gh = s.ghost > 0 || (!s.bot && g.fx.ghost > 0);
     if (gh) continue;
     if (!g.wrap && (s.x < g.z[0] + 0.4 || s.y < g.z[1] + 0.4 || s.x > g.z[2] - 0.4 || s.y > g.z[3] - 0.4)) { s.dies = g.royale ? 'zona' : 'parede'; s.killer = -1; continue; }
-    if (rockAt(g, s.x, s.y, 0.28)) { s.dies = 'pedra'; s.killer = -1; continue; }
+    if (rockAt(g, s.x, s.y, 0.28)) { s.dies = wallAt(g, s.x, s.y, 0.28) ? 'muro' : 'pedra'; s.killer = -1; continue; }
     for (const o of sn) {
       if (o === s || !o.alive || o.ghost > 0 || (!o.bot && g.fx.ghost > 0)) continue;
       if (g.teams && s.team && s.team === o.team) continue;
@@ -3172,7 +3202,7 @@ function fConsume(g, s, f) {
     s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
     if (g.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
-    if (s.bot) { ffx('boteat', { g, f, s }); return; }
+    if (s.bot) { if (g.fit && s.len > 16) s.len = 16; ffx('boteat', { g, f, s }); return; } // mapa de uma tela: robô não cresce sem parar
     g.combo = g.time - g.lastEat <= comboWindow(g) ? Math.min(5, g.combo + 1) : 1;
     g.lastEat = g.time; g.maxCombo = Math.max(g.maxCombo, g.combo);
     const pts = addScore(g, t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
@@ -3180,8 +3210,11 @@ function fConsume(g, s, f) {
     else if (t === 'gem') g.gems++; else g.pellets++;
     g.maxLen = Math.max(g.maxLen, Math.round(s.len));
     ffx('eat', { g, f, s, pts, combo: g.combo });
+  } else if (!s.bot && t === 'bomb') { // bomba: as cobras menores por perto viram comida
+    g.powers++; ffx('power', { g, f, s }); ffx('bomb', { g, s });
+    for (const o of g.snakes.slice()) if (o.bot && o.alive && !o.boss && o.len < s.len && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 100) { o.killer = s.id; o.dies = 'cobra'; fKill(g, o); }
   } else if (!s.bot) {
-    g.powers++; g.fx[t] = POWER_MS[t];
+    g.powers++; g.fx[t] = POWER_MS[t]; if (t === 'dash') g.fx.ghost = Math.max(g.fx.ghost, POWER_MS.dash);
     ffx('power', { g, f, s });
   }
 }
@@ -3222,7 +3255,7 @@ function replayStart(g) {
   if (g.net || g.fit || g.duel || REDUCED || S.set.eco || !g.rec || g.rec.length < 8 || ['tempo', 'fim', 'vitoria'].includes(g.cause)) return false;
   const me = fSnake(g.snakes[0].id, false, 'Você', g.snakes[0].skin); me.alive = false; me.pts = [];
   const R = { free: true, mode: g.mode, speed: g.speed, royale: g.royale, net: null, rep: true, time: g.rec[0].t, state: 'play', cols: FW, rows: FH,
-    z: g.z.slice(), rocks: g.rocks, lakes: g.lakes, ports: [], fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
+    z: g.z.slice(), rocks: g.rocks, walls: g.walls, lakes: g.lakes, ports: [], fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
   g.replay = { g: R, i: 0, end: g.rec[g.rec.length - 1].t + 900 }; g.state = 'replay';
   netApply(g.rec[0].m, R); g.replay.i = 1; R.cam.x = R.snakes[0].x; R.cam.y = R.snakes[0].y;
   return true;
@@ -3250,7 +3283,7 @@ function fUpkeep(g, sec) {
   if (g.time >= g.nextChest && !g.foods.some(f => f.t === 'chest')) { const f = fAddFood(g, 'chest', {}); g.nextChest = 1e15; ffx('chestnew', { g, f }); }
   if (g.limit && g.time >= g.limit && g.snakes[0].alive) endGame(g, 'tempo');
   if (g.time >= g.nextBoss) fBoss(g);
-  if (!pw && !g.nopow && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.net ? ['magnet', 'double'] : ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
+  if (!pw && !g.nopow && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.net ? ['magnet', 'double'] : g.snakes.length > 1 ? ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze', 'dash', 'bomb'] : ['magnet', 'ghost', 'double', 'dash']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
   const p = g.snakes[0];
   if (p.alive && g.fx.magnet > 0) for (const f of g.foods) {
     if (!isFood(f.t)) continue;
@@ -3338,6 +3371,9 @@ function ffx(name, d) {
     burst(x, y, info.col, 22, 0.3); ring(x, y, info.col, cell * 0.3, cell * 1.6);
     popText(x, y - cell * 0.7, info.name + '!', '#ffffff', cell * 0.75);
     Snd.power(); Hap.buzz(30); onPlayerPower(g);
+  } else if (name === 'bomb') {
+    const x = d.s.x * cell, y = d.s.y * cell;
+    ring(x, y, '#ff7a3c', cell * 0.5, cell * 10); ring(x, y, '#fff', cell * 0.3, cell * 6); burst(x, y, '#ffb14d', 30, 0.5); SH.t = 1; SH.a = 7; Hap.buzz(60);
   } else if (name === 'spawn') {
     const x = d.f.x * cell, y = d.f.y * cell, info = ITEM_INFO[d.f.t];
     ring(x, y, info.col, cell * 0.2, cell * 1.3);
@@ -3452,6 +3488,18 @@ function renderFree(g, T, dt) {
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(rx, ry, R * 2.1, 0, 6.283); ctx.fill();
     ctx.fillStyle = '#140a28'; ctx.beginPath(); ctx.arc(rx, ry, R, 0, 6.283); ctx.fill();
   });
+  if (g.walls) for (const k of g.walls) {
+    const rx = ox + k[0] * cell, ry = oy + k[1] * cell, rw = k[2] * cell, rh = k[3] * cell, rd = cell * 0.3;
+    if (rx + rw < L.bx - 9 || rx > L.bx + L.bw + 9 || ry + rh < L.by - 9 || ry > L.by + L.bh + 9) continue;
+    ctx.fillStyle = 'rgba(0,0,0,.24)'; roundRect(ctx, rx + 2, ry + cell * 0.22, rw, rh, rd); ctx.fill();
+    ctx.fillStyle = '#7d848f'; roundRect(ctx, rx, ry, rw, rh, rd); ctx.fill();
+    ctx.fillStyle = '#a4abb5'; roundRect(ctx, rx + cell * 0.1, ry + cell * 0.08, rw - cell * 0.2, rh - cell * 0.38, rd * 0.8); ctx.fill();
+    ctx.strokeStyle = 'rgba(76,82,92,.55)'; ctx.lineWidth = Math.max(1, cell * 0.05); ctx.beginPath();
+    if (k[2] > k[3]) for (let q = 1.6; q < k[2] - 0.6; q += 1.6) { ctx.moveTo(rx + q * cell, ry + cell * 0.12); ctx.lineTo(rx + q * cell, ry + rh - cell * 0.3); }
+    else for (let q = 1.6; q < k[3] - 0.6; q += 1.6) { ctx.moveTo(rx + cell * 0.12, ry + q * cell); ctx.lineTo(rx + rw - cell * 0.12, ry + q * cell); }
+    ctx.stroke();
+    ctx.strokeStyle = '#4c525c'; ctx.lineWidth = Math.max(2, cell * 0.09); roundRect(ctx, rx, ry, rw, rh, rd); ctx.stroke();
+  }
   if (g.rocks) for (const k of g.rocks) {
     if (k[0] + k[2] < vx0 || k[0] - k[2] > vx1 || k[1] + k[2] < vy0 || k[1] - k[2] > vy1) continue;
     const rx = ox + k[0] * cell, ry = oy + k[1] * cell, rr = k[2] * cell;
@@ -3521,6 +3569,28 @@ function renderFree(g, T, dt) {
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = '#6b4a00'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
   }
+  if (me.alive && g.state === 'play' && !g.zen) {
+    const hx = ox + me.x * cell, hy = oy + me.y * cell;
+    if ((me.scare || 0) > 0.45 && !(me.ghost > 0 || g.fx.ghost > 0)) { // quase batendo: anel vermelho pulsando na cabeça
+      ctx.strokeStyle = `rgba(255,70,80,${0.35 + 0.45 * Math.abs(Math.sin(T / 90))})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy, cell * (0.85 + 0.12 * Math.sin(T / 90)), 0, 6.283); ctx.stroke();
+    }
+    if (!g.fit) for (const o of g.snakes) { // cobra fora da tela vindo na sua direção: seta vermelha na borda
+      if (o === me || !o.alive || o.ghost > 0 || (g.teams && o.team === me.team)) continue;
+      const dx = me.x - o.x, dy = me.y - o.y, d = Math.hypot(dx, dy);
+      if (d > 17 || d < 2 || (o.x > vx0 + 0.5 && o.x < vx1 - 0.5 && o.y > vy0 + 0.5 && o.y < vy1 - 0.5)) continue;
+      if ((Math.cos(o.ang) * dx + Math.sin(o.ang) * dy) / d < 0.8) continue;
+      const a = Math.atan2(-dy, -dx), cx = L.bx + L.bw / 2, cy = L.by + L.bh / 2, kx = (L.bw / 2 - 26) / Math.abs(Math.cos(a) || 1e-6), ky = (L.bh / 2 - 26) / Math.abs(Math.sin(a) || 1e-6), kk = Math.min(kx, ky), sz = 11 + 2 * Math.sin(T / 110);
+      ctx.save(); ctx.translate(cx + Math.cos(a) * kk, cy + Math.sin(a) * kk); ctx.rotate(a); ctx.globalAlpha = intro * clamp((17 - d) / 6, 0.35, 1);
+      ctx.fillStyle = o.boss ? '#ff2d55' : '#ff4d5e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+    }
+    if (g.wrap) { // sem bordas: mostra onde a cobra vai sair do outro lado
+      const col = skinById(me.skin).body[0], ca = Math.cos(me.ang), sa = Math.sin(me.ang);
+      const mark = (wx, wy, k) => { ctx.globalAlpha = intro * clamp(k, 0, 1) * 0.85; ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox + wx * cell, oy + wy * cell, cell * (0.35 + 0.25 * k), 0, 6.283); ctx.fill(); ctx.stroke(); ctx.globalAlpha = intro; };
+      if (me.x < 3.5 && ca < -0.2) mark(FW, me.y, 1 - me.x / 3.5); else if (me.x > FW - 3.5 && ca > 0.2) mark(0, me.y, 1 - (FW - me.x) / 3.5);
+      if (me.y < 3.5 && sa < -0.2) mark(me.x, FH, 1 - me.y / 3.5); else if (me.y > FH - 3.5 && sa > 0.2) mark(me.x, 0, 1 - (FH - me.y) / 3.5);
+    }
+  }
   if (!g.fit) { drawMinimap(g); drawLiveRank(g); }
   ctx.restore();
   ctx.restore();
@@ -3558,6 +3628,7 @@ function drawMinimap(g) {
   if (g.lakes) { ctx.fillStyle = 'rgba(90,185,240,.6)'; for (const q of g.lakes) { ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, Math.max(1.5, q[2] * k), 0, 6.283); ctx.fill(); } }
   if (g.ports) for (let i = 0; i + 1 < g.ports.length; i += 2) { ctx.strokeStyle = i < 2 ? 'rgba(195,139,255,.45)' : 'rgba(255,177,77,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x + g.ports[i][0] * k, y + g.ports[i][1] * k); ctx.lineTo(x + g.ports[i + 1][0] * k, y + g.ports[i + 1][1] * k); ctx.stroke(); ctx.setLineDash([]); }
   if (g.ports) g.ports.forEach((q, i) => { ctx.fillStyle = i < 2 ? '#c38bff' : '#ffb14d'; ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, 2.4, 0, 6.283); ctx.fill(); });
+  if (g.walls) { ctx.fillStyle = 'rgba(200,205,215,.6)'; for (const q of g.walls) ctx.fillRect(x + q[0] * k, y + q[1] * k, Math.max(1.5, q[2] * k), Math.max(1.5, q[3] * k)); }
   if (g.rocks) { ctx.fillStyle = 'rgba(200,205,215,.55)'; for (const q of g.rocks) { ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, Math.max(1.2, q[2] * k), 0, 6.283); ctx.fill(); } }
   for (const f of g.foods) if (f.t === 'chest') { ctx.fillStyle = '#ffd34d'; ctx.fillRect(x + f.x * k - 3, y + f.y * k - 3, 6, 6); }
   if (g.royale) { ctx.strokeStyle = 'rgba(255,80,100,.9)'; ctx.lineWidth = 1.5; ctx.strokeRect(x + g.z[0] * k, y + g.z[1] * k, (g.z[2] - g.z[0]) * k, (g.z[3] - g.z[1]) * k); }
@@ -3923,7 +3994,7 @@ function buildNet() {
 }
 
 /* ---------- fluxo da partida ---------- */
-let shownScore = 0, lastSecs = '', overAnim = 0, lastArena = '';
+let shownScore = 0, lastSecs = '', overAnim = 0, lastArena = '', DUEL = [0, 0], DUELKEEP = false, lastTb = -1;
 const HC = {};
 function setText(id, v) { if (HC[id] !== v) { HC[id] = v; $('#' + id).textContent = v; } }
 function startDemo() {
@@ -3963,6 +4034,7 @@ function startGame(modeId) {
   S.mode = modeId || S.mode; save();
   if (!S.tut && !NET.role) { closeAllModals(); openModal('mtut'); return; } // primeira vez: três dicas rápidas
   if (modeById(S.mode).net && !NET.role) { if (G) toMenu(); closeAllModals(); openNet(); return; } // online: primeiro cria ou entra numa sala
+  if (!DUELKEEP) DUEL = [0, 0]; DUELKEEP = false; // Duelo: melhor de três
   G = null; AREA_DUEL = !!modeById(S.mode).duel; reorient(); // a partida anterior pode ter prendido o formato
   $('#hud').classList.add('on');
   const m = modeById(S.mode);
@@ -4066,18 +4138,22 @@ function duelOver(g) {
   S.stats.games++; S.stats.time += secs; if (!S.stats.modes.includes(g.mode)) S.stats.modes.push(g.mode);
   dailyAfterGame(Object.assign({}, g, { fruits: 0, kills: 0, powers: 0, gems: 0, maxLen: 0, maxCombo: 0 }), 0, secs);
   save(); updateCoins();
-  $('#otitle').textContent = tie ? 'Empate!' : w.name + ' venceu!';
+  if (!tie) DUEL[w.id]++;
+  const fin = Math.max(DUEL[0], DUEL[1]) >= 2;
+  $('#otitle').textContent = tie ? 'Empate na rodada!' : w.name + (fin ? ' venceu o duelo!' : ' venceu a rodada!');
+  $('#oagain').lastChild.textContent = fin ? 'Revanche' : 'Próxima rodada';
   $('#owhy').textContent = tie ? 'As duas cobras bateram ao mesmo tempo' : g.snakes.find(s => lost.includes(s.id)).name + ' ' + (WHY[g.snakes.find(s => lost.includes(s.id)).why] || 'bateu');
-  $('#oscore').textContent = g.snakes[0].body.length + ' × ' + g.snakes[1].body.length;
+  $('#oscore').textContent = DUEL[0] + ' × ' + DUEL[1];
   $('#orec').innerHTML = ''; $('#oearn').innerHTML = '';
   $('#ostats').innerHTML = [['Jogador 1', g.snakes[0].body.length], ['Jogador 2', g.snakes[1].body.length], ['Tempo', mmss(secs)], ['Frutas', g.fruits + g.gems]].map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
   $('#ocopy').dataset.txt = tie ? 'Deu empate no Duelo do Jogo da Cobrinha!' : `${w.name} venceu o Duelo do Jogo da Cobrinha em ${mmss(secs)}!`;
   overAnim++; openModal('mover');
-  if (!tie) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
+  if (fin) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
   setTimeout(checkAch, 500);
 }
 function onGameOver(g) {
   if (g.duel) { duelOver(g); return; }
+  $('#oagain').lastChild.textContent = 'Jogar de novo';
   const sc = Math.round(g.score), m = g.mode, secs = Math.round(g.time / 1000), st = S.stats;
   if (g.royale && g.cause === 'vitoria') st.wins = num(st.wins) + 1; st.bosses = num(st.bosses) + (g.bossKills || 0); st.chests = num(st.chests) + (g.chests || 0); if (g.net) st.online = num(st.online) + 1;
   st.games++; st.fruits += g.fruits; st.gems += g.gems; st.powers += g.powers; st.kills += g.kills; st.time += secs;
@@ -4131,8 +4207,9 @@ function updateHud(dt) {
   if (Math.abs(g.score - shownScore) < 1) shownScore = g.score;
   setText('hscore', g.duel ? g.snakes[0].body.length + ' × ' + g.snakes[1].body.length : fmt(shownScore));
   setText('hlen', String(g.snakes[0].body.length));
+  if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
-  setText('hmode', md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
+  setText('hmode', g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
   setText('hbest', fmt(Math.max(S.best[g.mode] || 0, Math.round(g.score))));
   const tb = $('#tbar');
   if (tb) {
@@ -4475,7 +4552,11 @@ $('#presume').onclick = () => { Snd.click(); wantFull(); resumeGame(); };
 $('#prestart').onclick = () => { Snd.click(); wantFull(); startGame(G ? G.mode : S.mode); };
 $('#pmenu').onclick = () => { Snd.click(); toMenu(); };
 $('#pend').onclick = () => { closeModal('mpause'); if (G) { G.state = 'play'; endGame(G, 'fim'); } };
-$('#oagain').onclick = () => { Snd.click(); wantFull(); startGame(G ? G.mode : S.mode); };
+$('#oagain').onclick = () => {
+  Snd.click(); wantFull(); DUELKEEP = !!(G && G.duel && Math.max(DUEL[0], DUEL[1]) < 2);
+  startGame(G ? G.mode : S.mode);
+  if (G && G.free && !G.net && !G.duel && G.state === 'ready') { G.state = 'countdown'; G.cd = 1500; showHint(false); } // volta rápida: 3, 2, 1 e já
+};
 $('#omenu').onclick = () => { Snd.click(); toMenu(); };
 $('#ocopy').onclick = async () => {
   try { await navigator.clipboard.writeText($('#ocopy').dataset.txt || ''); toast('Resultado copiado!', 'copy'); }
