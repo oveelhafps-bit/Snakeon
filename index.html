@@ -2282,10 +2282,15 @@ function drawHit(g, T) {
 function render(T, dt) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const g = G || D;
+  const g = (G && G.replay ? G.replay.g : G) || D;
   if (!g) return;
   if (g.free) {
     renderFree(g, T, dt); drawAmbient(); drawJoy();
+    if (G && G.replay) { // faixa de replay
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H - SA.b - 54, W, 54 + SA.b);
+      ctx.fillStyle = '#ff5d73'; ctx.beginPath(); ctx.arc(W / 2 - 92, H - SA.b - 27, 6 + Math.sin(T / 200), 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '600 18px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Replay · toque para pular', W / 2 - 78, H - SA.b - 26);
+    }
     if (FL.t > 0) { ctx.fillStyle = `rgba(255,255,255,${FL.t * 0.55})`; ctx.fillRect(0, 0, W, H); FL.t = Math.max(0, FL.t - dt / 240); }
     return;
   }
@@ -2864,17 +2869,19 @@ function createFreeGame(speed, modeId) {
     fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 },
     nextPower: rnd(6000, 10000), deathT: 0, cause: '', killerName: '', maxLen: 5, uid: 1,
     level: 1, prevBest: S.best[m.id] || 0, recShown: false, hit: null, cam: { x: FW / 2, y: FH / 2 + 4 }, ai: 0,
-    rocks: [], nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.treasure ? 120000 : 0,
+    rocks: [], lakes: [], ports: [], rec: [], recT: 0, nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.treasure ? 120000 : 0,
     z: [0, 0, FW, FH], nextBoss: m.boss ? rnd(35000, 45000) : 1e15, place: 0
   };
   const p = fSnake(0, false, 'Você', S.skin);
   g.snakes.push(p); fPlace(p, FW / 2, FH / 2 + 4, -Math.PI / 2, 5);
-  if (!m.royale && NET.role !== 'client' && Math.random() < 0.6) { // mapa Pedreira: pedras espalhadas
-    for (let k = 0; k < 60 && g.rocks.length < 18; k++) {
-      const r = rnd(1.1, 2.4), x = rnd(5, FW - 5), y = rnd(5, FH - 5);
-      if ((x - FW / 2) ** 2 + (y - FH / 2 - 4) ** 2 < 110 || g.rocks.some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < (q[2] + r + 3) ** 2)) continue;
-      g.rocks.push([r2(x), r2(y), r2(r)]);
-    }
+  if (!m.royale && NET.role !== 'client') { // sorteia o mapa: campo aberto, pedreira, lagoa ou portais
+    const kind = pick(['aberto', 'pedreira', 'pedreira', 'lagoa', 'lagoa', 'portais', 'portais']), cx = FW / 2, cy = FH / 2 + 4;
+    const free = (x, y, r) => (x - cx) ** 2 + (y - cy) ** 2 > 110 && !g.rocks.concat(g.lakes, g.ports).some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < (q[2] + r + 3) ** 2);
+    const put = (arr, n, r0, r1) => { for (let k = 0; k < 80 && arr.length < n; k++) { const r = rnd(r0, r1), x = rnd(6, FW - 6), y = rnd(6, FH - 6); if (free(x, y, r)) arr.push([r2(x), r2(y), r2(r)]); } };
+    if (kind === 'lagoa') put(g.lakes, 9, 2.6, 4.6);
+    if (kind === 'portais') { put(g.ports, 4, 1.2, 1.2); if (g.ports.length % 2) g.ports.pop(); }
+    put(g.rocks, kind === 'pedreira' ? 18 : kind === 'aberto' ? 0 : 7, 1.1, 2.4);
+    g.map = { aberto: 'Campo aberto', pedreira: 'Pedreira', lagoa: 'Lagoa', portais: 'Portais' }[kind];
   }
   const names = FREE_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
   for (let i = 0; i < (m.bots || 4); i++) {
@@ -2886,7 +2893,8 @@ function createFreeGame(speed, modeId) {
   for (let i = 0; i < m.fruits; i++) fAddFood(g, 'fruit');
   return g;
 }
-function fSpeed(g, s) { return (s.vmul || 1) * FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1); }
+function inLake(g, x, y) { const R = g.lakes; if (!R || !R.length) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) return true; } return false; }
+function fSpeed(g, s) { return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1); }
 function fMove(g, s, sec) {
   const boosting = s.boost && s.len > 6, gh = s.ghost > 0 || (!s.bot && g.fx.ghost > 0);
   const turn = (s.net ? 5.6 : s.bot ? 4.4 : (JSENS[S.set.jsens] || JSENS.media).turn) * (boosting ? 0.85 : 1) * sec;
@@ -2904,7 +2912,7 @@ function fMove(g, s, sec) {
     s.len = Math.max(6, s.len - 0.9 * sec); // turbo gasta tamanho: 0,9 por segundo, e é isso que cai no chão
     if (!s.bot && Math.round(s.len) < l0) bump('hlen');
     s.dropT += sec;
-    if (s.dropT > 0.28 && g.foods.length < 400 && g.net !== 'client') { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
+    if (s.dropT > 0.28 && g.foods.length < 400 && g.net !== 'client' && !g.rep) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
   }
   const need = (Math.ceil(s.len / FSEG) + 2) * 2;
   if (s.pts.length > need) s.pts.length = need;
@@ -2981,6 +2989,19 @@ function fThink(g, s) {
   if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
   if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
+}
+function fPortals(g) {
+  const P = g.ports; if (!P || P.length < 2 || g.net === 'client') return;
+  for (const s of g.snakes) {
+    if (!s.alive || g.time < (s.tpT || 0)) continue;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], dx = s.x - a[0], dy = s.y - a[1]; if (dx * dx + dy * dy > 0.9) continue;
+      const b = P[i ^ 1]; ffx('tp', { g, s, a, b });
+      s.x = b[0] + Math.cos(s.ang) * 1.3; s.y = b[1] + Math.sin(s.ang) * 1.3; s.pts = [s.x, s.y, s.x - Math.cos(s.ang) * FSEG, s.y - Math.sin(s.ang) * FSEG]; s.tpT = g.time + 1500; s.ghost = Math.max(s.ghost || 0, 700); fSync(s);
+      if (!s.bot) { g.cam.x = s.x; g.cam.y = s.y; }
+      break;
+    }
+  }
 }
 function fCollide(g) {
   const sn = g.snakes;
@@ -3091,6 +3112,27 @@ function fBoss(g) {
   }
   g.nextBoss = g.time + 3000;
 }
+/* replay: os últimos segundos antes da batida, tocados de novo mais devagar */
+function replayStart(g) {
+  if (g.net || REDUCED || S.set.eco || !g.rec || g.rec.length < 8 || ['tempo', 'fim', 'vitoria'].includes(g.cause)) return false;
+  const me = fSnake(g.snakes[0].id, false, 'Você', g.snakes[0].skin); me.alive = false; me.pts = [];
+  const R = { free: true, mode: g.mode, speed: g.speed, royale: g.royale, net: null, rep: true, time: g.rec[0].t, state: 'play', cols: FW, rows: FH,
+    z: g.z.slice(), rocks: g.rocks, lakes: g.lakes, ports: [], fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
+  g.replay = { g: R, i: 0, end: g.rec[g.rec.length - 1].t + 900 }; g.state = 'replay';
+  netApply(g.rec[0].m, R); g.replay.i = 1; R.cam.x = R.snakes[0].x; R.cam.y = R.snakes[0].y;
+  return true;
+}
+function replayStep(g, dt) {
+  const rp = g.replay, R = rp.g, sec = dt * 0.55 / 1000;
+  R.time += dt * 0.55;
+  while (rp.i < g.rec.length && g.rec[rp.i].t <= R.time) netApply(g.rec[rp.i++].m, R);
+  const kk = Math.exp(-dt / 110);
+  for (const s of R.snakes) if (s.alive && s.pts.length >= 2) { fMove(R, s, sec); if (s.ox || s.oy) { s.ox *= kk; s.oy *= kk; } }
+  const p = R.snakes[0], k = Math.min(1, dt * 0.007), tx = p.alive || !R.hitAt ? p.x : R.hitAt[0], ty = p.alive || !R.hitAt ? p.y : R.hitAt[1];
+  R.cam.x += (tx - R.cam.x) * k; R.cam.y += (ty - R.cam.y) * k;
+  if (R.time >= rp.end) replayEnd(g);
+}
+function replayEnd(g) { if (!g || g.state !== 'replay') return; g.replay = null; g.state = 'over'; onGameOver(g); }
 function fUpkeep(g, sec) {
   for (let i = g.foods.length - 1; i >= 0; i--) { const f = g.foods[i]; if (f.ttl && g.time - f.born > f.ttl) g.foods.splice(i, 1); }
   let fr = 0, pw = 0;
@@ -3127,11 +3169,17 @@ function updateFree(g, dt) {
       if (s.bot && !s.net && think) fThink(g, s);
       fMove(g, s, sec);
     }
-    fCollide(g);
+    fPortals(g); fCollide(g);
+    if (!g.net) { g.recT += dt; if (g.recT >= 100 || g.state !== 'play') { g.recT = 0; g.rec.push({ t: g.time, m: netSnap(g, g.snakes[0]) }); if (g.rec.length > 34) g.rec.shift(); } } // últimos segundos, para o replay
     if (g.state === 'play') { fEat(g); fUpkeep(g, sec); }
   } else if (g.state === 'dying') {
     g.time += dt;
-    if (g.time - g.deathT > 1300) { g.state = 'over'; onGameOver(g); }
+    if (g.time - g.deathT > 1300) {
+      if (replayStart(g)) return;
+      g.state = 'over'; onGameOver(g);
+    }
+  } else if (g.state === 'replay') {
+    replayStep(g, dt);
   } else if (g.state === 'countdown') {
     g.cd -= dt;
     if (g.cd <= 0) { g.cd = 0; g.state = 'play'; }
@@ -3190,6 +3238,9 @@ function ffx(name, d) {
   } else if (name === 'burst') {
     const col = skinById(d.s.skin).body[0], p = d.s.pts;
     for (let i = 0; i < p.length; i += 8) { burst(p[i] * cell, p[i + 1] * cell, col, 3, 0.18); if (i % 24 === 0) ring(p[i] * cell, p[i + 1] * cell, '#fff', cell * 0.2, cell * 0.8); }
+  } else if (name === 'tp') {
+    ring(d.a[0] * cell, d.a[1] * cell, '#c38bff', cell * 0.3, cell * 2.2); ring(d.b[0] * cell, d.b[1] * cell, '#ffb14d', cell * 0.3, cell * 2.2);
+    if (!d.s.bot) { Snd.portal(); Hap.buzz(20); }
   } else if (name === 'chest') {
     ring(d.s.x * cell, d.s.y * cell, '#ffd34d', cell * 0.4, cell * 2.6); burst(d.s.x * cell, d.s.y * cell, '#ffd34d', 18, 0.3); popText(d.s.x * cell, d.s.y * cell - cell, 'Baú! +' + fmt(d.pts), '#ffd34d', cell * 0.8, 1300); Snd.power(); Hap.buzz(40);
   } else if (name === 'chestlost') {
@@ -3275,6 +3326,21 @@ function renderFree(g, T, dt) {
   ctx.strokeStyle = `rgba(255,70,90,${0.45 + 0.2 * Math.sin(T / 300)})`; ctx.lineWidth = Math.max(3, cell * 0.14);
   ctx.strokeRect(zx, zy, zw, zh);
   const lay = { bx: ox, by: oy, cell }, vx0 = (L.bx - ox) / cell - 1, vx1 = (L.bx + L.bw - ox) / cell + 1, vy0 = (L.by - oy) / cell - 1, vy1 = (L.by + L.bh - oy) / cell + 1;
+  if (g.lakes) for (const k of g.lakes) { // lagos: água que deixa a cobra devagar
+    if (k[0] + k[2] < vx0 || k[0] - k[2] > vx1 || k[1] + k[2] < vy0 || k[1] - k[2] > vy1) continue;
+    const rx = ox + k[0] * cell, ry = oy + k[1] * cell, rr = k[2] * cell;
+    ctx.fillStyle = '#c9b77a'; ctx.beginPath(); ctx.arc(rx, ry, rr + cell * 0.22, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#4fb3e8'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#7fd0f5'; ctx.beginPath(); ctx.arc(rx - rr * 0.12, ry - rr * 0.14, rr * 0.74, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; const w = (T / 1400 + k[0]) % 1; ctx.globalAlpha = 1 - w; ctx.beginPath(); ctx.arc(rx, ry, rr * (0.25 + w * 0.6), 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (g.ports) g.ports.forEach((k, i) => {
+    if (k[0] + 2 < vx0 || k[0] - 2 > vx1 || k[1] + 2 < vy0 || k[1] - 2 > vy1) return;
+    const rx = ox + k[0] * cell, ry = oy + k[1] * cell, col = i < 2 ? '#c38bff' : '#ffb14d';
+    ctx.fillStyle = 'rgba(20,10,40,.75)'; ctx.beginPath(); ctx.arc(rx, ry, cell * 1.0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, cell * 0.16); ctx.lineCap = 'round';
+    for (let q = 0; q < 3; q++) { const a0 = T / 380 + q * 2.094; ctx.beginPath(); ctx.arc(rx, ry, cell * (1.0 - q * 0.26), a0, a0 + 1.5); ctx.stroke(); }
+  });
   if (g.rocks) for (const k of g.rocks) {
     if (k[0] + k[2] < vx0 || k[0] - k[2] > vx1 || k[1] + k[2] < vy0 || k[1] - k[2] > vy1) continue;
     const rx = ox + k[0] * cell, ry = oy + k[1] * cell, rr = k[2] * cell;
@@ -3356,6 +3422,8 @@ function drawMinimap(g) {
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
   const vw = L.bw / cell * k, vh = L.bh / cell * k;
   ctx.strokeRect(x + clamp(g.cam.x * k - vw / 2, 0, m), y + clamp(g.cam.y * k - vh / 2, 0, mh), Math.min(vw, m), Math.min(vh, mh));
+  if (g.lakes) { ctx.fillStyle = 'rgba(90,185,240,.6)'; for (const q of g.lakes) { ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, Math.max(1.5, q[2] * k), 0, 6.283); ctx.fill(); } }
+  if (g.ports) g.ports.forEach((q, i) => { ctx.fillStyle = i < 2 ? '#c38bff' : '#ffb14d'; ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, 2.4, 0, 6.283); ctx.fill(); });
   if (g.rocks) { ctx.fillStyle = 'rgba(200,205,215,.55)'; for (const q of g.rocks) { ctx.beginPath(); ctx.arc(x + q[0] * k, y + q[1] * k, Math.max(1.2, q[2] * k), 0, 6.283); ctx.fill(); } }
   for (const f of g.foods) if (f.t === 'chest') { ctx.fillStyle = '#ffd34d'; ctx.fillRect(x + f.x * k - 3, y + f.y * k - 3, 6, 6); }
   if (g.royale) { ctx.strokeStyle = 'rgba(255,80,100,.9)'; ctx.lineWidth = 1.5; ctx.strokeRect(x + g.z[0] * k, y + g.z[1] * k, (g.z[2] - g.z[0]) * k, (g.z[3] - g.z[1]) * k); }
@@ -3440,7 +3508,7 @@ function netAccept(c) {
       if (spare > 0 && g.snakes.length >= 9) g.snakes.splice(spare, 1);
       g.snakes.push(s); fRespawn(g, s, true);
       NET.conns.set(c.peer, e = { c, id, last: performance.now(), rid });
-      try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [] }); } catch (x) { }
+      try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [], lakes: g.lakes || [], ports: g.ports || [] }); } catch (x) { }
       toast(nm + ' entrou na sala', 'check'); Snd.spawn && Snd.spawn();
     } else if (m.t === 'emo' && e) {
       const s = g.snakes.find(o => o.id === e.id); if (s && m.e >= 1 && m.e <= 4) { s.emo = m.e | 0; s.emoT = g.time + 2500; }
@@ -3543,21 +3611,21 @@ function netTakeOver(peer) {
 function netStartClient(m) {
   S.speed = clamp(m.speed | 0, 0, 2);
   startGame('online');
-  const g = G; FW = m.fw; FH = m.fh; g.cols = FW; g.rows = FH; g.z = [0, 0, FW, FH]; g.rocks = m.rocks || [];
+  const g = G; FW = m.fw; FH = m.fh; g.cols = FW; g.rows = FH; g.z = [0, 0, FW, FH]; g.rocks = m.rocks || []; g.lakes = m.lakes || []; g.ports = m.ports || [];
   toast('Você entrou na sala ' + NET.code, 'check');
 }
 function netLostRoom(msg) { if (NET.lost) return; NET.lost = true; toast(msg, 'clock'); netLeave(); }
-function netApply(m) {
-  const g = G; if (!g || g.net !== 'client') return;
-  NET.lastSnap = performance.now();
+function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de quadro do online
+  const g = rg || G, rep = !!rg, myId = rep ? rg.snakes[0].id : NET.myId; if (!g || (!rep && g.net !== 'client')) return;
+  if (!rep) NET.lastSnap = performance.now();
   const old = new Map(g.snakes.map(s => [s.id, s])), list = [], me0 = g.snakes[0];
   for (const a of m.sn) {
-    const mine = a[0] === NET.myId;
+    const mine = a[0] === myId;
     let s = mine ? me0 : old.get(a[0]);
     if (!s || (mine !== (s === me0))) { s = fSnake(a[0], true, a[1], a[2]); fPlace(s, a[4], a[5], a[6], 2); }
     const was = s.alive, l0 = s.len, hx0 = s.x, hy0 = s.y, had = s.pts.length > 4;
     s.id = a[0]; s.skin = SKINS.some(k => k.id === a[2]) ? a[2] : 'coral'; s.alive = !!a[3];
-    if (!mine) { s.name = String(a[1]).slice(0, 12); s.tgt = a[7]; s.boost = !!a[9]; }
+    if (!mine) { s.name = String(a[1]).slice(0, 12); s.tgt = a[7]; s.boost = !!a[9]; } else if (rep) { s.tgt = a[7]; s.boost = !!a[9]; }
     s.x = a[4]; s.y = a[5]; s.ang = a[6]; s.len = a[8]; s.ghost = a[10] ? 500 : 0; s.sc = a[12] || 0;
     if (a[13]) { s.emo = a[13]; s.emoT = g.time + 400; }
     const p = a[11];
@@ -3572,10 +3640,10 @@ function netApply(m) {
     } else { s.ox = s.oy = 0; }
     s.team = a[14] || 0;
     fSync(s);
-    if (was && !s.alive) { ffx('burst', { g, s }); if (mine) { Snd.die && Snd.die(); Hap.buzz(80); releaseInputs(); } }
+    if (was && !s.alive) { ffx('burst', { g, s }); if (mine && rep) { FL.t = 0.6; g.hitAt = [s.x, s.y]; } if (mine && !rep) { Snd.die && Snd.die(); Hap.buzz(80); releaseInputs(); } }
     if (mine) {
       if (!was && s.alive) { s.tgt = s.ang; g.cam.x = s.x; g.cam.y = s.y; }
-      if (s.alive && s.len > l0 + 0.2) { s.pulse = 1; Snd.eat && Snd.eat(1); }
+      if (s.alive && s.len > l0 + 0.2) { s.pulse = 1; if (!rep) Snd.eat && Snd.eat(1); }
       g.maxLen = Math.max(g.maxLen, Math.round(s.len));
     }
     if (mine) list.unshift(s); else list.push(s);
@@ -3589,6 +3657,7 @@ function netApply(m) {
     nf.push(o);
   }
   g.foods = nf;
+  if (rep) { if (m.z) g.z = m.z; return; }
   g.score = m.me[0]; g.kills = m.me[1];
   g.mt = m.mt || null; g.royale = !!m.z; g.z = m.z || [0, 0, FW, FH]; g.teams = !!(g.mt && g.mt[0] === 3);
 }
@@ -3746,6 +3815,7 @@ function startGame(modeId) {
   else { const gr = chooseGrid(!!m.big); G = createGame(S.mode, S.speed, gr.cols, gr.rows); }
   G.land = LAND;
   enterGameUI();
+  if (G.map && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
   if (G.net) { // a sala já está valendo: nada de esperar o primeiro toque
     G.state = 'play';
     if (G.net === 'client') { G.snakes = [G.snakes[0]]; G.snakes[0].id = NET.myId; G.snakes[0].alive = false; G.snakes[0].pts = []; G.foods = []; }
@@ -3962,6 +4032,7 @@ function followAim(x, y) { const p = G.snakes[0]; if (p.hx === undefined) return
 function releaseInputs() { JOY = null; SW = null; TB = false; KD.clear(); $('#bturbo').classList.remove('on'); stickReset(); stick2Reset(); freeBoost(); }
 addEventListener('pointerdown', e => {
   Snd.init();
+  if (G && G.state === 'replay' && !e.target.closest('button,.modal.on')) { replayEnd(G); return; }
   if (!playing() || e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk,#react') || stickOn()) return;
   const P = lp(e), dbl = performance.now() - TAPT < 330 && Math.hypot(P.x - TAPX, P.y - TAPY) < 70;
   if (G.free) {
@@ -4405,7 +4476,7 @@ function frame(T) {
     const g = G || D;
     stickHold();
     const gdt = G && G.state === 'dying' && G.cause !== 'tempo' && G.cause !== 'fim' && !REDUCED ? dt * 0.5 : dt; // batida em câmera lenta
-    if (g) { if (g.free) updateFree(g, gdt); else update(g, gdt); animSnakes(g, gdt); }
+    if (g) { if (g.free) updateFree(g, gdt); else update(g, gdt); animSnakes(G && G.replay ? G.replay.g : g, G && G.replay ? gdt * 0.55 : gdt); }
     if (G) {
       if (G.intro !== undefined && G.intro < 1) G.intro = Math.min(1, G.intro + dt / 320);
       if (!G.recShown && G.prevBest > 0 && G.score > G.prevBest && G.state === 'play') { G.recShown = true; fx('record', { g: G }); }
