@@ -170,6 +170,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 <section class="scr" id="menu" aria-label="Menu principal">
   <div class="top">
     <span class="coins" title="Moedas"><i class="coin"></i><b id="mcoins">0</b></span>
+    <span class="lvl" id="mlvl" title="Nível"><b id="mlvn">Nv. 1</b><i><u id="mlvb"></u></i></span>
     <span class="sp"></span>
     <button class="ico" id="borient" aria-label="Deitar a tela"><svg class="i"><use href="#i-rotl"/></svg></button>
     <button class="ico" id="bfull" aria-label="Tela cheia" hidden><svg class="i"><use href="#i-fson"/></svg></button>
@@ -312,6 +313,11 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <div class="row col"><span class="lb">No modo Livre 360°</span>
       <div class="seg" id="fctl" role="group" aria-label="Controle do modo Livre"><button data-v="joy">Joystick</button><button data-v="follow">Seguir o dedo</button></div>
       <span class="note" id="fctlnote" style="margin:2px"></span>
+    </div>
+    <div class="row"><svg class="i"><use href="#i-fson"/></svg><span class="lb">Tabuleiro grande (joystick por cima)</span><button class="sw" id="t-bigboard" aria-label="Tabuleiro grande"></button></div>
+    <div class="row col"><span class="lb">Cobras robôs</span>
+      <div class="seg" id="bots" role="group" aria-label="Dificuldade das cobras robôs"><button data-v="facil">Fáceis</button><button data-v="normal">Normais</button><button data-v="dificil">Difíceis</button></div>
+      <span class="note" style="margin:2px">Vale no Livre 360°, na Zona que fecha e no Online. As difíceis caçam mais e erram menos.</span>
     </div>
     <div class="row"><svg class="i"><use href="#i-hand"/></svg><span class="lb">Jogar com uma mão</span><button class="sw" id="t-onehand" aria-label="Jogar com uma mão"></button></div>
     <div class="row col"><span class="lb">Lado dos controles</span>
@@ -520,6 +526,26 @@ body.playing #toasts,body.playing #dpad.on~#toasts{bottom:auto;top:calc(var(--sa
 body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat) + 62px)}
 .toast svg.i{color:#d48b00}
 </style>
+<div class="modal" id="mpod" role="dialog" aria-modal="true" aria-labelledby="podtitle">
+  <div class="box">
+    <h3 id="podtitle">Fim da partida!</h3>
+    <div id="podlist"></div>
+    <p class="why" id="podme"></p>
+    <div class="col"><button class="btn gold" id="podok"><svg class="i"><use href="#i-play"/></svg>Continuar na sala</button><button class="btn ghost" id="podnew" hidden>Nova partida</button></div>
+  </div>
+</div>
+<div id="react" aria-label="Reações"></div>
+<div class="modal" id="mtut" role="dialog" aria-modal="true" aria-labelledby="tuttitle">
+  <div class="box">
+    <h3 id="tuttitle">Como jogar em 3 passos</h3>
+    <div class="items" style="max-height:none">
+      <div><span class="tn">1</span><span><b>Joystick</b><span>Arraste a bolinha para o lado que quer ir. Pode deixar o dedo nela.</span></span></div>
+      <div><span class="tn">2</span><span><b>Turbo</b><span>No Livre 360°, empurre a bolinha até a borda ou segure Turbo. Ele gasta um pouco do seu tamanho.</span></span></div>
+      <div><span class="tn">3</span><span><b>Derrote as outras</b><span>Quem bate a cabeça no corpo de outra cobra perde. Passe na frente delas e coma os restos brilhantes.</span></span></div>
+    </div>
+    <div class="col"><button class="btn gold" id="tutok"><svg class="i"><use href="#i-play"/></svg>Jogar</button></div>
+  </div>
+</div>
 <div class="modal" id="mnet" role="dialog" aria-modal="true" aria-labelledby="nettitle">
   <div class="box">
     <h3 id="nettitle">Online com amigos</h3>
@@ -548,11 +574,25 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
     <p class="why" id="roomlist"></p>
     <div class="col">
       <button class="btn gold" id="roomback"><svg class="i"><use href="#i-play"/></svg>Voltar ao jogo</button>
-      <div class="duo"><button class="btn ghost" id="roomcopy"><svg class="i"><use href="#i-copy"/></svg>Copiar código</button><button class="btn ghost" id="roomleave"><svg class="i"><use href="#i-home"/></svg>Sair da sala</button></div>
+      <button class="btn" id="roomstart" hidden><svg class="i"><use href="#i-clock"/></svg>Começar partida de 3 minutos</button>
+      <button class="btn" id="roomzone" hidden><svg class="i"><use href="#i-crown"/></svg>Começar Zona que fecha</button>
+      <div class="duo"><button class="btn ghost" id="roomcopy"><svg class="i"><use href="#i-copy"/></svg>Copiar convite</button><button class="btn ghost" id="roomleave"><svg class="i"><use href="#i-home"/></svg>Sair da sala</button></div>
     </div>
   </div>
 </div>
 <style>
+.pod{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;border-radius:14px;background:rgba(0,0,0,.25);font-size:18px;font-weight:600;text-align:left}
+.pod b{width:34px}.pod span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod i{font-style:normal;font-size:15px;color:var(--mut)}
+.pod.p1{background:linear-gradient(90deg,rgba(255,211,77,.4),rgba(255,211,77,.12))}.pod.me span{color:#ffd34d}
+#react{position:fixed;z-index:6;right:max(10px,var(--sar));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px}
+body.netgame #react{display:flex}
+#react button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.34);font-size:20px;line-height:1;padding:0}
+.tn{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;color:#3a2a00;font-weight:700;display:grid;place-items:center}
+.lvl{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;min-height:40px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.3);font-size:14px;font-weight:600}
+.lvl i{display:block;width:52px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.lvl u{display:block;height:100%;background:#ffd34d;border-radius:3px}
+body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.72}
+.card .lk{font-size:13px;color:var(--mut);min-height:44px;display:grid;place-items:center;text-align:center}
 .nl{display:block;text-align:left;font-size:14px;color:var(--mut);margin:0 2px 6px}
 .nin{width:100%;height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 18px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px;outline:none}
 .nin:focus{border-color:#ffd34d}
@@ -644,9 +684,9 @@ function defaultSave() {
   return {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
-    set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media' },
+    set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [] },
-    best: {}, scores: {}, ach: {}, updated: 0, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, xp: 0, tut: false, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -666,6 +706,9 @@ function mergeSave(a, b) {
     }
   }
   if (Array.isArray(b.owned)) o.owned = [...new Set([...o.owned, ...b.owned.filter(x => typeof x === 'string')])];
+  if (typeof b.xp === 'number') o.xp = Math.max(num(o.xp), Math.floor(b.xp));
+  if (b.tut === true) o.tut = true;
+  if (b.streak && typeof b.streak === 'object' && typeof b.streak.last === 'string' && b.streak.last >= o.streak.last) o.streak = { n: Math.max(0, Math.floor(num(b.streak.n))), last: b.streak.last.slice(0, 10) };
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
   const bd = b.daily;
   if (bd && typeof bd === 'object' && typeof bd.day === 'string' && bd.day >= o.daily.day) { // missões: vale o dia mais novo; no mesmo dia, o maior progresso
@@ -822,7 +865,8 @@ const SPEEDS = [
   { name: 'Normal', start: 140, min: 80, step: 2.2, mult: 2 },
   { name: 'Rápida', start: 108, min: 60, step: 1.8, mult: 3 }
 ];
-const POWER_MS = { slow: 6000, magnet: 8000, ghost: 6000, double: 10000 };
+const POWER_MS = { slow: 6000, magnet: 8000, ghost: 6000, double: 10000, shield: 25000, freeze: 3500 };
+const BOTK = { facil: { mean: 0.3, blind: 2.4 }, normal: { mean: 1, blind: 1 }, dificil: { mean: 1.9, blind: 0.3 } };
 const SENS = { alta: 8, media: 12, baixa: 18 };
 const ITEM_INFO = {
   fruit: { name: 'Frutas', txt: 'Valem 10 pontos e a cobra cresce um pedaço.' },
@@ -831,6 +875,8 @@ const ITEM_INFO = {
   magnet: { name: 'Ímã', txt: 'Puxa a comida próxima para perto da cabeça.', col: '#ff5a5a' },
   ghost: { name: 'Fantasma', txt: 'Atravesse paredes, muros e cobras por 6 segundos.', col: '#b38cff' },
   double: { name: 'Pontos ×2', txt: 'Dobra todos os pontos por 10 segundos.', col: '#ff9f1c' },
+  shield: { name: 'Escudo', txt: 'No Livre 360°: aguenta uma batida e te deixa atravessar por um instante.', col: '#ffc93c' },
+  freeze: { name: 'Gelo', txt: 'No Livre 360°: congela as cobras robôs por 3 segundos.', col: '#8fe3ff' },
   shrink: { name: 'Encolher', txt: 'Corta 4 pedaços do rabo. Ótimo quando fica apertado.', col: '#ff6fb5' },
   clock: { name: 'Relógio', txt: 'Mais 5 segundos no modo Contra o tempo.', col: '#3ccf6e' }
 };
@@ -848,7 +894,9 @@ const SKINS = [
   { id: 'arco', name: 'Arco-íris', price: 200, body: ['#ff5d5d'], out: '#3b2a58', rainbow: true },
   { id: 'retro', name: 'Retrô 8-bit', price: 250, body: ['#30491a'], out: '#16240a', square: true },
   { id: 'ouro', name: 'Ouro', price: 300, body: ['#fff0a6', '#f2c232', '#b8860b'], out: '#664600', shine: true },
-  { id: 'galaxia', name: 'Galáxia', price: 400, body: ['#7a4be0', '#2a1466'], out: '#0f0730', stars: true, glow: '#8f6bff' }
+  { id: 'galaxia', name: 'Galáxia', price: 400, body: ['#7a4be0', '#2a1466'], out: '#0f0730', stars: true, glow: '#8f6bff' },
+  { id: 'chefao', name: 'Chefão', price: 0, lock: 'Derrote o Chefão', body: ['#3a1620', '#12080c'], out: '#ffc93c', head: '#b3122b', glow: '#ff3b4f', stripes: { p: 2.2, b: [[0.8, 1.3, '#ffc93c']] } },
+  { id: 'campea', name: 'Campeã', price: 0, lock: 'Vença a Zona que fecha', body: ['#ffffff', '#cfe9ff', '#7fc4ff'], out: '#1c5fa8', shine: true, glow: '#bfe6ff' }
 ];
 for (const s of SKINS) s.rgb = s.body.map(hexRgb);
 const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
@@ -1378,10 +1426,12 @@ function gameArea() {
     bottom = SA.b + 10;
     let sl = false, sr = false;
     if (dp) { if (S.set.hand === 'esq') left = Math.max(left, SA.l + 222); else right = Math.max(right, SA.r + 222); }
+    else if (stk && !AREA_DUEL && S.set.bigboard) { }
     else if (stk) { const g = stickGeom(); if (g.cx < W / 2) { left = Math.max(left, g.cx + g.r + 16); sl = true; } else { right = Math.max(right, W - g.cx + g.r + 16); sr = true; } }
     if (AREA_DUEL) right = Math.max(right, 2 * stickR() + 38 + SA.r);
     if (free) { if (!sl) left = Math.max(left, SA.l + 100); if (!sr) right = Math.max(right, SA.r + 100); }
   } else if (dp) bottom = SA.b + 128 + 26;
+  else if (stk && !AREA_DUEL && S.set.bigboard) bottom = SA.b + (S.set.onehand ? 70 : 12);
   else if (stk) { const g = stickGeom(); bottom = H - (g.cy - g.r) + 14; }
   else bottom = SA.b + (free || S.set.onehand ? 70 : 12);
   return { x: left, y: top, w: Math.max(100, W - left - right), h: Math.max(100, H - top - bottom) };
@@ -1576,7 +1626,7 @@ function buildSprites(cell) {
   SPR = { _s: s };
   for (let v = 0; v < 5; v++) SPR['fruit' + v] = mkSprite(s, c => drawFruit(c, s, v));
   SPR.gem = mkSprite(s, c => drawGem(c, s));
-  for (const t of ['slow', 'magnet', 'ghost', 'double', 'shrink', 'clock']) SPR[t] = mkSprite(s, c => drawOrb(c, s, t));
+  for (const t of ['slow', 'magnet', 'ghost', 'double', 'shrink', 'clock', 'shield', 'freeze']) SPR[t] = mkSprite(s, c => drawOrb(c, s, t));
 }
 function radG(c, x, y, r, c0, c1, c2) {
   const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r * 1.05);
@@ -1668,6 +1718,10 @@ function drawOrb(c, s, t) {
   } else if (t === 'shrink') {
     c.beginPath(); c.moveTo(x - r * 0.52, y - r * 0.32); c.lineTo(x - r * 0.16, y); c.lineTo(x - r * 0.52, y + r * 0.32);
     c.moveTo(x + r * 0.52, y - r * 0.32); c.lineTo(x + r * 0.16, y); c.lineTo(x + r * 0.52, y + r * 0.32); c.stroke();
+  } else if (t === 'shield') {
+    c.beginPath(); c.moveTo(x, y - r * 0.52); c.lineTo(x + r * 0.42, y - r * 0.34); c.lineTo(x + r * 0.42, y + r * 0.02); c.quadraticCurveTo(x + r * 0.36, y + r * 0.4, x, y + r * 0.56); c.quadraticCurveTo(x - r * 0.36, y + r * 0.4, x - r * 0.42, y + r * 0.02); c.lineTo(x - r * 0.42, y - r * 0.34); c.closePath(); c.fill();
+  } else if (t === 'freeze') {
+    c.lineWidth = r * 0.13; c.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; c.moveTo(x - Math.cos(a) * r * 0.5, y - Math.sin(a) * r * 0.5); c.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); } c.stroke();
   } else if (t === 'clock') {
     c.beginPath(); c.arc(x, y, r * 0.46, 0, 6.283); c.stroke();
     c.beginPath(); c.moveTo(x, y - r * 0.28); c.lineTo(x, y); c.lineTo(x + r * 0.2, y + r * 0.13); c.stroke();
@@ -2294,7 +2348,10 @@ function showScreen(id) {
   else if (id === 'ach') renderAch();
   else if (id === 'set') renderSettings();
 }
-function updateCoins() { $('#mcoins').textContent = fmt(S.coins); for (const e of $$('.ccount')) e.textContent = fmt(S.coins); }
+/* nível: cada partida dá experiência; subir de nível dá moedas */
+function lvlInfo(xp) { let l = 1, need = 120; xp = Math.max(0, xp | 0); while (xp >= need) { xp -= need; l++; need = Math.round(120 * Math.pow(l, 1.25)); } return { l, cur: xp, need }; }
+function addXp(n) { const a = lvlInfo(S.xp).l; S.xp = (S.xp | 0) + Math.max(0, Math.round(n)); const b = lvlInfo(S.xp).l; let coins = 0; for (let l = a + 1; l <= b; l++) coins += 30 + l * 5; if (coins) { S.coins += coins; setTimeout(() => { toast(`Nível ${b}! +${coins} moedas`, 'crown'); Snd.ach(); }, 900); } return coins; }
+function updateCoins() { const lv = lvlInfo(S.xp); $('#mlvn').textContent = 'Nv. ' + lv.l; $('#mlvb').style.width = Math.round(lv.cur / lv.need * 100) + '%'; $('#mcoins').textContent = fmt(S.coins); for (const e of $$('.ccount')) e.textContent = fmt(S.coins); }
 function toast(msg, icon) {
   const box = $('#toasts'), el = document.createElement('div');
   el.className = 'toast';
@@ -2415,7 +2472,7 @@ function renderMenu() {
     drawModePreview(b.querySelector('canvas'), id);
   }
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
-  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !S.owned.includes(sk.id) && sk.price <= S.coins));
+  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !S.owned.includes(sk.id) && sk.price <= S.coins));
   $('[data-go="ach"]').classList.toggle('dot', ensureDaily().got.length < 3);
   requestAnimationFrame(() => centerMode(false));
 }
@@ -2452,6 +2509,7 @@ function renderVisual() {
     ? SKINS.map(sk => {
       const own = S.owned.includes(sk.id), eq = S.skin === sk.id;
       const act = eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
+        : sk.lock ? `<span class="lk">${esc(sk.lock)}</span>`
         : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.price)}</button>`;
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
@@ -2545,11 +2603,18 @@ function dailyAfterGame(g, sc, secs) {
   let coins = 0;
   for (const m of todayMissions()) if (!d.got.includes(m.id) && num(p[m.id]) >= m.goal) { d.got.push(m.id); coins += m.coins; S.coins += m.coins; toast(`Missão cumprida: ${m.txt} (+${m.coins} moedas)`, 'check'); }
   if (coins) Snd.ach();
+  if (d.got.length >= 3 && S.streak.last !== d.day) { // as três do dia: a sequência cresce e o prêmio também
+    const y = new Date(); y.setDate(y.getDate() - 1); const yk = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+    S.streak = { n: S.streak.last === yk ? S.streak.n + 1 : 1, last: d.day };
+    const bonus = Math.min(150, 20 * S.streak.n); S.coins += bonus; coins += bonus;
+    setTimeout(() => toast(`Sequência de ${S.streak.n} ${S.streak.n === 1 ? 'dia' : 'dias'}! +${bonus} moedas`, 'crown'), 1400);
+  }
   return coins;
 }
 function renderAch() {
   const dd = ensureDaily();
-  $('#adaily').innerHTML = '<h3 class="dh">Missões de hoje</h3>' + todayMissions().map(m => {
+  const stN = S.streak.last === dd.day || S.streak.last === (() => { const y = new Date(); y.setDate(y.getDate() - 1); return y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0'); })() ? S.streak.n : 0;
+  $('#adaily').innerHTML = `<h3 class="dh">Missões de hoje${stN ? ` · sequência de ${stN} ${stN === 1 ? 'dia' : 'dias'}` : ''}</h3><p class="note" style="margin:0 4px 8px">Cumpra as três no mesmo dia para ganhar um bônus que cresce a cada dia seguido.</p>` + todayMissions().map(m => {
     const v = Math.min(m.goal, num(dd.p[m.id])), ok = dd.got.includes(m.id), f = m.f || fmt;
     return `<div class="ach${ok ? ' done' : ''}"><span class="bd"><svg class="i"><use href="#i-${ok ? 'check' : 'clock'}"/></svg></span><span><b>${esc(m.txt)}</b>${ok ? '<p>Cumprida! Amanhã tem mais.</p>' : `<div class="bar"><i style="width:${Math.round(v / m.goal * 100)}%"></i></div><p>${f(v)} de ${f(m.goal)}</p>`}</span><span class="rw"><i class="coin s"></i>${m.coins}</span></div>`;
   }).join('') + '<h3 class="dh">Conquistas</h3>';
@@ -2572,8 +2637,9 @@ function renderSettings() {
   $('#joyfixnote').textContent = S.set.joyfix ? 'O joystick fica parado no canto esquerdo da tela; é só arrastar a bolinha. Em Mudar lugar e tamanho, dá para colocá-lo onde quiser.' : 'O joystick aparece onde você encostar o dedo.';
   $('#bjedit').hidden = !S.set.joyfix;
   $('#osidebox').hidden = S.set.orient !== 'land';
-  for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
+  for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens'], ['bots', 'bots']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
   $('#t-onehand').setAttribute('aria-pressed', !!S.set.onehand);
+  $('#t-bigboard').setAttribute('aria-pressed', !!S.set.bigboard);
   $('#fctlnote').textContent = S.set.fctl === 'follow' ? 'A cobra vai na direção do seu dedo. Toque duas vezes e segure para o turbo.' : 'Arraste para virar. Empurre até o anel de fora para o turbo.';
   $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
 }
@@ -2583,7 +2649,7 @@ function toggleSet(k) {
   S.set[k] = !S.set[k]; save();
   if (k === 'music') Snd.music(S.set.music);
   if (k === 'grid') boardKey = '';
-  if (k === 'onehand') applyPrefs();
+  if (k === 'onehand' || k === 'bigboard') applyPrefs();
   if (k === 'vib' && S.set.vib) Hap.buzz(20);
   if (k === 'sfx' && S.set.sfx) Snd.click();
   renderSettings(); syncQuick();
@@ -2595,7 +2661,7 @@ function setNick(v) {
   $('#rnick').textContent = v;
 }
 function openHelp() {
-  const items = ['fruit', 'gem', 'slow', 'magnet', 'ghost', 'double', 'shrink', 'clock'];
+  const items = ['fruit', 'gem', 'slow', 'magnet', 'ghost', 'double', 'shield', 'freeze', 'shrink', 'clock'];
   $('#hitems').innerHTML = `<div><p><b>Objetivo:</b> coma para crescer e fazer pontos sem bater na parede, nos muros, em outras cobras ou no próprio rabo.</p></div>`
     + `<div><p><b>Controles:</b> ${esc(ctrlNote(S.set.ctrl))} No computador, use as setas ou W A S D.</p></div>`
     + '<div><p><b>Em pé ou deitado:</b> vire o celular de lado para jogar deitado. Se a rotação estiver travada, toque no botão de girar no menu. Em Ajustes dá para deixar a tela sempre em pé ou sempre deitada.</p></div>'
@@ -2623,8 +2689,10 @@ function buildUI() {
   for (const k of ['sfx', 'music', 'vib', 'grid']) $('#t-' + k).addEventListener('click', () => toggleSet(k));
   for (const k of ['sfx', 'music', 'vib']) $('#q-' + k).addEventListener('click', () => toggleSet(k));
   for (const b of $$('#ctrl button')) b.addEventListener('click', () => { S.set.ctrl = b.dataset.c; save(); Snd.click(); renderSettings(); });
-  for (const id of ['sens', 'fctl', 'hand', 'orient', 'oside', 'jsens']) for (const b of $$('#' + id + ' button')) b.addEventListener('click', () => { S.set[id] = b.dataset.v; save(); Snd.click(); applyPrefs(); renderSettings(); });
+  for (const id of ['sens', 'fctl', 'hand', 'orient', 'oside', 'jsens', 'bots']) for (const b of $$('#' + id + ' button')) b.addEventListener('click', () => { S.set[id] = b.dataset.v; save(); Snd.click(); applyPrefs(); renderSettings(); });
   $('#t-onehand').addEventListener('click', () => toggleSet('onehand'));
+  $('#t-bigboard').addEventListener('click', () => toggleSet('bigboard'));
+  $('#tutok').onclick = () => { Snd.init(); Snd.click(); S.tut = true; save(); closeModal('mtut'); wantFull(); startGame(S.mode); };
   for (const b of $$('#joyfix button')) b.addEventListener('click', () => { S.set.joyfix = b.dataset.v === '1'; save(); Snd.click(); applyPrefs(); renderSettings(); });
   $('#bjedit').onclick = () => { // abre o jogo parado, com o joystick pronto para arrastar
     Snd.init(); Snd.click();
@@ -2721,7 +2789,7 @@ function createFreeGame(speed, modeId) {
     obst: [], maze: -1, snakes: [], foods: [],
     score: 0, combo: 1, lastEat: -1e9, maxCombo: 1, fruits: 0, gems: 0, kills: 0, powers: 0, pellets: 0,
     time: 0, acc: 0, tickN: 0, cd: 0, state: 'ready', timeLeft: 0,
-    fx: { slow: 0, magnet: 0, ghost: 0, double: 0 },
+    fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 },
     nextPower: rnd(6000, 10000), deathT: 0, cause: '', killerName: '', maxLen: 5, uid: 1,
     level: 1, prevBest: S.best[m.id] || 0, recShown: false, hit: null, cam: { x: FW / 2, y: FH / 2 + 4 }, ai: 0,
     z: [0, 0, FW, FH], nextBoss: m.boss ? rnd(35000, 45000) : 1e15, place: 0
@@ -2730,7 +2798,7 @@ function createFreeGame(speed, modeId) {
   g.snakes.push(p); fPlace(p, FW / 2, FH / 2 + 4, -Math.PI / 2, 5);
   const names = FREE_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
   for (let i = 0; i < (m.bots || 4); i++) {
-    const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square)) || pick(SKINS.filter(s => !s.square)); used.add(sk.id);
+    const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square && !s.lock)) || pick(SKINS.filter(s => !s.square && !s.lock)); used.add(sk.id);
     const b = fSnake(i + 1, true, names[i], sk.id);
     b.agg = Math.random(); // cada robô tem um jeito: uns só comem, outros caçam
     g.snakes.push(b); fRespawn(g, b, true);
@@ -2797,7 +2865,12 @@ function fThink(g, s) {
   }
   if (g.royale && (s.x < g.z[0] + 4 || s.x > g.z[2] - 4 || s.y < g.z[1] + 4 || s.y > g.z[3] - 4)) { tx = (g.z[0] + g.z[2]) / 2; ty = (g.z[1] + g.z[3]) / 2; } // perto da borda: volta para o meio
   // malandragem: os mais atrevidos escolhem uma cobra por perto e passam na frente dela para fechar o caminho
-  const mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0);
+  const bk = BOTK[S.set.bots] || BOTK.normal, mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0) * bk.mean;
+  if (s.boss) { // o chefão persegue quem joga e, de tempos em tempos, dá uma investida
+    const P = g.snakes[0];
+    if (P.alive && (P.x - s.x) ** 2 + (P.y - s.y) ** 2 < 900) { s.prey = P.id; s.huntUntil = g.time + 500; }
+    if (g.time > (s.nextDash || (s.nextDash = g.time + 4000))) { s.dashUntil = g.time + 1500; s.nextDash = g.time + rnd(6000, 9000); ffx('dash', { g, s }); }
+  }
   let prey = s.prey !== undefined && g.time < (s.huntUntil || 0) ? g.snakes.find(o => o.id === s.prey && o.alive && !(o.ghost > 0)) : null;
   if (!prey && s.len > 9 && g.time > 7000 && Math.random() < 0.02 * mean) { // nos primeiros segundos ninguém caça
     let pd = 170;
@@ -2811,7 +2884,7 @@ function fThink(g, s) {
     hunting = true;
     if (dist > 16) s.huntUntil = 0;
   }
-  const want = Math.atan2(ty - s.y, tx - s.x), blind = Math.random() < [0.05, 0.018, 0.006][g.speed];
+  const want = Math.atan2(ty - s.y, tx - s.x), blind = Math.random() < [0.05, 0.018, 0.006][g.speed] * bk.blind;
   let best = s.ang, bs = -1e9, bo = 0; const sweep = [0, 0];
   for (const off of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5]) {
     // virar muito para um lado passa pelas direções do meio: se elas são perigosas, a curva toda é
@@ -2825,6 +2898,7 @@ function fThink(g, s) {
   const clear = !fDanger(g, s, best);
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
   if (hunting && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
+  if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
   if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
 }
@@ -2841,10 +2915,13 @@ function fCollide(g) {
       if (s.x < o.bb[0] - 1 || s.x > o.bb[1] + 1 || s.y < o.bb[2] - 1 || s.y > o.bb[3] + 1) continue;
       if ((o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 0.6) { if (s.len <= o.len + 0.01) { s.dies = 'cobra'; s.killer = o.id; break; } continue; }
       const p = o.pts;
-      for (let i = 0; i < p.length; i += 2) { const dx = p[i] - s.x, dy = p[i + 1] - s.y; if (dx * dx + dy * dy < 0.5) { s.dies = 'cobra'; s.killer = o.id; break; } }
+      const rr = o.boss ? 1.05 : 0.5;
+      for (let i = 0; i < p.length; i += 2) { const dx = p[i] - s.x, dy = p[i + 1] - s.y; if (dx * dx + dy * dy < rr) { s.dies = 'cobra'; s.killer = o.id; break; } }
       if (s.dies) break;
     }
   }
+  const me = sn[0];
+  if (me.alive && me.dies && !me.bot && g.fx.shield > 0) { me.dies = null; g.fx.shield = 0; me.ghost = 1600; ffx('shield', { g, s: me }); } // escudo: aguenta a batida
   for (const s of sn) if (s.alive && s.dies) fKill(g, s);
 }
 function fKill(g, s) {
@@ -2855,17 +2932,18 @@ function fKill(g, s) {
   ffx('burst', { g, s });
   if (s.bot) {
     s.respawn = g.royale || s.boss ? 1e15 : g.time + 3200;
-    const mine = s.killer === 0 && g.snakes[0].alive, nk = g.snakes.find(o => o.net && o.id === s.killer);
+    if (g.net && g.royale) s.outT = g.time;
+    const mine = s.killer === 0 && g.snakes[0].alive, nk = g.net ? g.snakes.find(o => o.id === s.killer && o !== s) : null;
     if (nk) { nk.sc = (nk.sc || 0) + 100; nk.k = (nk.k || 0) + 1; }
     if (mine) { g.kills++; if (s.boss) g.bossKills = (g.bossKills || 0) + 1; ffx('kill', { g, s, pts: addScore(g, s.boss ? 1000 : 100) }); }
     else if (s.boss) ffx('bossgone', { g, s });
     if (s.boss) { g.snakes.splice(g.snakes.indexOf(s), 1); g.nextBoss = g.time + rnd(45000, 60000); }
-    if (g.royale && g.snakes[0].alive && !g.snakes.some(o => o.bot && o.alive)) { g.place = 1; addScore(g, 1500); endGame(g, 'vitoria'); }
+    if (g.royale && !g.net && g.snakes[0].alive && !g.snakes.some(o => o.bot && o.alive)) { g.place = 1; addScore(g, 1500); endGame(g, 'vitoria'); }
   } else if (g.net) { // online: quem morre volta em 3 segundos
-    s.respawn = g.time + 3000; g.combo = 1; releaseInputs(); Hap.buzz(80);
+    s.respawn = g.royale ? 1e15 : g.time + 3000; s.outT = g.time; g.combo = 1; releaseInputs(); Hap.buzz(80);
     const k = g.snakes.find(o => o.id === s.killer);
-    if (k && k.net) { k.sc = (k.sc || 0) + 100; k.k = (k.k || 0) + 1; }
-    toast(k && k !== s ? 'Você bateu na ' + k.name + '. Voltando em 3 segundos...' : 'Você bateu. Voltando em 3 segundos...', 'clock');
+    if (k && k !== s) { k.sc = (k.sc || 0) + 100; k.k = (k.k || 0) + 1; }
+    toast((k && k !== s ? 'Você bateu na ' + k.name + '. ' : s.dies === 'zona' ? 'A zona te pegou. ' : 'Você bateu. ') + (g.royale ? 'Agora é torcer até o fim da partida.' : 'Voltando em 3 segundos...'), 'clock');
   } else {
     g.place = 1 + g.snakes.filter(o => o.bot && o.alive).length;
     const k = g.snakes.find(o => o.id === s.killer);
@@ -2879,7 +2957,8 @@ function fConsume(g, s, f) {
   if (isFood(t)) {
     s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
-    if (s.bot) { if (s.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10); ffx('boteat', { g, f, s }); return; }
+    if (g.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
+    if (s.bot) { ffx('boteat', { g, f, s }); return; }
     g.combo = g.time - g.lastEat <= comboWindow(g) ? Math.min(5, g.combo + 1) : 1;
     g.lastEat = g.time; g.maxCombo = Math.max(g.maxCombo, g.combo);
     const pts = addScore(g, t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
@@ -2905,16 +2984,16 @@ function fEat(g) {
 }
 // zona que fecha: depois de 10 s, encolhe até sobrar um quadrado pequeno no meio
 function fZone(g) {
-  const k = clamp((g.time - 10000) / 150000, 0, 1), cx = FW / 2, cy = FH / 2, hw = lerp(FW / 2, 8, k), hh = lerp(FH / 2, 8, k);
+  const zt = g.time - (g.zt0 || 0), k = clamp((zt - 10000) / (g.net ? 110000 : 150000), 0, 1), cx = FW / 2, cy = FH / 2, hw = lerp(FW / 2, 8, k), hh = lerp(FH / 2, 8, k);
   g.z[0] = cx - hw; g.z[1] = cy - hh; g.z[2] = cx + hw; g.z[3] = cy + hh;
   for (let i = g.foods.length - 1; i >= 0; i--) { const f = g.foods[i]; if (f.x < g.z[0] + 0.5 || f.x > g.z[2] - 0.5 || f.y < g.z[1] + 0.5 || f.y > g.z[3] - 0.5) g.foods.splice(i, 1); }
-  if (!g.zoneWarn && g.time > 10000) { g.zoneWarn = true; ffx('zone', { g }); }
+  if (!g.zoneWarn && zt > 10000) { g.zoneWarn = true; ffx('zone', { g }); }
 }
 // chefão: uma cobra gigante que entra de tempos em tempos e vale 1.000 pontos
 function fBoss(g) {
   const p = g.snakes[0];
   if (!p.alive || g.snakes.some(o => o.boss)) { g.nextBoss = g.time + 5000; return; }
-  const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, 'Chefão', 'ouro'); b.boss = true; b.agg = 1;
+  const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, 'Chefão', 'chefao'); b.boss = true; b.agg = 1;
   for (let k = 0; k < 40; k++) {
     const x = rnd(8, FW - 8), y = rnd(8, FH - 8), d = (p.x - x) ** 2 + (p.y - y) ** 2;
     if (d < 260 || d > 1400 || !fClear(g, x, y, 5, b)) continue;
@@ -2932,7 +3011,7 @@ function fUpkeep(g, sec) {
   for (const want = Math.max(6, Math.round(modeById(g.mode).fruits * area)); fr < want; fr++) fAddFood(g, 'fruit');
   if (g.royale) fZone(g);
   if (g.time >= g.nextBoss) fBoss(g);
-  if (!pw && g.time >= g.nextPower) { const f = fAddFood(g, pick(['magnet', 'ghost', 'double', 'slow']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
+  if (!pw && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.net ? ['magnet', 'double'] : ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
   const p = g.snakes[0];
   if (p.alive && g.fx.magnet > 0) for (const f of g.foods) {
     if (!isFood(f.t)) continue;
@@ -2954,6 +3033,7 @@ function updateFree(g, dt) {
     for (const s of g.snakes) {
       if (!s.alive) { if ((s.bot || g.net) && g.time >= s.respawn) { fRespawn(g, s, false); if (!s.bot) { g.cam.x = s.x; g.cam.y = s.y; } } continue; }
       if (s.ghost > 0) s.ghost = Math.max(0, s.ghost - dt);
+      if (s.bot && !s.net && g.fx.freeze > 0) continue; // gelo: os robôs ficam parados
       if (s.bot && !s.net && think) fThink(g, s);
       fMove(g, s, sec);
     }
@@ -3020,6 +3100,10 @@ function ffx(name, d) {
   } else if (name === 'burst') {
     const col = skinById(d.s.skin).body[0], p = d.s.pts;
     for (let i = 0; i < p.length; i += 8) { burst(p[i] * cell, p[i + 1] * cell, col, 3, 0.18); if (i % 24 === 0) ring(p[i] * cell, p[i + 1] * cell, '#fff', cell * 0.2, cell * 0.8); }
+  } else if (name === 'dash') {
+    ring(d.s.x * cell, d.s.y * cell, '#ff3b4f', cell * 0.4, cell * 2.6); popText(d.s.x * cell, d.s.y * cell - cell * 1.4, 'Investida!', '#ff8a8a', cell * 0.6);
+  } else if (name === 'shield') {
+    ring(d.s.x * cell, d.s.y * cell, '#ffc93c', cell * 0.4, cell * 2.4); popText(d.s.x * cell, d.s.y * cell - cell, 'Escudo salvou!', '#ffc93c', cell * 0.7, 1200); Snd.power(); Hap.buzz(40);
   } else if (name === 'boss') {
     toast('O Chefão entrou no mapa! Vale 1.000 pontos.', 'crown'); Snd.level(); Hap.buzz(60);
   } else if (name === 'bossgone') {
@@ -3052,6 +3136,7 @@ function freePattern(cell) {
   FT = { key, pat };
   return pat;
 }
+const BL = { cell: 0, bx: 0, by: 0 };
 function buildFreePath(s) {
   const P = PATH, pts = s.pts, need = pts.length / 2 + 3;
   if (P.x.length < need) { P.x = new Float32Array(need * 2); P.y = new Float32Array(need * 2); P.a = new Float32Array(need * 2); }
@@ -3103,6 +3188,7 @@ function renderFree(g, T, dt) {
     }
     ctx.globalAlpha = intro * snakeAlpha(g, s, T);
     const P = buildFreePath(s);
+    if (s.boss && P.n > 1) { const k = 1.5; for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } BL.cell = lay.cell * k; BL.bx = lay.bx; BL.by = lay.by; drawSnakeAt(ctx, g, s, skinById(s.skin), P, BL, 0, 0, T, opt, true); continue; }
     if (P.n > 1) drawSnakeAt(ctx, g, s, skinById(s.skin), P, lay, 0, 0, T, opt, true);
     ctx.globalAlpha = intro;
   }
@@ -3115,6 +3201,12 @@ function renderFree(g, T, dt) {
   }
   ctx.save(); ctx.translate(ox, oy); drawParts(ctx); ctx.restore();
   if (g.fx.slow > 0) { ctx.fillStyle = 'rgba(70,150,255,.08)'; ctx.fillRect(L.bx, L.by, L.bw, L.bh); }
+  if (g.fx.freeze > 0) { ctx.fillStyle = 'rgba(160,225,255,.16)'; ctx.fillRect(L.bx, L.by, L.bw, L.bh); }
+  if (g.fx.shield > 0 && g.snakes[0].alive && g.snakes[0].hx) { const p = g.snakes[0]; ctx.strokeStyle = `rgba(255,201,60,${0.65 + 0.25 * Math.sin(T / 160)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.hx, p.hy, L.cell * 0.8, 0, 6.283); ctx.stroke(); }
+  if (g.net) { // reações: o emoji aparece em cima da cabeça
+    ctx.font = Math.round(cell * 1.15) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const s of g.snakes) if (s.alive && s.emo && g.time < (s.emoT || 0)) ctx.fillText(EMO[s.emo - 1] || '', ox + s.x * cell, oy + (s.y - 1.9) * cell);
+  }
   drawMinimap(g);
   drawLiveRank(g);
   ctx.restore();
@@ -3122,7 +3214,7 @@ function renderFree(g, T, dt) {
 }
 // ranking ao vivo: as 5 maiores cobras; se você estiver fora, aparece na última linha com a sua posição
 function drawLiveRank(g) {
-  const rows = g.snakes.filter(s => s.alive).sort((a, b) => b.len - a.len), me = rows.findIndex(s => !s.bot);
+  const bySc = !!(g.net && g.mt && g.mt[0] === 1), rows = g.snakes.filter(s => s.alive).sort((a, b) => bySc ? (b.sc || 0) - (a.sc || 0) : b.len - a.len), me = rows.findIndex(s => !s.bot);
   if (!rows.length) return;
   let show = rows.slice(0, 5).map((s, i) => [i + 1, s]);
   if (me >= 5) show[4] = [me + 1, rows[me]];
@@ -3131,7 +3223,7 @@ function drawLiveRank(g) {
   c.fillStyle = 'rgba(0,0,0,.42)'; roundRect(c, x, y, w, h, 10); c.fill();
   c.textBaseline = 'middle'; c.textAlign = 'left';
   c.font = '600 11px Fredoka, ui-rounded, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.7)';
-  c.fillText(g.net ? 'Sala ' + NET.code + ' · ' + rows.length + ' cobras' : g.royale ? 'Restam ' + rows.length + ' cobras' : 'Ranking · ' + rows.length + ' cobras', x + 9, y + 13);
+  c.fillText(g.net && g.mt ? (g.mt[0] === 2 ? 'Zona · restam ' + rows.length : 'Partida · ' + mmss(g.mt[1]) + ' · pontos') : g.net ? 'Sala ' + NET.code + ' · ' + rows.length + ' cobras' : g.royale ? 'Restam ' + rows.length + ' cobras' : 'Ranking · ' + rows.length + ' cobras', x + 9, y + 13);
   show.forEach(([pos, s], i) => {
     const yy = y + 24 + i * rh + rh / 2, mine = !s.bot;
     if (mine) { c.fillStyle = 'rgba(255,211,77,.2)'; roundRect(c, x + 4, yy - rh / 2 + 1, w - 8, rh - 2, 6); c.fill(); }
@@ -3139,7 +3231,7 @@ function drawLiveRank(g) {
     c.fillStyle = mine ? '#ffd34d' : 'rgba(255,255,255,.75)'; c.textAlign = 'right'; c.fillText(pos + 'º', x + 27, yy + 1);
     c.fillStyle = skinById(s.skin).body[0]; c.beginPath(); c.arc(x + 37, yy, 4.5, 0, 6.283); c.fill();
     c.fillStyle = mine ? '#ffd34d' : '#fff'; c.textAlign = 'left'; c.fillText(s.name, x + 46, yy + 1);
-    c.textAlign = 'right'; c.fillText(String(Math.round(s.len)), x + w - 9, yy + 1);
+    c.textAlign = 'right'; c.fillText(bySc ? fmt(s.sc || 0) : String(Math.round(s.len)), x + w - 9, yy + 1);
   });
   c.restore();
 }
@@ -3163,6 +3255,7 @@ function drawMinimap(g) {
    A ligação é direta entre os aparelhos (WebRTC, pela biblioteca PeerJS). */
 const NET = { role: null, peer: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false };
 const NET_MAX = 8, NET_PRE = 'snakeon-sala-';
+const EMO = ['😂', '😡', '👏', '😱'];
 const r2 = v => Math.round(v * 100) / 100;
 function netLib() {
   if (window.Peer) return Promise.resolve();
@@ -3224,6 +3317,8 @@ function netAccept(c) {
       NET.conns.set(c.peer, e = { c, id, last: performance.now() });
       try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code }); } catch (x) { }
       toast(nm + ' entrou na sala', 'check'); Snd.spawn && Snd.spawn();
+    } else if (m.t === 'emo' && e) {
+      const s = g.snakes.find(o => o.id === e.id); if (s && m.e >= 1 && m.e <= 4) { s.emo = m.e | 0; s.emoT = g.time + 2500; }
     } else if (m.t === 'in' && e) {
       const s = g.snakes.find(o => o.id === e.id); e.last = performance.now();
       if (s && typeof m.a === 'number' && isFinite(m.a)) { s.tgt = fang(m.a); s.nb = !!m.b; }
@@ -3245,13 +3340,14 @@ function netSnap(g, me) {
     const near = s.alive && (s === me || (me.x > s.bb[0] - 24 && me.x < s.bb[1] + 24 && me.y > s.bb[2] - 24 && me.y < s.bb[3] + 24));
     let pts = 0;
     if (near) { pts = []; const p = s.pts; for (let i = 0; i < p.length; i += 4) pts.push(r2(p[i]), r2(p[i + 1])); }
-    sn.push([s.id, s === g.snakes[0] ? netNick() : s.name, s.skin, s.alive ? 1 : 0, r2(s.x), r2(s.y), r2(s.ang), r2(s.tgt), r2(s.len), s.boost ? 1 : 0, s.ghost > 0 ? 1 : 0, pts]);
+    sn.push([s.id, s === g.snakes[0] ? netNick() : s.name, s.skin, s.alive ? 1 : 0, r2(s.x), r2(s.y), r2(s.ang), r2(s.tgt), r2(s.len), s.boost ? 1 : 0, s.ghost > 0 ? 1 : 0, pts, Math.round(s.sc || 0), s.emo && g.time < (s.emoT || 0) ? s.emo : 0]);
   }
   for (const o of g.foods) if (Math.abs(o.x - me.x) < 23 && Math.abs(o.y - me.y) < 23) f.push([o.id, o.t, r2(o.x), r2(o.y), o.kind == null ? null : o.kind, o.col || 0, (o.small ? 1 : 0) | (o.rest ? 2 : 0)]);
-  return { t: 's', me: [Math.round(me.sc || 0), me.k || 0, me.alive ? 0 : Math.max(0, Math.round((me.respawn - g.time) / 1000))], sn, f };
+  return { t: 's', me: [Math.round(me.sc || 0), me.k || 0, 0], sn, f, mt: g.mt || 0, z: g.royale ? g.z.map(r2) : 0 };
 }
 function netHostTick(g, dt) {
   for (const s of g.snakes) if (s.net) s.boost = !!s.nb;
+  netMatchTick(g);
   NET.sendT += dt; if (NET.sendT < 90) return; NET.sendT = 0;
   const now = performance.now();
   for (const [pid, e] of NET.conns) {
@@ -3277,6 +3373,8 @@ function netJoin() {
         if (m.t === 'full') { clearTimeout(to); netFail('A sala está cheia.'); }
         else if (m.t === 'ok') { clearTimeout(to); NET.role = 'client'; NET.code = code; NET.myId = m.id; NET.lastSnap = performance.now(); netBusy(false); closeModal('mnet'); netStartClient(m); }
         else if (m.t === 's' && NET.role === 'client') netApply(m);
+        else if (m.t === 'go' && NET.role === 'client') { closeModal('mpod'); closeModal('mroom'); toast(m.k === 2 ? 'Zona que fecha: ninguém volta. A última cobra viva vence!' : 'Partida de 3 minutos: quem fizer mais pontos vence!', 'clock'); Snd.level(); }
+        else if (m.t === 'pod' && NET.role === 'client') netPodium(m.rows, m.k);
       });
       const gone = () => { if (NET.peer === peer && NET.role === 'client') netLostRoom('A sala foi fechada.'); };
       c.on('close', gone); c.on('error', gone);
@@ -3302,7 +3400,8 @@ function netApply(m) {
     const was = s.alive, l0 = s.len;
     s.id = a[0]; s.skin = SKINS.some(k => k.id === a[2]) ? a[2] : 'coral'; s.alive = !!a[3];
     if (!mine) { s.name = String(a[1]).slice(0, 12); s.tgt = a[7]; s.boost = !!a[9]; }
-    s.x = a[4]; s.y = a[5]; s.ang = a[6]; s.len = a[8]; s.ghost = a[10] ? 500 : 0;
+    s.x = a[4]; s.y = a[5]; s.ang = a[6]; s.len = a[8]; s.ghost = a[10] ? 500 : 0; s.sc = a[12] || 0;
+    if (a[13]) { s.emo = a[13]; s.emoT = g.time + 400; }
     const p = a[11];
     if (p && p.length >= 4) { // o corpo vem com metade dos pontos: os do meio são refeitos aqui
       const out = [];
@@ -3327,7 +3426,8 @@ function netApply(m) {
     nf.push(o);
   }
   g.foods = nf;
-  g.score = m.me[0]; g.kills = m.me[1]; g.netBack = m.me[2];
+  g.score = m.me[0]; g.kills = m.me[1];
+  g.mt = m.mt || null; g.royale = !!m.z; g.z = m.z || [0, 0, FW, FH];
 }
 function netClientUpdate(g, dt) {
   g.time += dt;
@@ -3346,6 +3446,8 @@ function openRoom() {
   $('#roomcode').textContent = NET.code;
   $('#roominfo').textContent = g.net === 'host' ? 'Você criou a sala. O jogo continua rodando enquanto este aviso está aberto.' : 'Você está na sala de um amigo. O jogo continua rodando.';
   const rows = g.snakes.filter(s => s.net || s === g.snakes[0] || (g.net === 'client' && s.human));
+  const host = g.net === 'host', free = host && !g.match;
+  $('#roomstart').hidden = !free; $('#roomzone').hidden = !free;
   $('#roomlist').textContent = g.net === 'host' ? (rows.length === 1 ? 'Ninguém entrou ainda.' : 'Na sala: ' + rows.map(s => s === g.snakes[0] ? 'você' : s.name).join(', ')) : '';
   openModal('mroom');
 }
@@ -3355,7 +3457,61 @@ function netLeave() {
   if (g && g.net && g.state !== 'over') { g.cause = 'fim'; g.state = 'over'; netClose(); onGameOver(g); }
   else netClose();
 }
+/* ----- partidas dentro da sala ----- */
+function netAll(m) { for (const e of NET.conns.values()) { try { e.c.send(m); } catch (x) { } } }
+function netStartMatch(kind) { // 1: três minutos por pontos; 2: zona que fecha, sem voltar
+  const g = G; if (!g || g.net !== 'host' || g.match) return;
+  closeModal('mroom'); closeModal('mpod');
+  for (const s of g.snakes) { s.sc = 0; s.k = 0; fRespawn(g, s, true); s.ghost = 2500; }
+  g.cam.x = g.snakes[0].x; g.cam.y = g.snakes[0].y; g.score = 0; g.kills = 0; g.combo = 1;
+  g.match = { kind, end: g.time + (kind === 2 ? 170000 : 180000) }; g.mt = [kind, kind === 2 ? 0 : 180];
+  if (kind === 2) { g.royale = true; g.zt0 = g.time; g.zoneWarn = false; }
+  netAll({ t: 'go', k: kind });
+  toast(kind === 2 ? 'Zona que fecha: ninguém volta. A última cobra viva vence!' : 'Partida de 3 minutos: quem fizer mais pontos vence!', 'clock'); Snd.level();
+}
+function netMatchTick(g) {
+  const m = g.match; if (!m) { g.mt = null; return; }
+  const alive = g.snakes.filter(s => s.alive);
+  g.mt = [m.kind, Math.max(0, Math.ceil((m.end - g.time) / 1000))];
+  if (g.time < m.end && !(m.kind === 2 && alive.length <= 1)) return;
+  // fim: na zona, quem durou mais fica na frente; por tempo, quem fez mais pontos
+  const rows = g.snakes.slice().sort((a, b) => m.kind === 2 ? (b.alive - a.alive) || ((b.outT || 0) - (a.outT || 0)) : (b.sc || 0) - (a.sc || 0))
+    .map(s => [s === g.snakes[0] ? netNick() : s.name, Math.round(s.sc || 0), s.id]);
+  g.match = null; g.mt = null; g.royale = false; g.z = [0, 0, FW, FH];
+  for (const s of g.snakes) { s.outT = 0; if (!s.alive) s.respawn = g.time + 2500; }
+  netAll({ t: 'pod', rows, k: m.kind });
+  netPodium(rows, m.kind);
+}
+function netPodium(rows, kind) {
+  const g = G; if (!g || !g.net) return;
+  const myId = g.snakes[0].id, pos = rows.findIndex(r => r[2] === myId) + 1, prize = [0, 60, 40, 20][pos] || 0;
+  $('#podlist').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod p${i + 1}${r[2] === myId ? ' me' : ''}"><b>${i + 1}º</b><span>${esc(String(r[0]))}</span><i>${kind === 2 ? (i === 0 ? 'Venceu' : '') : fmt(r[1]) + ' pts'}</i></div>`).join('');
+  $('#podme').textContent = pos ? `Você ficou em ${pos}º de ${rows.length}.` + (prize ? ` Prêmio: ${prize} moedas.` : '') : '';
+  if (prize) { S.coins += prize; }
+  addXp(40 + prize); save(); updateCoins();
+  $('#podnew').hidden = g.net !== 'host';
+  releaseInputs(); openModal('mpod'); Snd.record && Snd.record();
+  if (pos === 1) confetti($('#mpod .box'));
+}
+function netEmo(i) {
+  const g = G; if (!g || !g.net) return;
+  const p = g.snakes[0]; p.emo = i; p.emoT = g.time + 2500;
+  if (g.net === 'client') { try { NET.conn && NET.conn.send({ t: 'emo', e: i }); } catch (e) { } }
+}
+function netLink() { return location.origin + location.pathname + '#sala-' + NET.code; }
+function netFromLink() { // convite: o endereço termina em #sala-CÓDIGO
+  const m = /^#sala-([A-Za-z0-9]{5})$/.exec(location.hash || ''); if (!m || !netOk()) return false;
+  S.mode = 'online'; openNet(); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  return true;
+}
 function buildNet() {
+  $('#roomstart').onclick = () => { Snd.click(); netStartMatch(1); };
+  $('#roomzone').onclick = () => { Snd.click(); netStartMatch(2); };
+  $('#podok').onclick = () => { Snd.click(); closeModal('mpod'); };
+  $('#podnew').onclick = () => { Snd.click(); closeModal('mpod'); openRoom(); };
+  $('#react').innerHTML = EMO.map((e, i) => `<button data-e="${i + 1}" aria-label="Reação ${i + 1}">${e}</button>`).join('');
+  $('#react').addEventListener('click', e => { const b = e.target.closest('button'); if (b) netEmo(+b.dataset.e); });
   $('#nethost').onclick = () => { Snd.init(); Snd.click(); wantFull(); netHost(0); };
   $('#netjoin').onclick = () => { Snd.init(); Snd.click(); wantFull(); netJoin(); };
   $('#netcancel').onclick = () => { Snd.click(); netClose(); netBusy(false); closeModal('mnet'); };
@@ -3364,7 +3520,7 @@ function buildNet() {
   $('#netcode').addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(); });
   $('#roomback').onclick = () => { Snd.click(); closeModal('mroom'); };
   $('#roomleave').onclick = () => { Snd.click(); netLeave(); };
-  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Jogo da Cobrinha! Código: ' + NET.code; try { navigator.clipboard.writeText(t).then(() => toast('Código copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
+  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Jogo da Cobrinha! Toque no link: ' + netLink() + ' (código ' + NET.code + ')'; try { navigator.clipboard.writeText(t).then(() => toast('Convite copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
 }
 
 /* ---------- fluxo da partida ---------- */
@@ -3393,7 +3549,7 @@ function enterGameUI() {
   document.body.classList.add('playing');
   $('#hud').classList.add('on');
   syncBars();
-  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel);
+  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net);
   for (const k in HC) delete HC[k];
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
@@ -3406,6 +3562,7 @@ function enterGameUI() {
 function startGame(modeId) {
   Snd.init(); Snd.start();
   S.mode = modeId || S.mode; save();
+  if (!S.tut && !NET.role) { closeAllModals(); openModal('mtut'); return; } // primeira vez: três dicas rápidas
   if (modeById(S.mode).net && !NET.role) { if (G) toMenu(); closeAllModals(); openNet(); return; } // online: primeiro cria ou entra numa sala
   G = null; AREA_DUEL = !!modeById(S.mode).duel; reorient(); // a partida anterior pode ter prendido o formato
   $('#hud').classList.add('on');
@@ -3468,7 +3625,7 @@ function toMenu() {
   document.body.classList.remove('playing');
   $('#hud').classList.remove('on'); $('#dpad').classList.remove('on'); $('#gbar').classList.remove('on'); $('#cd').style.display = 'none';
   $('#stick').classList.remove('on'); $('#stick2').classList.remove('on'); document.body.classList.remove('stickon');
-  document.body.classList.remove('freegame', 'duelgame'); releaseInputs();
+  document.body.classList.remove('freegame', 'duelgame', 'netgame'); releaseInputs();
   showHint(false); PS.length = 0;
   Snd.setMode('menu');
   AREA_DUEL = false; if (NET.role) netClose(); reorient();
@@ -3528,6 +3685,8 @@ function onGameOver(g) {
   const coins = Math.floor(sc / 15) + g.gems * 5;
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
+  addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
+  for (const [ok, id] of [[g.bossKills > 0, 'chefao'], [g.royale && g.cause === 'vitoria', 'campea']]) if (ok && !S.owned.includes(id)) { S.owned.push(id); setTimeout(() => toast('Skin ' + skinById(id).name + ' liberada!', 'palette'), 2000); }
   save(); updateCoins();
   if (sc > 0 && !modeById(m).noRank) Cloud.submit(m, entry);
   const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', tempo: 'Acabaram os 60 segundos', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!' }[g.cause] || '';
@@ -3618,7 +3777,7 @@ function followAim(x, y) { const p = G.snakes[0]; if (p.hx === undefined) return
 function releaseInputs() { JOY = null; SW = null; TB = false; KD.clear(); $('#bturbo').classList.remove('on'); stickReset(); stick2Reset(); freeBoost(); }
 addEventListener('pointerdown', e => {
   Snd.init();
-  if (!playing() || e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk') || stickOn()) return;
+  if (!playing() || e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk,#react') || stickOn()) return;
   const P = lp(e), dbl = performance.now() - TAPT < 330 && Math.hypot(P.x - TAPX, P.y - TAPY) < 70;
   if (G.free) {
     freeStart();
@@ -4028,6 +4187,9 @@ function fixSave() {
   if (S.set.oside !== 'esq' && S.set.oside !== 'dir') S.set.oside = 'esq';
   if (typeof S.set.joyfix !== 'boolean') S.set.joyfix = true;
   S.set.cv = 2;
+  if (!BOTK[S.set.bots]) S.set.bots = 'normal'; if (typeof S.set.bigboard !== 'boolean') S.set.bigboard = true;
+  S.xp = Math.max(0, Math.floor(num(S.xp))); S.tut = !!S.tut || num(S.stats && S.stats.games) > 0;
+  if (!S.streak || typeof S.streak !== 'object' || typeof S.streak.last !== 'string') S.streak = { n: 0, last: '' }; S.streak.n = Math.max(0, Math.floor(num(S.streak.n)));
   for (const id of ['jardim', 'oceano', 'fogo']) if (!S.owned.includes(id)) S.owned.push(id);
 }
 function refreshAfterSync() {
@@ -4051,7 +4213,8 @@ function frame(T) {
   try {
     const g = G || D;
     stickHold();
-    if (g) { if (g.free) updateFree(g, dt); else update(g, dt); animSnakes(g, dt); }
+    const gdt = G && G.state === 'dying' && G.cause !== 'tempo' && G.cause !== 'fim' && !REDUCED ? dt * 0.5 : dt; // batida em câmera lenta
+    if (g) { if (g.free) updateFree(g, gdt); else update(g, gdt); animSnakes(g, gdt); }
     if (G) {
       if (G.intro !== undefined && G.intro < 1) G.intro = Math.min(1, G.intro + dt / 320);
       if (!G.recShown && G.prevBest > 0 && G.score > G.prevBest && G.state === 'play') { G.recShown = true; fx('record', { g: G }); }
@@ -4072,6 +4235,7 @@ function boot(data) {
   resize();
   startDemo(); layout();
   showScreen('menu');
+  setTimeout(netFromLink, 300); // abriu por um link de convite?
   const saved = data && data.g ? restoreGame(data.g) : null;
   if (saved && ['play', 'paused', 'countdown', 'ready'].includes(saved.state)) {
     const from = saved.state === 'ready' ? 'ready' : 'play';
@@ -4088,5 +4252,6 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 
 })();
 </script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });</script>
 </body>
 </html>
