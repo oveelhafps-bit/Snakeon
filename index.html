@@ -3091,7 +3091,8 @@ function fKill(g, s) {
   s.alive = false; s.deadT = g.time;
   const col = skinById(s.skin).body[0], p = s.pts;
   // restos: um rastro de comida brilhante que vale mais e some devagar
-  for (let i = 0; i < p.length; i += (s.boss ? 3 : 5)) if (g.foods.length < 460) fAddFood(g, 'pellet', { x: p[i] + rnd(-0.3, 0.3), y: p[i + 1] + rnd(-0.3, 0.3), ttl: rnd(16000, 22000), col, rest: true });
+  for (let i = 0; i + 1 < p.length; i += (s.boss ? 4 : 6)) if (g.foods.length < 460) // passo par: a lista guarda x e y alternados
+    fAddFood(g, 'pellet', { x: p[i] + rnd(-0.3, 0.3), y: p[i + 1] + rnd(-0.3, 0.3), ttl: rnd(16000, 22000), col, rest: true });
   ffx('burst', { g, s });
   if (s.bot) {
     s.respawn = g.royale || s.boss ? 1e15 : g.time + 3200;
