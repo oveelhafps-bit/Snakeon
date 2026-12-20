@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jogo da cobrinha</title>
-<meta name="claude:search" content="Jogo da cobrinha para celular: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de vinte skins e uma que você monta, seis cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
+<meta name="claude:search" content="Jogo da cobrinha para celular: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
 <meta name="theme-color" content="#0f3b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -719,8 +719,8 @@ function defaultSave() {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
     set: { sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
-    stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
+    stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -745,6 +745,7 @@ function mergeSave(a, b) {
   if (typeof b.xp === 'number') o.xp = Math.max(num(o.xp), Math.floor(b.xp));
   if (b.tut === true) o.tut = true;
   if (b.streak && typeof b.streak === 'object' && typeof b.streak.last === 'string' && b.streak.last >= o.streak.last) o.streak = { n: Math.max(0, Math.floor(num(b.streak.n))), last: b.streak.last.slice(0, 10) };
+  if (Array.isArray(b.unl)) o.unl = [...new Set([...o.unl, ...b.unl.filter(x => typeof x === 'string')])].slice(0, 80);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
   const bd = b.daily;
   if (bd && typeof bd === 'object' && typeof bd.day === 'string' && bd.day >= o.daily.day) { // missões: vale o dia mais novo; no mesmo dia, o maior progresso
@@ -951,8 +952,16 @@ const SKINS = [
   { id: 'cobre', name: 'Cobre', price: 260, body: ['#ffc7a1', '#d9783f', '#8a3f1a'], out: '#4a1f0a', shine: true },
   { id: 'esmeralda', name: 'Esmeralda', price: 320, body: ['#b6ffd9', '#2fd28a', '#0a7a4d'], out: '#044a2e', shine: true, glow: '#5fffb8' },
   { id: 'sombra', name: 'Sombra', price: 350, body: ['#3b3b4a', '#15151d'], out: '#000000', head: '#8f5bff', glow: '#8f5bff' },
-  { id: 'chefao', name: 'Chefão', price: 0, lock: 'Derrote o Chefão', body: ['#3a1620', '#12080c'], out: '#ffc93c', head: '#b3122b', glow: '#ff3b4f', stripes: { p: 2.2, b: [[0.8, 1.3, '#ffc93c']] } },
-  { id: 'campea', name: 'Campeã', price: 0, lock: 'Vença a Zona que fecha', body: ['#ffffff', '#cfe9ff', '#7fc4ff'], out: '#1c5fa8', shine: true, glow: '#bfe6ff' }
+  { id: 'veterana', name: 'Veterana', price: 0, lock: true, ch: ['Jogue 50 partidas', () => num(S.stats.games), 50], body: ['#d9d2c2', '#8f8672'], out: '#3d382c', head: '#f2c232', stripes: { p: 2.4, b: [[1.0, 1.35, '#f2c232']] } },
+  { id: 'gulosa', name: 'Gulosa', price: 0, lock: true, ch: ['Coma 500 frutas', () => num(S.stats.fruits), 500], body: ['#ff6b6b', '#c81e3a'], out: '#5a0a1a', head: '#7ed957', shine: true },
+  { id: 'gigante', name: 'Gigante', price: 0, lock: true, ch: ['Chegue a 60 de tamanho', () => Math.max(num(S.stats.maxLen), num(S.stats.maxFree)), 60], body: ['#b9a2ff', '#5a3fd1', '#241066'], out: '#12083a', glow: '#9b7bff' },
+  { id: 'cacadora', name: 'Caçadora', price: 0, lock: true, ch: ['Derrote 50 cobras', () => num(S.stats.kills), 50], body: ['#2b2b2b', '#111111'], out: '#e0373a', head: '#e0373a', stripes: { p: 1.6, b: [[0.6, 0.85, '#e0373a']] } },
+  { id: 'pirata', name: 'Pirata', price: 0, lock: true, ch: ['Pegue 10 baús no Caça ao tesouro', () => num(S.stats.chests), 10], body: ['#f5e6c8', '#c9a15a'], out: '#3a2410', head: '#2b2b33', stripes: { p: 1.4, b: [[0.5, 0.8, '#b3122b']] } },
+  { id: 'eletrica', name: 'Elétrica', price: 0, lock: true, ch: ['Faça um combo ×8', () => num(S.stats.maxCombo), 8], body: ['#fff75e', '#ffc300'], out: '#1f3cff', glow: '#fff75e', stripes: { p: 2.0, b: [[0.9, 1.1, '#1f3cff']] } },
+  { id: 'amiga', name: 'Amiga', price: 0, lock: true, ch: ['Jogue 5 partidas online', () => num(S.stats.online), 5], body: ['#7ef0d0', '#35b7c9', '#3a6fe0'], out: '#173a7a', shine: true },
+  { id: 'lenda', name: 'Lenda', price: 0, lock: true, ch: ['Chegue ao nível 10', () => lvlInfo(S.xp).l, 10], body: ['#ffffff', '#ffe36b', '#ff8a1f', '#e0373a', '#7a4be0'], out: '#1a0f3a', shine: true, stars: true, glow: '#ffd34d' },
+  { id: 'chefao', name: 'Chefão', price: 0, lock: true, ch: ['Derrote um chefão', () => num(S.stats.bosses), 1], body: ['#3a1620', '#12080c'], out: '#ffc93c', head: '#b3122b', glow: '#ff3b4f', stripes: { p: 2.2, b: [[0.8, 1.3, '#ffc93c']] } },
+  { id: 'campea', name: 'Campeã', price: 0, lock: true, ch: ['Vença a Zona que fecha', () => num(S.stats.wins), 1], body: ['#ffffff', '#cfe9ff', '#7fc4ff'], out: '#1c5fa8', shine: true, glow: '#bfe6ff' }
 ];
 SKINS.sort((a, b) => (a.lock ? 1e6 : a.price) - (b.lock ? 1e6 : b.price)); // loja em ordem de preço, especiais no fim
 SKINS.push({ id: 'custom', name: 'Minha cobra', price: 0, custom: true, body: ['#86e86e', '#38a94c'], out: '#1c6a2c' });
@@ -971,7 +980,14 @@ const THEMES = [
   { id: 'praia', name: 'Praia', a: '#f7e1aa', b: '#efd699', edge: '#c49b52', house: ['#1d6478', '#0e3846'], wall: '#9c8a74', lit: '#c8b59d', deco: 'conchas' },
   { id: 'lcd', name: 'Retrô LCD', a: '#9dbd12', b: '#95b410', edge: '#2f5f2f', house: ['#3b4037', '#1f231c'], wall: '#306230', lit: '#4b7f3b', deco: 'pontos' },
   { id: 'gelo', name: 'Gelo', a: '#e6f6ff', b: '#d8eefc', edge: '#86bde3', house: ['#174770', '#0b2743'], wall: '#9ccbea', lit: '#ffffff', deco: 'neve' },
-  { id: 'espaco', name: 'Espaço', a: '#171437', b: '#141131', edge: '#06051a', house: ['#140d33', '#05031a'], wall: '#4d4189', lit: '#8f82e6', deco: 'estrelas', dark: true }
+  { id: 'espaco', name: 'Espaço', a: '#171437', b: '#141131', edge: '#06051a', house: ['#140d33', '#05031a'], wall: '#4d4189', lit: '#8f82e6', deco: 'estrelas', dark: true },
+  { id: 'outono', name: 'Outono', a: '#e8b96a', b: '#e0ad5c', edge: '#a8642a', house: ['#5a2f14', '#2b1408'], wall: '#8a6a4a', lit: '#c8a57d', deco: 'flores', amb: 'gelo', ambCol: '#e0692a' },
+  { id: 'doce', name: 'Doceria', a: '#ffd6ea', b: '#ffc8e2', edge: '#d877ae', house: ['#7a2b5c', '#3d1230'], wall: '#c78ad0', lit: '#ffe6f5', deco: 'flores', ambCol: '#ffffff' },
+  { id: 'deserto', name: 'Deserto', a: '#f0c987', b: '#e9bf7a', edge: '#b5823f', house: ['#7a4a1e', '#3d220a'], wall: '#a8825a', lit: '#d9bd96', deco: 'conchas', amb: 'praia', ambCol: '#fff1cf' },
+  { id: 'mar', name: 'Fundo do mar', a: '#2f86b0', b: '#2b7da5', edge: '#0f4563', house: ['#0b3350', '#041a2c'], wall: '#3f8f8a', lit: '#7fd6c8', deco: 'conchas', ambCol: '#d6f4ff' },
+  { id: 'vulcao', name: 'Vulcão', a: '#3d1f1b', b: '#361a17', edge: '#120706', house: ['#3b0f0a', '#140403'], wall: '#6b3a2a', lit: '#ff8a4a', deco: 'estrelas', dark: true, ambCol: '#ff7a2a', ch: ['Derrote 3 chefões', () => num(S.stats.bosses), 3] },
+  { id: 'neoncity', name: 'Cidade neon', a: '#1a1030', b: '#170d2b', edge: '#ff2bd6', house: ['#12082a', '#050212'], wall: '#3cf5ff', lit: '#aefcff', deco: 'pontos', dark: true, amb: 'espaco', ambCol: '#ff7af0', ch: ['Chegue ao nível 5', () => lvlInfo(S.xp).l, 5] },
+  { id: 'arena', name: 'Arena dourada', a: '#f3dc8a', b: '#ecd27a', edge: '#a8801c', house: ['#4a3608', '#211702'], wall: '#b8860b', lit: '#fff0a6', deco: 'estrelas', ambCol: '#ffffff', ch: ['Vença 3 vezes a Zona que fecha', () => num(S.stats.wins), 3] }
 ];
 const themeById = id => THEMES.find(t => t.id === id) || THEMES[0];
 
@@ -1011,11 +1027,20 @@ const MISSIONS = [
 const TRAILS = [
   { id: 'none', name: 'Sem rastro', price: 0, cols: [] },
   { id: 'brilho', name: 'Brilho', price: 120, cols: ['#ffffff', '#fff3a6', '#ffe066'] },
-  { id: 'bolhas', name: 'Bolhas', price: 160, cols: ['#bdeaff', '#7fd4ff', '#ffffff'] },
-  { id: 'fogo', name: 'Fogo', price: 220, cols: ['#ffd34d', '#ff8a1f', '#ff4d2e'] },
-  { id: 'estrelas', name: 'Estrelas', price: 280, cols: ['#ffd34d', '#fff0a6', '#ffffff'] },
-  { id: 'arcoiris', name: 'Arco-íris', price: 360, cols: ['#ff5d73', '#ff9f1c', '#ffd34d', '#7ed957', '#5fd4ff', '#c38bff'] }
+  { id: 'bolhas', name: 'Bolhas', price: 160, shape: 'ring', up: true, cols: ['#bdeaff', '#7fd4ff', '#ffffff'] },
+  { id: 'fogo', name: 'Fogo', price: 220, up: true, cols: ['#ffd34d', '#ff8a1f', '#ff4d2e'] },
+  { id: 'estrelas', name: 'Estrelas', price: 280, shape: 'star', cols: ['#ffd34d', '#fff0a6', '#ffffff'] },
+  { id: 'arcoiris', name: 'Arco-íris', price: 360, cols: ['#ff5d73', '#ff9f1c', '#ffd34d', '#7ed957', '#5fd4ff', '#c38bff'] },
+  { id: 'folhas', name: 'Folhas', price: 150, shape: 'leaf', cols: ['#7ed957', '#3fa34d', '#e0a02a', '#d9652a'] },
+  { id: 'neve', name: 'Neve', price: 180, shape: 'flake', cols: ['#ffffff', '#dff3ff'] },
+  { id: 'coracoes', name: 'Corações', price: 200, shape: 'heart', up: true, cols: ['#ff5d8f', '#ff8fb3', '#ffffff'] },
+  { id: 'raios', name: 'Raios', price: 300, shape: 'bolt', cols: ['#fff75e', '#ffd34d', '#ffffff'] },
+  { id: 'confete', name: 'Confete', price: 0, shape: 'square', cols: ['#ff5d73', '#ffd34d', '#7ed957', '#5fd4ff', '#c38bff'], ch: ['Cumpra as missões 3 dias seguidos', () => num(S.streak && S.streak.n), 3] },
+  { id: 'chamaazul', name: 'Chama azul', price: 0, up: true, cols: ['#ffffff', '#7fd4ff', '#1f6fd1'], ch: ['Derrote 20 cobras numa partida do Livre 360°', () => num(S.stats.maxKillsFree), 20] },
+  { id: 'coroas', name: 'Coroas', price: 0, shape: 'star', cols: ['#ffd34d', '#fff0a6'], ch: ['Ganhe um pódio online em 1º lugar', () => num(S.stats.podium), 1] }
 ];
+const chDone = o => !o.ch || o.ch[1]() >= o.ch[2];
+const chTxt = o => o.ch ? `${o.ch[0]} (${fmt(Math.min(o.ch[1](), o.ch[2]))}/${fmt(o.ch[2])})` : '';
 const trailById = id => TRAILS.find(t => t.id === id) || TRAILS[0];
 const JSENS = { baixa: { dz: 0.32, turn: 4.0 }, media: { dz: 0.2, turn: 5.6 }, alta: { dz: 0.11, turn: 7.6 } };
 
@@ -2126,8 +2151,14 @@ function popText(x, y, txt, col, size, life) { if (!(G && G.free)) y = Math.max(
 // rastros comprados na loja: partículas saindo do rabo da cobra de quem joga
 function drawTrailBit(c, id, x, y, r, col, al) {
   c.globalAlpha = al; c.fillStyle = col; c.strokeStyle = col;
-  if (id === 'estrelas') { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, q = i % 2 ? r * 0.75 : r * 1.7; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
-  else if (id === 'bolhas') { c.lineWidth = Math.max(1.2, r * 0.35); c.beginPath(); c.arc(x, y, r * 1.5, 0, 6.283); c.stroke(); }
+  const sh = trailById(id).shape;
+  if (sh === 'heart') { const q = r * 1.25; c.beginPath(); c.moveTo(x, y + q); c.bezierCurveTo(x - q * 2, y - q * 0.4, x - q * 0.8, y - q * 1.6, x, y - q * 0.5); c.bezierCurveTo(x + q * 0.8, y - q * 1.6, x + q * 2, y - q * 0.4, x, y + q); c.fill(); }
+  else if (sh === 'flake') { c.lineWidth = Math.max(1.2, r * 0.4); c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 3; i++) { const a = i * 1.047; c.moveTo(x - Math.cos(a) * r * 1.6, y - Math.sin(a) * r * 1.6); c.lineTo(x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r * 1.6); } c.stroke(); }
+  else if (sh === 'leaf') { c.beginPath(); c.ellipse(x, y, r * 1.9, r * 0.9, (x + y) % 3, 0, 6.283); c.fill(); }
+  else if (sh === 'bolt') { c.beginPath(); c.moveTo(x + r * 0.3, y - r * 2); c.lineTo(x - r * 1.1, y + r * 0.3); c.lineTo(x - r * 0.1, y + r * 0.3); c.lineTo(x - r * 0.4, y + r * 2); c.lineTo(x + r * 1.1, y - r * 0.4); c.lineTo(x + r * 0.1, y - r * 0.4); c.closePath(); c.fill(); }
+  else if (sh === 'square') { c.fillRect(x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2); }
+  else if (sh === 'star') { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, q = i % 2 ? r * 0.75 : r * 1.7; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+  else if (sh === 'ring') { c.lineWidth = Math.max(1.2, r * 0.35); c.beginPath(); c.arc(x, y, r * 1.5, 0, 6.283); c.stroke(); }
   else { c.beginPath(); c.arc(x, y, r * 1.25, 0, 6.283); c.fill(); }
   c.globalAlpha = 1;
 }
@@ -2140,7 +2171,7 @@ function emitTrail(g, dt) {
   let x, y; const cell = L.cell;
   if (g.free) { const n = p.pts.length; if (n < 2) return; x = p.pts[n - 2] * cell; y = p.pts[n - 1] * cell; }
   else { const c = p.body[p.body.length - 1]; [x, y] = cellXY(g, c); }
-  const fire = t.id === 'fogo', bub = t.id === 'bolhas';
+  const fire = !!t.up, bub = false;
   part({ x: x + rnd(-0.22, 0.22) * cell, y: y + rnd(-0.22, 0.22) * cell, vx: rnd(-0.012, 0.012), vy: fire || bub ? rnd(-0.03, -0.012) : rnd(-0.012, 0.012), life: rnd(520, 900), max: 900, r: cell * rnd(0.07, 0.13), col: t.cols[trailN++ % t.cols.length], g: 0, k: 'trail', tid: t.id });
 }
 function updParts(dt) {
@@ -2249,10 +2280,11 @@ function newAmb(id, anywhere) {
   else if (id === 'espaco') { p.vy = rnd(0.002, 0.007); p.col = '#ffffff'; p.tw = true; p.a = rnd(0.4, 0.9); p.r = rnd(0.8, 2); if (!anywhere) p.y = -10; }
   else if (id === 'praia') { p.vx = rnd(0.012, 0.03); p.vy = rnd(-0.003, 0.003); p.col = '#ffffff'; p.a = rnd(0.35, 0.6); if (!anywhere) { p.x = -10; p.y = rnd(H); } }
   else { p.vy = -rnd(0.008, 0.02); p.vx = rnd(-0.006, 0.006); p.sway = 6; if (!anywhere) p.y = H + 10; }
+  if (newAmb.col) p.col = newAmb.col;
   return p;
 }
 function updAmbient(dt) {
-  const id = themeById(S.theme).id, key = id + W + 'x' + H;
+  const th0 = themeById(S.theme), id = th0.amb || (th0.ambCol ? 'x' : th0.id), key = th0.id + W + 'x' + H; newAmb.col = th0.ambCol || '';
   if (key !== ambKey) { ambKey = key; AMB.length = 0; if (id !== 'lcd' && !REDUCED) for (let i = 0; i < 20; i++) AMB.push(newAmb(id, true)); }
   for (let i = 0; i < AMB.length; i++) {
     const p = AMB[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += dt * 0.002;
@@ -2543,7 +2575,7 @@ function renderMenu() {
     drawModePreview(b.querySelector('canvas'), id);
   }
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
-  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !S.owned.includes(sk.id) && sk.price <= S.coins));
+  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !sk.ch && !S.owned.includes(sk.id) && sk.price <= S.coins));
   $('[data-go="ach"]').classList.toggle('dot', ensureDaily().got.length < 3);
   requestAnimationFrame(() => centerMode(false));
 }
@@ -2565,7 +2597,16 @@ function drawCardPreview(cvs) {
   }
   drawSnake(c, g, sceneSnake(C, 0, cvs.dataset.sk || S.skin, 4, 1, 'LLDDRRR'), 1, lay, performance.now(), {});
 }
+// desafios: skins, fundos e rastros que não se compram; liberam quando a meta é batida
+function checkUnlocks(quiet) {
+  let n = 0; const say = (what, o) => { n++; if (!quiet) setTimeout(() => { toast(`Desafio cumprido! ${what} ${o.name} liberado${what === 'Skin' ? 'a' : ''}.`, 'crown'); Snd.ach(); }, 1600 + n * 900); };
+  for (const o of SKINS) if (o.ch && !S.owned.includes(o.id) && chDone(o)) { S.owned.push(o.id); say('Skin', o); }
+  for (const o of TRAILS) if (o.ch && !S.trails.includes(o.id) && chDone(o)) { S.trails.push(o.id); say('Rastro', o); }
+  for (const o of THEMES) if (o.ch && !S.unl.includes(o.id) && chDone(o)) { S.unl.push(o.id); say('Fundo', o); }
+  return n;
+}
 function renderVisual() {
+  if (checkUnlocks()) save();
   updateCoins(); buildSprites(L.cell);
   for (const b of $$('#vtabs button')) b.setAttribute('aria-pressed', b.dataset.t === vtab);
   const inUse = '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Em uso</span>';
@@ -2573,6 +2614,7 @@ function renderVisual() {
     ? TRAILS.map(t => {
       const own = S.trails.includes(t.id), eq = S.trail === t.id;
       const act = eq ? inUse : own ? `<button class="btn" data-tuse="${t.id}">Usar</button>`
+        : t.ch ? `<span class="lk">${esc(chTxt(t))}</span>`
         : `<button class="btn gold" data-tbuy="${t.id}"${S.coins < t.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(t.price)}</button>`;
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-tr="${t.id}" aria-hidden="true"></canvas><span class="nm">${esc(t.name)}</span>${act}</div>`;
     }).join('')
@@ -2581,13 +2623,13 @@ function renderVisual() {
       const own = S.owned.includes(sk.id), eq = S.skin === sk.id;
       const edit = sk.custom ? '<button class="btn ghost" data-skedit="1" style="margin-top:6px">Editar</button>' : '';
       const act = (eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
-        : sk.lock ? `<span class="lk">${esc(sk.lock)}</span>`
+        : sk.lock ? `<span class="lk">${esc(chTxt(sk))}</span>`
         : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.price)}</button>`) + edit;
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
     : THEMES.map(th => {
       const eq = S.theme === th.id;
-      return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${eq ? inUse : `<button class="btn" data-theme="${th.id}">Usar</button>`}</div>`;
+      return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : `<button class="btn" data-theme="${th.id}">Usar</button>`}</div>`;
     }).join('');
   requestAnimationFrame(() => { for (const cvs of $$('#vgrid canvas')) drawCardPreview(cvs); });
 }
@@ -3769,6 +3811,7 @@ function netPodium(rows, kind, team) {
   $('#podlist').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod p${i + 1}${r[2] === myId ? ' me' : ''}"><b>${i + 1}º</b><span>${esc(String(r[0]))}</span><i>${kind === 2 ? (i === 0 ? 'Venceu' : '') : fmt(r[1]) + ' pts'}</i></div>`).join('');
   $('#podme').textContent = kind === 3 ? (pos === 1 ? 'Seu time venceu!' : 'Seu time perdeu. Na próxima!') + (prize ? ` Prêmio: ${prize} moedas.` : '') : pos ? `Você ficou em ${pos}º de ${rows.length}.` + (prize ? ` Prêmio: ${prize} moedas.` : '') : '';
   if (prize) { S.coins += prize; }
+  if (pos === 1) { S.stats.podium = num(S.stats.podium) + 1; checkUnlocks(); }
   addXp(40 + prize); save(); updateCoins();
   $('#podnew').hidden = g.net !== 'host';
   releaseInputs(); openModal('mpod'); Snd.record && Snd.record();
@@ -3979,7 +4022,8 @@ function onGameOver(g) {
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
   addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
-  for (const [ok, id] of [[g.bossKills > 0, 'chefao'], [g.royale && g.cause === 'vitoria', 'campea']]) if (ok && !S.owned.includes(id)) { S.owned.push(id); setTimeout(() => toast('Skin ' + skinById(id).name + ' liberada!', 'palette'), 2000); }
+  if (g.free && !g.net) st.maxKillsFree = Math.max(num(st.maxKillsFree), g.kills);
+  checkUnlocks();
   save(); updateCoins();
   if (sc > 0 && !modeById(m).noRank) Cloud.submit(m, entry);
   const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', pedra: 'Bateu numa pedra', tempo: g.limit ? 'Acabaram os 2 minutos' : 'Acabaram os 60 segundos', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!' }[g.cause] || '';
@@ -4478,6 +4522,9 @@ function fixSave() {
   if (!THEMES.some(t => t.id === S.theme)) S.theme = 'jardim';
   if (!MODES.some(m => m.id === S.mode)) S.mode = 'classico';
   if (!Array.isArray(S.trails)) S.trails = ['none']; if (!S.trails.includes('none')) S.trails.push('none');
+  if (!Array.isArray(S.unl)) S.unl = [];
+  checkUnlocks(true); // o que já foi conquistado antes desta versão conta
+  if (themeById(S.theme).ch && !S.unl.includes(S.theme)) S.theme = 'jardim';
   if (!TRAILS.some(t => t.id === S.trail) || !S.trails.includes(S.trail)) S.trail = 'none';
   if (!S.daily || typeof S.daily !== 'object' || typeof S.daily.day !== 'string') S.daily = { day: '', p: {}, got: [], modes: [] };
   for (const k of ['got', 'modes']) if (!Array.isArray(S.daily[k])) S.daily[k] = []; if (!S.daily.p || typeof S.daily.p !== 'object') S.daily.p = {};
