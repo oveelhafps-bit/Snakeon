@@ -111,6 +111,7 @@ body.onehand:not(.land) .backbar{display:block}
 <symbol id="i-rotp" viewBox="0 0 24 24"><rect x="11" y="3" width="9.5" height="15.5" rx="2.2"/><path d="M14.6 15.2h2.4"/><path d="M7.6 20.5Q2.4 14.8 7.4 7.8"/><path d="M4.2 8.3l3.3-.6.6 3.3"/></symbol>
 <symbol id="i-fson" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
 <symbol id="i-fsoff" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-swipe" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></symbol>
 </svg>
 
@@ -347,7 +348,9 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
 .hst{width:92px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:15px;font-weight:600}
 .hst span{display:inline-flex;align-items:center;gap:5px}
 .hst svg.i{width:17px;height:17px;color:var(--gold)}
-.hl{width:92px;display:flex}
+.hl{width:92px;display:flex;gap:4px}
+.hl .ico{width:42px;min-width:42px;height:42px}
+body.onehand:not(.land) #bpause{display:none}
 .h2r{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;margin:6px auto 0;max-width:760px;overflow:hidden}
 .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;background:rgba(0,0,0,.34);font-size:13px;flex:none;font-weight:600;white-space:nowrap}
 .pill i{width:12px;height:12px;border-radius:50%;flex:none}
@@ -466,7 +469,7 @@ body.freegame .hsc small{color:#e4f3dc}
 </style>
 <div id="hud" aria-live="off">
   <div class="h1r">
-    <div class="hl"><button class="ico" id="bpause" aria-label="Pausar"><svg class="i"><use href="#i-pause"/></svg></button></div>
+    <div class="hl"><button class="ico" id="bquit" aria-label="Sair da partida"><svg class="i"><use href="#i-x"/></svg></button><button class="ico" id="bpause" aria-label="Pausar"><svg class="i"><use href="#i-pause"/></svg></button></div>
     <div class="hsc"><b id="hscore">0</b><small id="hmode">Clássico</small></div>
     <div class="hst"><span title="Recorde"><svg class="i"><use href="#i-crown"/></svg><b id="hbest">0</b></span><span title="Tamanho" id="hlenw">Tam. <b id="hlen">4</b></span></div>
   </div>
@@ -3543,7 +3546,7 @@ function netHostTick(g, dt) {
   netMatchTick(g);
   NET.roomT += dt;
   if (NET.roomT > 2000) { NET.roomT = 0; const first = NET.conns.keys().next().value || ''; netAll({ t: 'room', succ: first }); } // quem herda a sala se o dono sair
-  NET.sendT += dt; if (NET.sendT < 90) return; NET.sendT = 0;
+  NET.sendT += dt; if (NET.sendT < (NET.conns.size > 4 ? 80 : 55)) return; NET.sendT = 0; // avisos mais frequentes com pouca gente na sala
   const now = performance.now();
   for (const [pid, e] of NET.conns) {
     if (now - e.last > 12000) { netDrop(pid); continue; }
@@ -3669,7 +3672,7 @@ function netClientUpdate(g, dt) {
   const p = g.snakes[0], k = Math.min(1, dt * 0.007);
   g.cam.x += (p.x - g.cam.x) * k; g.cam.y += (p.y - g.cam.y) * k;
   NET.sendT += dt;
-  if (NET.sendT >= 50) { NET.sendT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'in', a: r2(p.tgt), b: p.boost ? 1 : 0 }); } catch (e) { } }
+  if (NET.sendT >= 33) { NET.sendT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'in', a: r2(p.tgt), b: p.boost ? 1 : 0 }); } catch (e) { } }
   if (performance.now() - NET.lastSnap > 7000) { if (NET.conn) { const c = NET.conn; try { c.close(); } catch (e) { } netRecover(NET.peer, c); } else if (performance.now() - NET.lastSnap > 16000) netLostRoom('A sala parou de responder.'); }
 }
 /* ----- sala aberta ----- */
@@ -4300,6 +4303,13 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { KD.delete(keyName(e.key)); if (G && G.free) freeKeys(); });
 $('#bpause').onclick = () => { Snd.click(); pauseGame(); };
+$('#bquit').onclick = () => { // X: sai da partida, depois de confirmar
+  Snd.click(); if (!G) return;
+  if (G.state === 'replay') { replayEnd(G); return; }
+  if (G.state === 'over' || G.state === 'dying') { if (G.state === 'over') toMenu(); return; }
+  const net = !!G.net; if (!net) pauseGame();
+  ask('Sair da partida?', net ? 'Você sai da sala e volta para o menu.' : 'A partida acaba aqui e você volta para o menu. Os pontos desta partida não contam.', 'Sair', () => { closeAllModals(); if (G && G.net) netClose(); toMenu(); });
+};
 $('#presume').onclick = () => { Snd.click(); wantFull(); resumeGame(); };
 $('#prestart').onclick = () => { Snd.click(); wantFull(); startGame(G ? G.mode : S.mode); };
 $('#pmenu').onclick = () => { Snd.click(); toMenu(); };
