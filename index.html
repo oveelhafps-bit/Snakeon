@@ -3148,6 +3148,9 @@ function createFreeGame(speed, modeId) {
 function inLake(g, x, y) { const R = g.lakes; if (!R || !R.length) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) return true; } return false; }
 // quanto maior a cobra, mais devagar: do tamanho 8 ao 80 ela perde até 40% da velocidade (o chefão tem a velocidade dele).
 // O turbo sente só metade disso, então cobra grande usa o turbo para correr (e o turbo gasta tamanho, o que deixa ela mais leve)
+// crescer fica mais lento conforme a cobra aumenta: no tamanho 10 cada comida vale 55%, no 30 vale 23%, no 60 vale 13%
+// (os robôs já têm o tamanho máximo deles)
+function fGrow(s) { return s.bot && !s.net ? 1 : 0.55 / (1 + Math.max(0, s.len - 10) / 15); }
 function fSizeMul(s) { return s.boss ? 1 : 1 - 0.4 * clamp((s.len - 8) / 72, 0, 1); }
 function fSpeedAt(g, s, boost) { const sm = fSizeMul(s); return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (boost && s.len > 6 ? 1.8 * Math.sqrt(sm) : sm) * (s.bot && g.fx.slow > 0 ? 0.6 : 1) * (!s.bot && g.fx.dash > 0 ? 2 : 1); }
 function fSpeed(g, s) { return fSpeedAt(g, s, s.boost); }
@@ -3466,7 +3469,7 @@ function fKill(g, s) {
 function fConsume(g, s, f) {
   const t = f.t;
   if (t === 'chest') { // baú: quem chega primeiro cresce 6 e leva 300 pontos
-    s.len += 6; s.pulse = 1; g.nextChest = g.time + rnd(5000, 8000);
+    s.len += 6 * fGrow(s); s.pulse = 1; g.nextChest = g.time + rnd(5000, 8000);
     if (g.net) s.sc = (s.sc || 0) + 300;
     if (!s.bot) { g.chests++; g.maxLen = Math.max(g.maxLen, Math.round(s.len)); ffx('chest', { g, s, pts: addScore(g, 300) }); } else ffx('chestlost', { g, s });
     return;
@@ -3474,7 +3477,7 @@ function fConsume(g, s, f) {
   if (t === 'clock') { if (!s.bot) { g.limit += 5000; g.powers++; ffx('power', { g, f, s }); } return; }
   if (g.fug && !s.bot && g.inv[t] !== undefined) { g.inv[t] = Math.min(2, g.inv[t] + 1); g.powers++; ffx('power', { g, f, s }); return; } // Fugitivo: o poder fica guardado no botão
   if (isFood(t)) {
-    s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
+    s.len += (t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1) * fGrow(s);
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
     if (g.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
     if (s.bot) { const cap = g.fit || g.fug ? 16 : s.boss ? 1e9 : s.cap || 60; if (s.len > cap) s.len = cap; ffx('boteat', { g, f, s }); return; } // robô não cresce sem parar: cada um tem o seu tamanho máximo (de 28 a 64; 16 em mapa de uma tela)
@@ -4484,7 +4487,7 @@ function duelOver(g) {
   setTimeout(checkAch, 500);
 }
 // ressurreição: antes do fim de jogo, dá para voltar pagando moedas. Fica mais cara a cada vez e vale até 3 vezes por partida
-const REV_COST = [30, 60, 120];
+const REV_COST = [80, 200, 450];
 let revT = 0;
 function canRevive(g) { const n = g.revN || 0; return !g.demo && !g.net && !g.duel && !g.zen && !g.royale && !['tempo', 'fim', 'vitoria', 'duelo'].includes(g.cause) && n < REV_COST.length && S.coins >= REV_COST[n]; }
 function finishGame(g) {
@@ -4529,7 +4532,7 @@ function onGameOver(g) {
   const entry = { n: S.nick, s: sc, l: g.maxLen, d: g.speed, t: Date.now() };
   let pos = -1;
   if (sc > 0) { const list = (S.scores[m] || []).concat([entry]).sort((a, b) => b.s - a.s).slice(0, 10); S.scores[m] = list; pos = list.indexOf(entry); }
-  const coins = Math.floor(sc / 15) + g.gems * 5;
+  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2; // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
   addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
