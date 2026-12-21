@@ -627,7 +627,7 @@ body.netgame #react{display:flex}
 #pwbar.lft{right:auto;left:max(10px,var(--sal))}
 body.fuggame #pwbar{display:flex}
 #pwbar button{position:relative;width:58px;height:62px;border-radius:16px;border:0;background:rgba(0,0,0,.38);color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
-#pwbar button canvas{width:44px;height:44px;margin-top:-2px}#pwbar button small{font-size:10px;font-weight:600;margin-top:-3px}
+#pwbar button canvas{width:44px;height:44px;margin-top:-2px}#pwbar button small{font-size:9.5px;font-weight:600;margin-top:-3px;white-space:nowrap}
 #pwbar button i{position:absolute;right:-5px;top:-5px;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#222;font:700 12px/20px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center}
 #pwbar button.off{opacity:.35;filter:grayscale(.7)}#pwbar button:active{transform:translateY(2px)}
 #react button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.34);font-size:20px;line-height:1;padding:0}
@@ -4192,7 +4192,7 @@ function enterGameUI() {
   document.body.classList.add('playing');
   $('#hud').classList.add('on');
   syncBars();
-  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; for (const bt of $$('#pwbar button')) { const cv = bt.querySelector('canvas'), cx = cv.getContext('2d'); cx.clearRect(0, 0, 88, 88); drawOrb(cx, 88, bt.dataset.p); } }
+  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; const pc = matchMedia('(hover:hover) and (pointer:fine)').matches; let kn = 0; for (const bt of $$('#pwbar button')) { bt.querySelector('small').textContent = ITEM_INFO[bt.dataset.p].name + (pc ? ' [' + (++kn) + ']' : ''); const cv = bt.querySelector('canvas'), cx = cv.getContext('2d'); cx.clearRect(0, 0, 88, 88); drawOrb(cx, 88, bt.dataset.p); } }
   for (const k in HC) delete HC[k];
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
@@ -4216,7 +4216,7 @@ function startGame(modeId) {
   else { const gr = chooseGrid(!!m.big); G = createGame(S.mode, S.speed, gr.cols, gr.rows); }
   G.land = LAND;
   enterGameUI();
-  if (G.fug) toast('Fuja! Todas caçam você. Seus poderes ficam nos botões coloridos' + (matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (teclas 1, 2 e 3).' : '.'), 'clock');
+  if (G.fug) toast('Fuja! Todas caçam você. Seus poderes ficam nos botões coloridos' + (matchMedia('(hover:hover) and (pointer:fine)').matches ? ': teclas 1, 2 e 3, ou o botão direito do mouse.' : '.'), 'clock');
   else if (G.map && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Labirinto' ? '. Desvie dos muros de pedra e use os portais.' : G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
   if (G.net) { // a sala já está valendo: nada de esperar o primeiro toque
     G.state = 'play';
@@ -4463,7 +4463,11 @@ addEventListener('pointerdown', e => {
 }, { passive: true });
 addEventListener('pointermove', e => {
   if (!G) return;
-  if (e.pointerType === 'mouse' && G.free && !G.duel && G.state === 'play' && !JOY && !STK && !SW && !(e.target.closest && e.target.closest('.modal.on'))) { const Q = lp(e); followAim(Q.x, Q.y); return; } // PC: a cobra segue o ponteiro do mouse
+  if (e.pointerType === 'mouse' && G.free && !G.duel && G.state === 'play' && !JOY && !STK && !SW) { // PC: a cobra segue o ponteiro do mouse
+    if (e.target.closest && e.target.closest('.modal.on,button,#pwbar,#gbar,#hud,.stk')) return; // ponteiro em cima de um botão: a cobra segue reta, não vira para o botão
+    if (G.fug) { const bar = $('#pwbar').getBoundingClientRect(); if (e.clientX > bar.left - 46 && e.clientX < bar.right + 46 && e.clientY > bar.top - 30 && e.clientY < bar.bottom + 30) return; } // nem ao chegar perto dos botões de poder
+    const Q = lp(e); followAim(Q.x, Q.y); return;
+  }
   if (JOY && e.pointerId === JOY.id) {
     const P = lp(e); JOY.x = P.x; JOY.y = P.y;
     let dx = JOY.x - JOY.ox, dy = JOY.y - JOY.oy, m = Math.hypot(dx, dy);
@@ -4795,7 +4799,8 @@ $('#bfull').onclick = () => {
   else FS.enter().then(ok => { if (ok) { S.set.fs = true; save(); } else toast('A tela cheia não está disponível aqui.', 'fson'); syncFullBtn(); onResize(); });
 };
 $('#pwbar').addEventListener('pointerdown', e => { const bt = e.target.closest('button'); if (!bt || !G) return; e.preventDefault(); Snd.init(); freeStart(); if (!fUse(G, bt.dataset.p)) Hap.buzz(6); });
-addEventListener('keydown', e => { if (G && G.fug && !e.repeat) { const k = { 1: 'dash', 2: 'freeze', 3: 'bomb' }[e.key]; if (k) fUse(G, k); } });
+addEventListener('keydown', e => { if (G && G.fug && !e.repeat) { const k = { 1: 'dash', 2: 'freeze', 3: 'bomb', q: 'dash', e: 'freeze', r: 'bomb', Q: 'dash', E: 'freeze', R: 'bomb' }[e.key]; if (k) fUse(G, k); } });
+addEventListener('contextmenu', e => { if (G && G.fug && G.state === 'play') { e.preventDefault(); for (const k of ['dash', 'freeze', 'bomb']) if (fUse(G, k)) break; } }); // PC: botão direito usa o primeiro poder que tiver
 if (NAT) addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); $('#bfull').click(); } }); // no aplicativo, F11 também troca
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFullBtn(); onResize(); });
 function flipOrient() { // botão do menu: deita ou põe em pé, voltando para Automática quando ela já dá o formato pedido
