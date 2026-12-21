@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Jogo da cobrinha</title>
-<meta name="claude:search" content="Jogo da cobrinha para celular: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
+<title>Snake.ON</title>
+<meta name="claude:search" content="Snake.ON, jogo da cobrinha: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
 <meta name="theme-color" content="#0f3b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cobrinha">
+<meta name="apple-mobile-web-app-title" content="Snake.ON">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -178,7 +178,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
     <button class="ico" id="bhelp" aria-label="Como jogar"><svg class="i"><use href="#i-help"/></svg></button>
     <claude-share></claude-share><claude-people></claude-people>
   </div>
-  <div class="logo"><canvas id="mascot" width="96" height="96" aria-hidden="true"></canvas><h1>Cobrinha<span>come, cresce e não bate</span></h1></div>
+  <div class="logo"><canvas id="mascot" width="96" height="96" aria-hidden="true"></canvas><h1>Snake.ON<span>come, cresce e não bate</span></h1></div>
   <div class="car">
     <button class="nav l" id="mprev" aria-label="Modo anterior"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="modes" id="modes" role="group" aria-label="Modos de jogo"></div>
@@ -4064,7 +4064,7 @@ function buildNet() {
   $('#netcode').addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(); });
   $('#roomback').onclick = () => { Snd.click(); closeModal('mroom'); };
   $('#roomleave').onclick = () => { Snd.click(); netLeave(); };
-  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Jogo da Cobrinha! Toque no link: ' + netLink() + ' (código ' + NET.code + ')'; try { navigator.clipboard.writeText(t).then(() => toast('Convite copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
+  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Snake.ON! Toque no link: ' + netLink() + ' (código ' + NET.code + ')'; try { navigator.clipboard.writeText(t).then(() => toast('Convite copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
 }
 
 /* ---------- fluxo da partida ---------- */
@@ -4220,7 +4220,7 @@ function duelOver(g) {
   $('#oscore').textContent = DUEL[0] + ' × ' + DUEL[1];
   $('#orec').innerHTML = ''; $('#oearn').innerHTML = '';
   $('#ostats').innerHTML = [['Jogador 1', g.snakes[0].body.length], ['Jogador 2', g.snakes[1].body.length], ['Tempo', mmss(secs)], ['Frutas', g.fruits + g.gems]].map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
-  $('#ocopy').dataset.txt = tie ? 'Deu empate no Duelo do Jogo da Cobrinha!' : `${w.name} venceu o Duelo do Jogo da Cobrinha em ${mmss(secs)}!`;
+  $('#ocopy').dataset.txt = tie ? 'Deu empate no Duelo do Snake.ON!' : `${w.name} venceu o Duelo do Snake.ON em ${mmss(secs)}!`;
   overAnim++; openModal('mover');
   if (fin) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
   setTimeout(checkAch, 500);
@@ -4260,7 +4260,7 @@ function onGameOver(g) {
   if (g.mode === 'tesouro') cells[1] = ['Baús', g.chests];
   $('#ostats').innerHTML = cells.map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
   $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${pos >= 0 ? `<small>· ${pos + 1}º no ranking</small>` : ''}`;
-  $('#ocopy').dataset.txt = `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Jogo da Cobrinha, com uma cobra de tamanho ${g.maxLen}!`;
+  $('#ocopy').dataset.txt = `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Snake.ON, com uma cobra de tamanho ${g.maxLen}!`;
   const t0 = performance.now(), run = ++overAnim;
   let lastC = 0;
   const step = T => {

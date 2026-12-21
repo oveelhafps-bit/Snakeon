@@ -1,6 +1,6 @@
 {
-  "name": "Jogo da cobrinha",
-  "short_name": "Cobrinha",
+  "name": "Snake.ON",
+  "short_name": "Snake.ON",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
