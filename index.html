@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Snake.ON</title>
-<meta name="claude:search" content="Snake.ON, jogo da cobrinha: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem onze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
+<meta name="claude:search" content="Snake.ON, jogo da cobrinha: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem doze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
 <meta name="theme-color" content="#0f3b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -563,6 +563,7 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
   </div>
 </div>
 <div id="react" aria-label="Reações"></div>
+<div id="pwbar" aria-label="Poderes"><button data-p="dash" aria-label="Disparo" title="Disparo (tecla 1)"><b>»</b><small>Disparo</small><i>1</i></button><button data-p="freeze" aria-label="Gelo" title="Gelo (tecla 2)"><b>❄</b><small>Gelo</small><i>1</i></button><button data-p="bomb" aria-label="Bomba" title="Bomba (tecla 3)"><b>✹</b><small>Bomba</small><i>1</i></button></div>
 <div class="modal" id="mtut" role="dialog" aria-modal="true" aria-labelledby="tuttitle">
   <div class="box">
     <h3 id="tuttitle">Como jogar em 3 passos</h3>
@@ -618,6 +619,14 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
 .pod.p1{background:linear-gradient(90deg,rgba(255,211,77,.4),rgba(255,211,77,.12))}.pod.me span{color:#ffd34d}
 #react{position:fixed;z-index:6;right:max(10px,var(--sar));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px}
 body.netgame #react{display:flex}
+#pwbar{position:fixed;z-index:6;right:max(10px,var(--sar));bottom:calc(var(--sab) + 96px);display:none;flex-direction:column;gap:8px}
+#pwbar.lft{right:auto;left:max(10px,var(--sal))}
+body.fuggame #pwbar{display:flex}
+#pwbar button{position:relative;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.85);color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
+#pwbar button b{font-size:20px;font-weight:700}#pwbar button small{font-size:9.5px;font-weight:600;margin-top:1px}
+#pwbar button i{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#222;font:700 12px/20px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center}
+#pwbar button[data-p=dash]{background:#e03fb6}#pwbar button[data-p=freeze]{background:#2a9fd0}#pwbar button[data-p=bomb]{background:#e2601f}
+#pwbar button.off{opacity:.35;filter:grayscale(.7)}#pwbar button:active{transform:translateY(2px)}
 #react button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.34);font-size:20px;line-height:1;padding:0}
 #mskin .box,#mnet .box,#mroom .box,#mtut .box{max-height:calc(var(--sh,100vh) - 24px);overflow-y:auto}
 body.land #skprev{height:60px!important}
@@ -906,6 +915,7 @@ const MODES = [
   { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Segure o botão Turbo para acelerar.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
   { id: 'royale', name: 'Zona que fecha', desc: 'Dezesseis cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 15, fruits: 100 },
   { id: 'tesouro', name: 'Caça ao tesouro', desc: 'Um baú aparece no mapa de tempos em tempos. Chegue antes das outras cobras! Dois minutos.', free: true, treasure: true, power: true, bots: 10, fruits: 90 },
+  { id: 'fugitivo', name: 'Fugitivo', desc: 'Todas as cobras caçam você! Fuja pelos portais e use seus três poderes na hora certa. Quanto tempo você aguenta?', free: true, fug: true, power: true, bots: 4, fruits: 70, size: [48, 76] },
   { id: 'online', name: 'Online com amigos', desc: 'Crie uma sala e passe o código. Seus amigos entram e jogam no mesmo mapa!', free: true, net: true, noRank: true, power: false, bots: 8, fruits: 100 },
   { id: 'infinito', name: 'Sem bordas', desc: 'Movimento 360° num campo que cabe na tela: saia por um lado e volte pelo outro. Com poderes e 3 cobras robôs.', free: true, fit: true, wrap: true, power: true, bots: 3, fruits: 14 },
   { id: 'labirinto', name: 'Labirinto', desc: 'Movimento 360° entre muros de pedra e portais. Mapa novo a cada partida.', free: true, mazeF: true, power: true, bots: 5, fruits: 60, size: [44, 70] },
@@ -3004,6 +3014,7 @@ function createFreeGame(speed, modeId) {
   if (m.fit) { const a = m.duel ? gameArea() : fitRect(), c = clamp(Math.min(a.w, a.h) / (m.duel ? 24 : 19), 13, 26); FW = clamp(Math.floor(a.w / c), 14, 64); FH = clamp(Math.floor(a.h / c), 14, 64); }
   const g = {
     mode: m.id, free: true, royale: !!m.royale, net: m.net ? NET.role : null, speed, cols: FW, rows: FH, wrap: !!m.wrap, zen: !!m.zen, demo: false,
+    fug: !!m.fug, inv: { dash: 1, freeze: 1, bomb: 1 }, nextHunter: 22000, fugT: 0,
     fit: !!m.fit, nopow: !!(m.zen || m.duel), fruitN: m.fit ? Math.max(8, Math.round(FW * FH / 55)) : m.fruits, nextClock: m.timer ? rnd(6000, 9000) : 1e15,
     obst: [], maze: -1, snakes: [], foods: [],
     score: 0, combo: 1, lastEat: -1e9, maxCombo: 1, fruits: 0, gems: 0, kills: 0, powers: 0, pellets: 0,
@@ -3045,10 +3056,16 @@ function createFreeGame(speed, modeId) {
     put(g.rocks, kind === 'pedreira' ? 18 : kind === 'aberto' ? 0 : 7, 1.1, 2.4);
     g.map = { aberto: 'Campo aberto', pedreira: 'Pedreira', lagoa: 'Lagoa', portais: 'Portais' }[kind];
   }
+  if ((m.treasure || m.fug) && NET.role !== 'client') { // estes modos sempre têm dois pares de portais
+    const cx = FW / 2, cy = FH / 2 + 4;
+    for (let k = 0; k < 400 && g.ports.length < 4; k++) { const x = rnd(6, FW - 6), y = rnd(6, FH - 6); if ((x - cx) ** 2 + (y - cy) ** 2 > 110 && !rockAt(g, x, y, 3.2) && !inLake(g, x, y) && !g.ports.some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < 120)) g.ports.push([r2(x), r2(y), 1.2]); }
+    if (g.ports.length % 2) g.ports.pop();
+  }
   const names = FREE_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
   for (let i = 0; i < (m.bots === 0 ? 0 : m.bots || 4); i++) {
     const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square && !s.lock && !s.custom)) || pick(SKINS.filter(s => !s.square && !s.lock && !s.custom)); used.add(sk.id);
     const b = fSnake(i + 1, true, names[i], sk.id);
+    if (m.fug) b.flank = rnd(-3.5, 3.5); // cada caçadora vem por um lado
     b.agg = Math.random(); // cada robô tem um jeito: uns só comem, outros caçam
     g.snakes.push(b); fRespawn(g, b, true);
   }
@@ -3124,6 +3141,11 @@ function fThink(g, s) {
     if (P.alive && (P.x - s.x) ** 2 + (P.y - s.y) ** 2 < 900) { s.prey = P.id; s.huntUntil = g.time + 500; }
     if (s.dashGap && g.time > (s.nextDash || (s.nextDash = g.time + 4000))) { s.dashUntil = g.time + 1500; s.nextDash = g.time + rnd(s.dashGap[0], s.dashGap[1]); ffx('dash', { g, s }); }
   }
+  if (g.fug && !s.boss) { // Fugitivo: todas caçam quem joga; começam um pouco mais lentas e vão esquentando
+    const P = g.snakes[0]; s.vmul = 0.84 + 0.14 * clamp(g.time / 150000, 0, 1);
+    if (P.alive && g.time > 4000 && !(P.ghost > 0 || g.fx.ghost > 0)) { s.prey = P.id; s.huntUntil = g.time + 400; } else s.huntUntil = 0;
+  }
+  let fd = 0;
   let prey = s.prey !== undefined && g.time < (s.huntUntil || 0) ? g.snakes.find(o => o.id === s.prey && o.alive && !(o.ghost > 0)) : null;
   if (!prey && s.len > 9 && g.time > 7000 && Math.random() < 0.02 * mean) { // nos primeiros segundos ninguém caça
     let pd = 170;
@@ -3134,8 +3156,9 @@ function fThink(g, s) {
   if (prey) {
     const dist = Math.hypot(prey.x - s.x, prey.y - s.y), lead = 1.8 + dist * 0.45;
     tx = clamp(prey.x + Math.cos(prey.ang) * lead, g.z[0] + 2, g.z[2] - 2); ty = clamp(prey.y + Math.sin(prey.ang) * lead, g.z[1] + 2, g.z[3] - 2);
+    if (g.fug) { const k = clamp((dist - 3) / 8, 0, 1) * (s.flank || 0); tx = clamp(tx - Math.sin(prey.ang) * k, g.z[0] + 2, g.z[2] - 2); ty = clamp(ty + Math.cos(prey.ang) * k, g.z[1] + 2, g.z[3] - 2); fd = dist; }
     hunting = true;
-    if (dist > 16) s.huntUntil = 0;
+    if (dist > 16 && !g.fug) s.huntUntil = 0;
   }
   const want = Math.atan2(ty - s.y, tx - s.x), blind = !g.fit && Math.random() < [0.05, 0.018, 0.006][g.speed] * bk.blind; // em mapa de uma tela o robô não tem momento de distração
   let best = s.ang, bs = -1e9, bo = 0; const sweep = [0, 0];
@@ -3151,8 +3174,9 @@ function fThink(g, s) {
   const clear = !fDanger(g, s, best);
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
   if (rush && !prey && s.len > 7 && clear && Math.abs(fang(best - want)) < 0.6) s.boostUntil = g.time + 300; // corre para chegar primeiro nos restos
-  if (hunting && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
+  if (hunting && !g.fug && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
   if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
+  if (g.fug && !s.boss) s.boostUntil = fd > 15 && clear ? g.time + 300 : 0; // caçadora só usa turbo para alcançar de longe: de perto dá para fugir no turbo
   if (g.fit && !s.boss) s.boostUntil = 0; // mapa de uma tela: sem turbo, para dar tempo de virar
   if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
@@ -3170,6 +3194,15 @@ function fPortals(g) {
       break;
     }
   }
+}
+// Fugitivo: usa um poder guardado. Disparo atravessa tudo, Gelo para as caçadoras, Bomba derruba as que estão perto
+function fUse(g, k) {
+  const s = g && g.snakes[0]; if (!g || !g.fug || g.state !== 'play' || !s.alive || !(g.inv[k] > 0)) return false;
+  g.inv[k]--; ffx('power', { g, f: { x: s.x, y: s.y, t: k }, s });
+  if (k === 'dash') { g.fx.dash = POWER_MS.dash; g.fx.ghost = Math.max(g.fx.ghost, POWER_MS.dash); }
+  else if (k === 'freeze') g.fx.freeze = Math.max(g.fx.freeze, 2600);
+  else { ffx('bomb', { g, s }); for (const o of g.snakes.slice()) if (o.bot && o.alive && !o.boss && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 49) { o.killer = s.id; o.dies = 'cobra'; fKill(g, o); } }
+  return true;
 }
 // sem bordas: quem sai por um lado volta pelo outro, e o resto do corpo vai saindo aos poucos
 function fWrap(g) {
@@ -3250,11 +3283,12 @@ function fConsume(g, s, f) {
     return;
   }
   if (t === 'clock') { if (!s.bot) { g.limit += 5000; g.powers++; ffx('power', { g, f, s }); } return; }
+  if (g.fug && !s.bot && g.inv[t] !== undefined) { g.inv[t] = Math.min(2, g.inv[t] + 1); g.powers++; ffx('power', { g, f, s }); return; } // Fugitivo: o poder fica guardado no botão
   if (isFood(t)) {
     s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
     if (g.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
-    if (s.bot) { if (g.fit && s.len > 16) s.len = 16; ffx('boteat', { g, f, s }); return; } // mapa de uma tela: robô não cresce sem parar
+    if (s.bot) { if ((g.fit || g.fug) && s.len > 16) s.len = 16; ffx('boteat', { g, f, s }); return; } // mapa de uma tela: robô não cresce sem parar
     g.combo = g.time - g.lastEat <= comboWindow(g) ? Math.min(5, g.combo + 1) : 1;
     g.lastEat = g.time; g.maxCombo = Math.max(g.maxCombo, g.combo);
     const pts = addScore(g, t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
@@ -3329,6 +3363,15 @@ function fUpkeep(g, sec) {
   let fr = 0, pw = 0;
   for (const f of g.foods) { if (f.t === 'fruit') fr++; else if (!isFood(f.t) && f.t !== 'clock' && f.t !== 'chest') pw++; }
   if (g.limit) g.timeLeft = Math.max(0, g.limit - g.time);
+  if (g.fug) {
+    g.fugT += sec * 1000; if (g.fugT >= 1000) { g.fugT -= 1000; if (g.snakes[0].alive) addScore(g, 10); } // cada segundo vivo vale pontos
+    if (g.time >= g.nextHunter && g.snakes.length < 11) { // de tempos em tempos entra mais uma caçadora
+      g.nextHunter = g.time + 22000;
+      const used = new Set(g.snakes.map(o => o.skin)), sk = pick(SKINS.filter(k => !used.has(k.id) && !k.square && !k.lock && !k.custom)) || SKINS[0], nm = pick(FREE_NAMES.filter(n => !g.snakes.some(o => o.name === n))) || 'Caçadora';
+      const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, nm, sk.id); b.flank = rnd(-3.5, 3.5); b.agg = 1; g.snakes.push(b); fRespawn(g, b, true);
+      ffx('hunter', { g });
+    }
+  }
   if (g.time >= g.nextClock && !g.foods.some(f => f.t === 'clock')) { const f = fAddFood(g, 'clock', { ttl: 9000, near: true }); ffx('spawn', { g, f }); g.nextClock = g.time + rnd(7000, 11000); }
   const area = (g.z[2] - g.z[0]) * (g.z[3] - g.z[1]) / (FW * FH);
   for (const want = Math.max(6, Math.round((g.fruitN || modeById(g.mode).fruits) * area)); fr < want; fr++) fAddFood(g, 'fruit');
@@ -3336,7 +3379,7 @@ function fUpkeep(g, sec) {
   if (g.time >= g.nextChest && !g.foods.some(f => f.t === 'chest')) { const f = fAddFood(g, 'chest', {}); g.nextChest = 1e15; ffx('chestnew', { g, f }); }
   if (g.limit && g.time >= g.limit && g.snakes[0].alive) endGame(g, 'tempo');
   if (g.time >= g.nextBoss) fBoss(g);
-  if (!pw && !g.nopow && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.net ? ['magnet', 'double'] : g.snakes.length > 1 ? ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze', 'dash', 'bomb'] : ['magnet', 'ghost', 'double', 'dash']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
+  if (!pw && !g.nopow && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.fug ? ['dash', 'freeze', 'bomb'] : g.net ? ['magnet', 'double'] : g.snakes.length > 1 ? ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze', 'dash', 'bomb'] : ['magnet', 'ghost', 'double', 'dash']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
   const p = g.snakes[0];
   if (p.alive && g.fx.magnet > 0) for (const f of g.foods) {
     if (!isFood(f.t)) continue;
@@ -3429,6 +3472,8 @@ function ffx(name, d) {
     burst(x, y, info.col, 22, 0.3); ring(x, y, info.col, cell * 0.3, cell * 1.6);
     popText(x, y - cell * 0.7, info.name + '!', '#ffffff', cell * 0.75);
     Snd.power(); Hap.buzz(30); onPlayerPower(g);
+  } else if (name === 'hunter') {
+    toast('Mais uma caçadora entrou no mapa!', 'clock'); Snd.level && Snd.level();
   } else if (name === 'bomb') {
     const x = d.s.x * cell, y = d.s.y * cell;
     ring(x, y, '#ff7a3c', cell * 0.5, cell * 10); ring(x, y, '#fff', cell * 0.3, cell * 6); burst(x, y, '#ffb14d', 30, 0.5); SH.t = 1; SH.a = 7; Hap.buzz(60);
@@ -4068,7 +4113,7 @@ function buildNet() {
 }
 
 /* ---------- fluxo da partida ---------- */
-let shownScore = 0, lastSecs = '', overAnim = 0, lastArena = '', DUEL = [0, 0], DUELKEEP = false, lastTb = -1;
+let lastInv = '', shownScore = 0, lastSecs = '', overAnim = 0, lastArena = '', DUEL = [0, 0], DUELKEEP = false, lastTb = -1;
 const HC = {};
 function setText(id, v) { if (HC[id] !== v) { HC[id] = v; $('#' + id).textContent = v; } }
 function startDemo() {
@@ -4093,7 +4138,7 @@ function enterGameUI() {
   document.body.classList.add('playing');
   $('#hud').classList.add('on');
   syncBars();
-  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net);
+  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; }
   for (const k in HC) delete HC[k];
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
@@ -4117,7 +4162,8 @@ function startGame(modeId) {
   else { const gr = chooseGrid(!!m.big); G = createGame(S.mode, S.speed, gr.cols, gr.rows); }
   G.land = LAND;
   enterGameUI();
-  if (G.map && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Labirinto' ? '. Desvie dos muros de pedra e use os portais.' : G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
+  if (G.fug) toast('Fuja! Todas caçam você. Seus poderes ficam nos botões coloridos' + (matchMedia('(hover:hover) and (pointer:fine)').matches ? ' (teclas 1, 2 e 3).' : '.'), 'clock');
+  else if (G.map && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Labirinto' ? '. Desvie dos muros de pedra e use os portais.' : G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
   if (G.net) { // a sala já está valendo: nada de esperar o primeiro toque
     G.state = 'play';
     if (G.net === 'client') { G.snakes = [G.snakes[0]]; G.snakes[0].id = NET.myId; G.snakes[0].alive = false; G.snakes[0].pts = []; G.foods = []; }
@@ -4180,7 +4226,7 @@ function toMenu() {
   document.body.classList.remove('playing');
   $('#hud').classList.remove('on'); $('#dpad').classList.remove('on'); $('#gbar').classList.remove('on'); $('#cd').style.display = 'none';
   $('#stick').classList.remove('on'); $('#stick2').classList.remove('on'); document.body.classList.remove('stickon');
-  document.body.classList.remove('freegame', 'duelgame', 'netgame'); releaseInputs();
+  document.body.classList.remove('freegame', 'duelgame', 'netgame', 'fuggame'); releaseInputs();
   showHint(false); PS.length = 0;
   Snd.setMode('menu');
   AREA_DUEL = false; if (NET.role) netClose(); reorient();
@@ -4284,7 +4330,8 @@ function updateHud(dt) {
   { const kw = $('#hkillw'), show = !!(g.free && !g.duel && !g.zen); if (kw.hidden === show) kw.hidden = !show; if (show) setText('hkill', String(g.kills || 0)); }
   if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
-  setText('hmode', g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
+  if (g.fug) { const iv = g.inv.dash + '' + g.inv.freeze + g.inv.bomb; if (iv !== lastInv) { lastInv = iv; for (const bt of $$('#pwbar button')) { const n = g.inv[bt.dataset.p] || 0; bt.querySelector('i').textContent = n; bt.classList.toggle('off', !n); } } }
+  setText('hmode', g.fug ? 'Fugitivo · ' + mmss(Math.floor(g.time / 1000)) : g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
   setText('hbest', fmt(Math.max(S.best[g.mode] || 0, Math.round(g.score))));
   const tb = $('#tbar');
   if (tb) {
@@ -4693,6 +4740,8 @@ $('#bfull').onclick = () => {
   if (FS.el()) { S.set.fs = false; save(); FS.exit().then(() => { syncFullBtn(); onResize(); }); }
   else FS.enter().then(ok => { if (ok) { S.set.fs = true; save(); } else toast('A tela cheia não está disponível aqui.', 'fson'); syncFullBtn(); onResize(); });
 };
+$('#pwbar').addEventListener('pointerdown', e => { const bt = e.target.closest('button'); if (!bt || !G) return; e.preventDefault(); Snd.init(); freeStart(); if (!fUse(G, bt.dataset.p)) Hap.buzz(6); });
+addEventListener('keydown', e => { if (G && G.fug && !e.repeat) { const k = { 1: 'dash', 2: 'freeze', 3: 'bomb' }[e.key]; if (k) fUse(G, k); } });
 if (NAT) addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); $('#bfull').click(); } }); // no aplicativo, F11 também troca
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFullBtn(); onResize(); });
 function flipOrient() { // botão do menu: deita ou põe em pé, voltando para Automática quando ela já dá o formato pedido
