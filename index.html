@@ -232,22 +232,77 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 @keyframes chs{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
 #mprize canvas{width:180px;height:140px;display:block;margin:6px auto;border-radius:16px}
 </style>
+<style>
+#shop .hd,#shop .pane,#shop .stabs{max-width:640px}
+@media (min-width:900px){#shop .hd,#shop .pane,#shop .stabs{max-width:1120px}}
+#shop .pane{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+#shop .pane::-webkit-scrollbar{width:8px}#shop .pane::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}#shop .pane::-webkit-scrollbar-track{background:none}
+.stabs{display:flex;gap:8px;width:100%;margin:0 auto 12px;overflow-x:auto;scrollbar-width:none;flex:none;touch-action:pan-x}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);color:var(--mut);font-weight:600;font-size:15.5px}
+.stabs button[aria-pressed=true]{background:var(--gold);color:#3d2700}
+.stab{display:none;flex-direction:column;gap:14px}.stab.on{display:flex}
+.sech{margin-top:12px}.stab>.sech:first-child{margin-top:2px}
+.sech h3{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sech p{margin:3px 2px 0;font-size:14.5px;color:var(--mut);max-width:62ch}
+#shop .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+#shop .grid.lgrid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+#shop .card{border-radius:26px;padding:0 0 12px;overflow:hidden;gap:6px}
+#shop .card>:not(canvas):not(.rar):not(.look){margin-left:12px;margin-right:12px}
+#shop .card{position:relative}
+#shop .card canvas{border-radius:0 0 50% 50%/0 0 26px 26px;aspect-ratio:4/3}
+#shop .lgrid .card canvas{aspect-ratio:16/9}
+#shop .card .rar{position:absolute;left:10px;top:10px;margin:0}
+#shop .card .btn{margin-top:auto}
+#shop .card.r3{box-shadow:inset 0 0 0 2px rgba(255,190,60,.55)}
+.look{position:absolute;inset:0 0 auto;aspect-ratio:4/3}.lgrid .look{aspect-ratio:16/9}
+.ds{font-size:13.5px;line-height:1.3;color:var(--mut)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);border-radius:32px;overflow:hidden;background:linear-gradient(140deg,#5a2a10,#2a1040)}
+.hero canvas{width:100%;height:210px;display:block}
+.hero .tx{padding:4px 18px 20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hero b.t{font-size:30px;line-height:1.05}.hero p{margin:0;font-size:15.5px;color:#f1dcc6}
+.hero .btn{align-self:stretch}
+@media (min-width:900px){.hero{grid-template-columns:1.25fr 1fr;align-items:center}.hero canvas{height:300px}.hero .tx{padding:20px 28px}.hero b.t{font-size:42px}.two2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}.two2>div{display:flex;flex-direction:column;gap:14px}}
+.two2>div+div{margin-top:14px}@media (min-width:900px){.two2>div+div{margin-top:0}}
+#shop .offers .card .nm{font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}.tags span{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.13)}
+.how{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:26px;background:var(--card);font-size:14.5px;color:var(--mut)}.how b{color:var(--ink)}
+#mitem canvas{width:100%;height:190px;display:block;border-radius:24px;margin-bottom:10px}
+</style>
 <section class="scr sub" id="shop" aria-label="Loja">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Loja</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
+  <div class="stabs" id="stabs" role="group" aria-label="Seções da loja"><button data-s="hot">Destaques</button><button data-s="sk">Skins</button><button data-s="tr">Efeitos</button><button data-s="th">Cenários</button></div>
   <div class="pane shopc">
-    <h3>Skins premium <small id="premst"></small></h3>
-    <div class="grid" id="premsk"></div>
-    <h3>Efeitos premium <small>rastros</small></h3>
-    <div class="grid" id="premtr"></div>
-    <button class="btn ghost" id="payrest">Restaurar compra</button>
-    <h3>Ofertas do dia <small id="offtime"></small></h3>
-    <div class="offers" id="offers"></div>
-    <h3>Baú surpresa</h3>
-    <div class="chest" id="chestbox"><canvas id="chestcv" aria-hidden="true"></canvas><div><b>Uma skin comum ou um cenário</b><p>Sempre um que você ainda não tem. Todos têm a mesma chance.</p><button class="btn gold" id="chestbuy"></button></div></div>
-    <h3>Cenários <small>com moedas</small></h3>
-    <div class="grid" id="shopth"></div>
-    <h3>Skins com moedas</h3>
-    <div class="grid" id="shopgrid"></div>
+    <div class="stab" data-s="hot">
+      <div class="hero" id="hero"></div>
+      <div class="two2"><div>
+        <div class="sech"><h3>Ofertas do dia <small id="offtime"></small></h3><p>Três itens com desconto em moedas. Trocam à meia-noite.</p></div>
+        <div class="offers" id="offers"></div>
+      </div><div>
+        <div class="sech"><h3>Baú surpresa</h3><p>Pago só com moedas ganhas jogando.</p></div>
+        <div class="chest" id="chestbox"><canvas id="chestcv" aria-hidden="true"></canvas><div><b>Uma skin comum ou um cenário</b><p>Sempre um que você ainda não tem. Todos têm a mesma chance.</p><button class="btn gold" id="chestbuy"></button></div></div>
+      </div></div>
+      <div class="sech"><h3>Como funciona</h3></div>
+      <div class="how">
+        <span><b>Moedas:</b> você ganha jogando, cumprindo missões e subindo de nível. Compram skins comuns, cenários e o baú.</span>
+        <span><b>Itens premium:</b> skins raras, épicas e lendárias e os efeitos são pagos em reais. <span id="premst"></span></span>
+        <span><b>Só visual:</b> nenhum item deixa a cobra mais forte ou mais rápida.</span>
+        <span><b>Trocou de aparelho?</b> Use o código do pedido para trazer sua compra de volta.</span>
+      </div>
+      <button class="btn ghost" id="payrest">Restaurar compra</button>
+    </div>
+    <div class="stab" data-s="sk">
+      <div id="premsk" class="stab on"></div>
+      <div class="sech"><h3>Comuns</h3><p>Compradas com moedas: dá para começar a coleção só jogando.</p></div>
+      <div class="grid" id="shopgrid"></div>
+    </div>
+    <div class="stab" data-s="tr">
+      <div class="sech"><h3>Efeitos</h3><p>O rastro que a sua cobra solta enquanto anda. Combina com qualquer skin.</p></div>
+      <div class="grid" id="premtr"></div>
+    </div>
+    <div class="stab" data-s="th">
+      <div class="sech"><h3>Cenários</h3><p>Mudam o chão, as bordas e o fundo do mapa em todos os modos. Compre com moedas.</p></div>
+      <div class="grid" id="shopth"></div>
+    </div>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
 </section>
@@ -758,6 +813,10 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
     <p class="why" id="rvtext"></p>
     <div class="col"><button class="btn gold" id="rvyes"></button><button class="btn ghost" id="rvno"></button></div>
   </div>
+</div>
+<div class="modal" id="mitem" role="dialog" aria-modal="true" aria-labelledby="mitt">
+  <div class="box"><canvas id="mitcv" data-anim="1" aria-hidden="true"></canvas><h3 id="mitt"></h3><p class="why" id="mitd"></p><div class="tags" id="mitg"></div>
+    <div class="col" id="mitb"></div></div>
 </div>
 <div class="modal" id="mrest" role="dialog" aria-modal="true" aria-labelledby="rstitle">
   <div class="box">
@@ -1952,6 +2011,18 @@ function foodColor(f) {
   if (f.t === 'fruit') return ['#ff4d4d', '#ff9a1f', '#e8264a', '#9b59ff', '#ff3b5c'][f.v] || '#ff4d4d';
   return (ITEM_INFO[f.t] && ITEM_INFO[f.t].col) || '#fff';
 }
+const ORBS = new Map();
+function orbSprite(col) {
+  let o = ORBS.get(col); if (o) return o;
+  o = document.createElement('canvas'); o.width = o.height = 96; const c = o.getContext('2d'), z = 48, r = 23;
+  let g = c.createRadialGradient(z, z, r * 0.7, z, z, 47); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.globalAlpha = 0.6; c.fillStyle = g; c.beginPath(); c.arc(z, z, 47, 0, 6.283); c.fill(); c.globalAlpha = 1;
+  g = c.createRadialGradient(z - 7, z - 9, 2, z, z, r); g.addColorStop(0, shade(col, 0.6)); g.addColorStop(0.5, shade(col, 0.15)); g.addColorStop(1, shade(col, -0.25));
+  c.fillStyle = g; c.beginPath(); c.arc(z, z, r, 0, 6.283); c.fill();
+  c.strokeStyle = '#fff'; c.globalAlpha = 0.85; c.lineWidth = 3; c.stroke(); c.globalAlpha = 0.95;
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(z - 8, z - 9, 6.5, 4.5, -0.6, 0, 6.283); c.fill();
+  if (ORBS.size > 80) ORBS.clear(); ORBS.set(col, o); return o;
+}
 function drawFoods(c, g, lay, T) {
   const cell = lay.cell, C = g.cols, sz = cell * 1.3;
   for (const f of g.foods) {
@@ -1967,11 +2038,9 @@ function drawFoods(c, g, lay, T) {
     let al = 1;
     if (f.ttl) { const left = f.ttl - age; if (left < 2200) al = Math.floor(left / 140) % 2 ? 0.35 : 1; }
     if (f.t === 'pellet') {
-      const r = cell * (f.small ? 0.12 : f.rest ? 0.24 : 0.19) * sc * (1 + 0.15 * Math.sin(T / 200 + f.ph));
-      if (f.rest) { const pz = 1 + 0.25 * Math.sin(T / 170 + f.ph); c.fillStyle = '#fff'; c.globalAlpha = al * 0.22; c.beginPath(); c.arc(x, y, r * 2.9 * pz, 0, 6.283); c.fill(); c.fillStyle = f.col; c.globalAlpha = al * 0.4; c.beginPath(); c.arc(x, y, r * 2.2 * pz, 0, 6.283); c.fill(); }
-      c.fillStyle = f.col; c.globalAlpha = al * 0.3; c.beginPath(); c.arc(x, y, r * 1.9, 0, 6.283); c.fill();
-      c.globalAlpha = al; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, 6.283); c.fill();
+      // bolinha de energia: grande, com brilho em volta e a cor de quem deixou
+      const pz = 1 + 0.1 * Math.sin(T / 190 + f.ph), d = cell * (f.small ? 1.15 : f.rest ? 1.7 : 1.4) * sc * pz;
+      c.globalAlpha = al; c.drawImage(orbSprite(f.col || '#fff'), x - d / 2, y - d / 2 + Math.sin(T / 300 + f.ph) * cell * 0.05, d, d);
       c.globalAlpha = 1; continue;
     }
     const bob = Math.sin(T / 260 + f.ph) * cell * 0.07;
@@ -2422,8 +2491,10 @@ function updAmbient(dt) {
   }
 }
 function drawAmbient() {
+  const inG = G && G.free;
   for (const p of AMB) {
-    let a = p.a;
+    if (inG && p.glow) continue; // na partida, vaga-lume parecia comida: só aparece no menu
+    let a = p.a * (inG ? 0.5 : 1);
     if (p.glow || p.tw) a *= 0.45 + 0.55 * Math.sin(p.ph * 3);
     const x = p.x + Math.sin(p.ph * 2) * p.sway;
     ctx.fillStyle = p.col;
@@ -2758,21 +2829,53 @@ function renderMenu() {
 }
 
 /* visual: skins e cenários */
-function drawCardPreview(cvs) {
-  const p = prepCanvas(cvs); if (!p) return;
-  const { c, w, h } = p, C = 8, R = 6, cell = Math.max(w / C, h / R);
-  const ox = (w - C * cell) / 2, oy = (h - R * cell) / 2, g = fakeGame(C, R);
-  drawBoardTo(c, ox, oy, cell, g, themeById(cvs.dataset.th || S.theme), false);
-  const lay = { bx: ox, by: oy, cell };
-  g.foods = [{ c: 1 * C + 6, t: 'fruit', v: 0, born: -1e5, ttl: 0, ph: 0 }];
-  drawFoods(c, g, lay, 0);
-  if (cvs.dataset.tr) { // rastro: a cobra passando e as partículas atrás
-    const t = trailById(cvs.dataset.tr), r = seeded(t.id.length * 97 + 3);
-    for (let i = 0; i < 16 && t.cols.length; i++) drawTrailBit(c, t.id, ox + (0.4 + i * 0.22 + r() * 0.2) * cell, oy + (3.5 + (r() - 0.5) * 0.9) * cell, cell * (0.07 + r() * 0.09), t.cols[i % t.cols.length], 0.35 + i / 22);
-    drawSnake(c, g, sceneSnake(C, 0, S.skin, 6, 3, 'LLL'), 1, lay, performance.now(), {});
-    return;
+// prévia dos itens: cobra em curva (como no 360°), ondulando quando T muda
+const RARBG = [['#5f9a72', '#24523a'], ['#4aa3e8', '#174a86'], ['#a66bf0', '#4a1f86'], ['#ffb84a', '#a33a1c']];
+function curvySnake(skin, id, T, n) {
+  const h = [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5), v = h % 4, s = fSnake(0, true, '', skin), pts = [];
+  const N = n || 52, ph = (h % 7) * 0.5 + T / 520, amp = [1.25, 1.05, 1.4, 0.9][v], cyc = [1.5, 1.2, 1.9, 1.35][v], tilt = [-0.12, 0.22, 0, -0.3][v];
+  let x = 0, y = 0;
+  for (let i = 0; i < N; i++) { pts.push(x, y); const a = tilt + amp * Math.sin(ph - i / N * cyc * 6.283); if (!i) s.ang = a; x -= Math.cos(a) * 0.2; y -= Math.sin(a) * 0.2; }
+  s.pts = pts; s.len = N * 0.2; return s;
+}
+function drawCurvy(c, w, h, skin, id, T, o) {
+  o = o || {}; const s = curvySnake(skin, id, T, o.n), p = s.pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  // enquadra pela média do movimento, para a cobra não tremer de tamanho
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+  const cell = o.cell || Math.min(w / 10.5, h / 5.6), ox = w * (o.cx || 0.5) / cell - (x0 + x1) / 2, oy = h * (o.cy || 0.52) / cell - (y0 + y1) / 2;
+  for (let i = 0; i < p.length; i += 2) { p[i] += ox; p[i + 1] += oy; }
+  s.x = p[0]; s.y = p[1]; s.lookX = 0.8; fSync(s);
+  const g = fakeGame(Math.ceil(w / cell), Math.ceil(h / cell)), P = buildFreePath(s);
+  if (o.before) o.before(s, cell);
+  drawSnakeAt(c, g, s, skinById(skin), P, { bx: 0, by: 0, cell }, 0, 0, T, {}, false);
+}
+function drawCardPreview(cvs, T) {
+  const p = prepCanvas(cvs); if (!p) return; T = T || 0;
+  const { c, w, h } = p, d = cvs.dataset;
+  if (d.th) {
+    const C = 8, cell = w / C, R = Math.ceil(h / cell), g = fakeGame(C, R);
+    drawBoardTo(c, 0, 0, cell, g, themeById(d.th), false);
+    g.foods = [{ c: C + 6, t: 'fruit', v: 0, born: -1e5, ttl: 0, ph: 0 }]; drawFoods(c, g, { bx: 0, by: 0, cell }, 0);
+    drawCurvy(c, w, h, S.skin, d.th, T, { cy: 0.6, cx: 0.46 }); return;
   }
-  drawSnake(c, g, sceneSnake(C, 0, cvs.dataset.sk || S.skin, 4, 1, 'LLDDRRR'), 1, lay, performance.now(), {});
+  const it = d.tr ? trailById(d.tr) : skinById(d.sk || S.skin), rr = d.tr ? 0 : it.lock ? 3 : rarOf(it.price), col = d.tr ? ['#33507a', '#141d38'] : RARBG[rr];
+  const gr = c.createRadialGradient(w / 2, h * 0.42, 4, w / 2, h * 0.5, Math.max(w, h) * 0.72); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]);
+  c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,255,255,.07)'; for (const [x, y, r] of [[0.14, 0.8, 0.34], [0.88, 0.16, 0.28], [0.7, 0.98, 0.2]]) { c.beginPath(); c.arc(w * x, h * y, h * r, 0, 6.283); c.fill(); }
+  if (d.tr) { // efeito: as partículas saem do rabo da cobra
+    const r = seeded(it.id.length * 97 + 3);
+    drawCurvy(c, w, h, S.skin, 'x', T, { n: 30, cx: 0.7, before: (s, cell) => {
+      const q = s.pts, tx = q[q.length - 2] * cell, ty = q[q.length - 1] * cell, n = Math.max(14, Math.round(tx / cell * 5));
+      for (let i = 0; i < n && it.cols.length; i++) { const k = (i / n + r() * 0.05 + T / 2600) % 1, jy = (r() - 0.5) * (0.5 + k * 1.5) * cell; drawTrailBit(c, it.id, tx * (1 - k) + cell * 0.5, ty + jy - (it.up ? k * cell * 0.8 : 0), cell * (0.13 + r() * 0.13), it.cols[i % it.cols.length], 1 - k * 0.85); }
+    } }); return;
+  }
+  drawCurvy(c, w, h, it.id, it.id, T);
+}
+let shopRaf = 0, shopLast = 0;
+function shopAnim() { // só o destaque e a janela do item se mexem
+  cancelAnimationFrame(shopRaf); if (REDUCED) return;
+  const f = T => { const cv = [...$$('#mitem.on canvas[data-anim]')].concat(screen === 'shop' ? [...$$('#hero canvas')] : []); if (!cv.length) return; if (T - shopLast > 32) { shopLast = T; for (const x of cv) drawCardPreview(x, T); } shopRaf = requestAnimationFrame(f); };
+  shopRaf = requestAnimationFrame(f);
 }
 // desafios: skins, fundos e rastros que não se compram; liberam quando a meta é batida
 function checkUnlocks(quiet) {
@@ -2835,27 +2938,55 @@ function todayOffers() { // três ofertas com moedas por dia, iguais o dia todo,
   const out = []; while (all.length && out.length < 3) out.push(all.splice(Math.floor(r() * all.length), 1)[0]);
   return out.map(x => { const off = [0.3, 0.35, 0.4][Math.floor(r() * 3)]; return { ...x, off, price: Math.max(10, Math.round(x.o.price * (1 - off) / 5) * 5) }; });
 }
-function shopCard(x, price, extra) {
-  const own = hasIt(x), cv = x.k === 'sk' ? `data-sk="${x.o.id}"` : x.k === 'tr' ? `data-tr="${x.o.id}"` : `data-th="${x.o.id}"`;
-  const act = own ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Seu</span>'
-    : price === 'pay' ? payBtn(x.k, x.o)
+const DESC = {
+  'sk-coral': 'Anéis vermelhos, amarelos e pretos, como a coral de verdade.', 'sk-abelha': 'Listrada de amarelo e preto, pronta para ferroar.', 'sk-tigre': 'Laranja com riscos escuros. Boa de caça.', 'sk-zebra': 'Preto no branco, impossível não notar.', 'sk-algodao': 'Rosa, lilás e azul, doce da cabeça ao rabo.',
+  'sk-melancia': 'Casca verde listrada e cabeça vermelha de polpa.', 'sk-brasil': 'Verde, amarelo e azul para entrar em campo.', 'sk-chiclete': 'Rosa brilhante, com jeito de bola de chiclete.', 'sk-camuflada': 'Manchas de mata para sumir no gramado.', 'sk-neon': 'Azul elétrico com contorno rosa e luz em volta.', 'sk-lava': 'Pedra escura com rachaduras de fogo e faíscas.', 'sk-gelo': 'Congelada, brilhante e com aura fria.', 'sk-neonrosa': 'Rosa aceso com contorno azul de letreiro.', 'sk-arco': 'Todas as cores passando pelo corpo.',
+  'sk-meianoite': 'Céu escuro com estrelas espalhadas pelo corpo.', 'sk-retro': 'Quadradinhos verdes, como nos celulares antigos.', 'sk-cobre': 'Metal quente e polido, com reflexo.', 'sk-ouro': 'Dourada e polida. Todo mundo vê chegando.',
+  'sk-esmeralda': 'Pedra preciosa verde, lapidada e com brilho próprio.', 'sk-sombra': 'Corpo negro, cabeça roxa e uma aura que avisa: perigo.', 'sk-galaxia': 'Um pedaço do espaço: estrelas no corpo e luz roxa em volta.',
+  'tr-brilho': 'Pontinhos de luz por onde você passa.', 'tr-folhas': 'Folhas verdes e de outono pelo caminho.', 'tr-bolhas': 'Bolhas que sobem devagar.', 'tr-neve': 'Flocos de neve caindo do rabo.', 'tr-coracoes': 'Corações subindo atrás da cobra.', 'tr-fogo': 'Chamas que sobem no seu caminho.', 'tr-estrelas': 'Uma trilha de estrelas douradas.', 'tr-raios': 'Raios amarelos estalando atrás de você.', 'tr-arcoiris': 'Seis cores acesas em cada movimento.',
+  'th-noite': 'Escuro e tranquilo, bom para jogar à noite.', 'th-praia': 'Areia clara e fundo de mar.', 'th-lcd': 'A tela verde dos jogos antigos.', 'th-gelo': 'Chão congelado, branco e azul.', 'th-outono': 'Tons de laranja e terra.', 'th-doce': 'Tudo cor-de-rosa, como vitrine de doces.', 'th-deserto': 'Areia quente a perder de vista.', 'th-espaco': 'Jogue no meio do espaço.', 'th-mar': 'Azul profundo, embaixo da água.'
+};
+const descOf = x => DESC[x.k + '-' + x.o.id] || '';
+let stabNow = 'hot';
+function shopAct(x, price) {
+  return hasIt(x) ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>É seu</span>' : price === 'pay' ? payBtn(x.k, x.o)
     : `<button class="btn gold" data-sbuy="${x.k}:${x.o.id}:${price}"${S.coins < price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(price)}</button>`;
-  return `<div class="card">${x.k !== 'th' ? rarTag(x.o.price) : ''}<canvas ${cv} aria-hidden="true"></canvas><span class="nm">${esc(x.o.name)}</span>${extra || ''}${act}</div>`;
+}
+function shopCard(x, price, extra) {
+  const r = x.k === 'sk' ? rarOf(x.o.price) : 0;
+  return `<div class="card r${r}"><canvas data-${x.k}="${x.o.id}" aria-hidden="true"></canvas><button class="look" data-look="${x.k}:${x.o.id}:${price}" aria-label="Ver ${esc(x.o.name)}"></button>${x.k === 'sk' ? rarTag(x.o.price) : ''}<span class="nm">${esc(x.o.name)}</span><span class="ds">${esc(descOf(x))}</span>${extra || ''}${shopAct(x, price)}</div>`;
+}
+function openItem(code) { // janela do item: prévia grande se mexendo, descrição e características
+  const [k, id, pr] = code.split(':'), o = byKind(k, id); if (!o) return; const x = { k, o }, price = pr === 'pay' ? 'pay' : +pr;
+  const cv = $('#mitcv'); delete cv.dataset.sk; delete cv.dataset.tr; delete cv.dataset.th; cv.dataset[k] = id;
+  $('#mitt').textContent = o.name; $('#mitd').textContent = descOf(x);
+  const tg = k === 'sk' ? [RAR[rarOf(o.price)], o.glow && 'Luz em volta', o.stars && 'Estrelas', o.shine && 'Polida', o.ember && 'Faíscas', o.stripes && 'Listras', o.rainbow && 'Muda de cor', o.square && 'Pixelada'] : k === 'tr' ? ['Efeito', o.up && 'Sobe no ar', 'Combina com qualquer skin'] : ['Cenário', 'Todos os modos'];
+  $('#mitg').innerHTML = tg.filter(Boolean).map(t => `<span>${t}</span>`).join('');
+  $('#mitb').innerHTML = (hasIt(x) ? `<button class="btn gold" data-eq="${k}:${id}">Usar agora</button>` : shopAct(x, price)) + '<button class="btn ghost" data-x="1">Fechar</button>';
+  openModal('mitem'); requestAnimationFrame(() => { drawCardPreview(cv); shopAnim(); });
+}
+function shopTab(t) {
+  stabNow = t; for (const b of $$('#stabs button')) b.setAttribute('aria-pressed', b.dataset.s === t);
+  for (const d of $$('#shop .stab[data-s]')) d.classList.toggle('on', d.dataset.s === t);
+  requestAnimationFrame(() => { for (const cv of $$('#shop .stab.on canvas')) if (cv.id === 'chestcv') drawChestCanvas(cv); else if (cv.offsetWidth) drawCardPreview(cv); shopAnim(); });
 }
 function renderShop() {
   updateCoins(); buildSprites(L.cell);
   const prem = SKINS.filter(k => isPremium('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
-  $('#premst').textContent = PAY_URL ? 'Pix ou cartão' : 'compra em breve';
-  $('#premsk').innerHTML = prem.map(x => shopCard(x, 'pay')).join('');
+  $('#premst').textContent = PAY_URL ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
+  const RT = { 3: ['Lendárias', 'As mais chamativas do jogo, com luz ou brilho próprio.'], 2: ['Épicas', 'Metais, estrelas e pixels.'], 1: ['Raras', 'Cores fortes e estampas especiais.'] };
+  $('#premsk').innerHTML = [3, 2, 1].map(r => `<div class="sech"><h3>${RT[r][0]}</h3><p>${RT[r][1]}</p></div><div class="grid${r > 2 ? ' lgrid' : ''}">${prem.filter(x => rarOf(x.o.price) === r).map(x => shopCard(x, 'pay')).join('')}</div>`).join('');
   $('#premtr').innerHTML = TRAILS.filter(t => isPremium('tr', t)).sort((a, b) => b.price - a.price).map(o => shopCard({ k: 'tr', o }, 'pay')).join('');
   $('#offers').innerHTML = todayOffers().map(x => shopCard(x, x.price, `<span class="old"><s>${fmt(x.o.price)}</s> <b>−${Math.round(x.off * 100)}%</b></span>`)).join('');
   const now = new Date(), left = (24 - now.getHours()) * 60 - now.getMinutes();
   $('#offtime').textContent = 'novas em ' + Math.floor(left / 60) + 'h' + String(left % 60).padStart(2, '0');
+  const leg = prem.filter(x => rarOf(x.o.price) >= 2), mine = leg.filter(x => !hasIt(x)), hl = mine.length ? mine : leg, h = hl[Math.floor(Date.now() / 864e5) % hl.length]; // destaque muda a cada dia
+  $('#hero').innerHTML = `<canvas data-sk="${h.o.id}" aria-hidden="true"></canvas><div class="tx">${rarTag(h.o.price)}<b class="t">${esc(h.o.name)}</b><p>${esc(descOf(h))}</p>${shopAct(h, 'pay')}</div>`;
   const pool = coinPool(), cb = $('#chestbuy');
   cb.innerHTML = pool.length ? `<i class="coin s"></i>${CHEST_PRICE}` : 'Você já tem tudo!'; cb.disabled = !pool.length; cb.toggleAttribute('data-short', S.coins < CHEST_PRICE);
   $('#shopth').innerHTML = THEMES.filter(t => t.price > 0).map(o => shopCard({ k: 'th', o }, o.price)).join('');
   $('#shopgrid').innerHTML = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k)).map(o => shopCard({ k: 'sk', o }, o.price)).join('');
-  requestAnimationFrame(() => { for (const cv of $$('#shop canvas[data-sk], #shop canvas[data-tr], #shop canvas[data-th]')) drawCardPreview(cv); drawChestCanvas($('#chestcv')); });
+  shopTab(stabNow);
 }
 function drawChestCanvas(cv) { const p = prepCanvas(cv); if (!p) return; const sp = SPR.chest; if (sp) p.c.drawImage(sp, 0, 0, p.w, p.h); }
 function coinBuy(k, id, price) {
@@ -3138,7 +3269,9 @@ function openHelp() {
 function buildUI() {
   buildMenu();
   $('#vgrid').addEventListener('click', onVisualClick);
-  $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay]'); if (!b) return; if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
+  $('#stabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Snd.click(); shopTab(b.dataset.s); $('#shop .pane').scrollTop = 0; } });
+  $('#mitem').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeModal('mitem'); if (b.dataset.pay) payStart(b.dataset.pay); else if (b.dataset.sbuy) shopBuy(b.dataset.sbuy); else { Snd.click(); if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); giveIt({ k, o: byKind(k, id) }); save(); renderShop(); toast('Em uso!', 'check'); } } });
+  $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay],button[data-look]'); if (!b) return; if (b.dataset.look) { Snd.click(); openItem(b.dataset.look); return; } if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
   $('#payrest').addEventListener('click', () => { Snd.click(); $('#rscode').value = ''; openModal('mrest'); });
   $('#rsok').addEventListener('click', async () => { Snd.click(); const ok = await payCheck($('#rscode').value); if (ok) closeModal('mrest'); });
   $('#chestbuy').addEventListener('click', openChest);
@@ -3910,7 +4043,7 @@ function layoutFree() {
   const a = gameArea();
   L.bx = a.x; L.by = a.y; L.bw = a.w; L.bh = a.h; L.pad = 0;
   L.top = $('#hud').offsetHeight + 6; // ranking e minimapa ficam abaixo do placar
-  L.cell = Math.round(clamp(Math.min(a.w, a.h) / 15, 18, 30) * DPR) / DPR;
+  L.cell = Math.round(clamp(Math.min(a.w, a.h) / 15, 18, W > 1000 && H > 600 ? 44 : 30) * DPR) / DPR;
   if (G && G.fit) { const c = Math.floor(Math.min(a.w / FW, a.h / FH) * DPR) / DPR; L.cell = c; L.bw = FW * c; L.bh = FH * c; L.bx = a.x + (a.w - L.bw) / 2; L.by = a.y + (a.h - L.bh) / 2; L.top = 8; G.cam.x = FW / 2; G.cam.y = FH / 2; }
 }
 function freePattern(cell) {
