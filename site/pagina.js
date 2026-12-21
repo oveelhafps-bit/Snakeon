@@ -421,7 +421,7 @@ function toca() {
     const cel = matchMedia('(max-width: 767px)').matches ? 'jogo-celular' : 'jogo'; video = document.createElement('video');
     Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', tabIndex: -1 }); video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.setAttribute('aria-hidden', 'true');
     for (const [e, t] of [['webm', 'video/webm; codecs="av01.0.05M.08"'], ['mp4', 'video/mp4']]) { const s = document.createElement('source'); s.src = 'site/' + cel + '.' + e; s.type = t; video.append(s); }
-    video.addEventListener('playing', () => { video.classList.add('on'); pausa.hidden = false; }); tela.insertBefore(video, $('#b-aqui'));
+    const mostra = () => { video.classList.add('on'); pausa.hidden = false; }; if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(mostra); else video.addEventListener('playing', mostra); // troca seca: o vídeo começa no mesmo quadro da foto tela.insertBefore(video, $('#b-aqui'));
   }
   const p = video.play(); if (p) p.catch(() => { });
 }
