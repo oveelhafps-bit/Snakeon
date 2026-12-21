@@ -227,6 +227,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 .chest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,216,77,.18),rgba(0,0,0,.3));border:2px solid rgba(255,216,77,.45)}
 .chest canvas{width:96px;height:96px}
 .chest b{font-size:18px}.chest p{margin:4px 0 10px;font-size:14px;color:var(--mut)}
+.btn.pay{background:linear-gradient(#5fd0ff,#1f8fe0);color:#06243d;box-shadow:0 5px 0 #0d5a99}
 .chest.shake canvas{animation:chs .5s ease-in-out 2}
 @keyframes chs{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
 #mprize canvas{width:180px;height:140px;display:block;margin:6px auto;border-radius:16px}
@@ -234,11 +235,18 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 <section class="scr sub" id="shop" aria-label="Loja">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Loja</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
   <div class="pane shopc">
+    <h3>Skins premium <small id="premst"></small></h3>
+    <div class="grid" id="premsk"></div>
+    <h3>Efeitos premium <small>rastros</small></h3>
+    <div class="grid" id="premtr"></div>
+    <button class="btn ghost" id="payrest">Restaurar compra</button>
     <h3>Ofertas do dia <small id="offtime"></small></h3>
     <div class="offers" id="offers"></div>
     <h3>Baú surpresa</h3>
-    <div class="chest" id="chestbox"><canvas id="chestcv" aria-hidden="true"></canvas><div><b>Uma skin ou rastro que você ainda não tem</b><p>Quanto mais raro, menor a chance. Nunca repete o que você já tem.</p><button class="btn gold" id="chestbuy"></button></div></div>
-    <h3>Todas as skins</h3>
+    <div class="chest" id="chestbox"><canvas id="chestcv" aria-hidden="true"></canvas><div><b>Uma skin comum ou um cenário</b><p>Sempre um que você ainda não tem. Todos têm a mesma chance.</p><button class="btn gold" id="chestbuy"></button></div></div>
+    <h3>Cenários <small>com moedas</small></h3>
+    <div class="grid" id="shopth"></div>
+    <h3>Skins com moedas</h3>
     <div class="grid" id="shopgrid"></div>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
@@ -751,6 +759,14 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
     <div class="col"><button class="btn gold" id="rvyes"></button><button class="btn ghost" id="rvno"></button></div>
   </div>
 </div>
+<div class="modal" id="mrest" role="dialog" aria-modal="true" aria-labelledby="rstitle">
+  <div class="box">
+    <h3 id="rstitle">Restaurar compra</h3>
+    <p class="why">Digite o código do pedido que apareceu depois do pagamento. A compra volta neste aparelho.</p>
+    <input class="nin" id="rscode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SK-NEON-..." aria-label="Código do pedido">
+    <div class="col" style="margin-top:12px"><button class="btn gold" id="rsok">Restaurar</button><button class="btn ghost" data-close>Cancelar</button></div>
+  </div>
+</div>
 <div class="modal" id="mprize" role="dialog" aria-modal="true" aria-labelledby="pztitle">
   <div class="box">
     <h3 id="pztitle">Você ganhou!</h3>
@@ -802,7 +818,7 @@ function defaultSave() {
     nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, unl: [], xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -828,6 +844,10 @@ function mergeSave(a, b) {
   if (b.tut === true) o.tut = true;
   if (b.streak && typeof b.streak === 'object' && typeof b.streak.last === 'string' && b.streak.last >= o.streak.last) o.streak = { n: Math.max(0, Math.floor(num(b.streak.n))), last: b.streak.last.slice(0, 10) };
   if (Array.isArray(b.unl)) o.unl = [...new Set([...o.unl, ...b.unl.filter(x => typeof x === 'string')])].slice(0, 80);
+  if (Array.isArray(b.themes)) o.themes = [...new Set([...o.themes, ...b.themes.filter(x => typeof x === 'string')])].slice(0, 40);
+  if (b.thv) o.thv = 1;
+  if (typeof b.pend === 'string' && b.pend.length < 60 && num(b.pendT) > num(o.pendT)) { o.pend = b.pend; o.pendT = num(b.pendT); } // pedido esperando o pagamento cair
+  if (Array.isArray(b.buys)) o.buys = [...new Set([...o.buys, ...b.buys.filter(x => typeof x === 'string' && x.length < 60)])].slice(0, 200);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
   const bd = b.daily;
   if (bd && typeof bd === 'object' && typeof bd.day === 'string' && bd.day >= o.daily.day) { // missões: vale o dia mais novo; no mesmo dia, o maior progresso
@@ -1109,6 +1129,16 @@ const MISSIONS = [
   { id: 'combo', txt: 'Faça um combo ×5', goal: 5, coins: 30, max: true },
   { id: 'boss', txt: 'Derrote o Chefão no Livre 360°', goal: 1, coins: 80 }
 ];
+// cenários custam moedas (o Jardim é de graça; os de desafio se ganham)
+const THEME_PRICE = { noite: 60, praia: 60, lcd: 80, gelo: 80, outono: 80, doce: 100, deserto: 100, espaco: 120, mar: 120, vulcao: 150, neoncity: 180, arena: 200 };
+for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.id] || 100;
+// loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
+// são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
+const PAY_URL = '';
+const PAY_SITE = 'https://oveelhafps-bit.github.io/Snakeon/';
+const isPremium = (k, o) => k === 'sk' ? o.price > 100 && !o.lock && !o.custom : k === 'tr' ? o.price > 0 && !o.ch : false;
+const brlCents = (k, o) => k === 'sk' ? (o.price <= 200 ? 490 : o.price <= 300 ? 790 : 1290) : (o.price <= 100 ? 390 : o.price <= 200 ? 490 : o.price <= 300 ? 590 : 690);
+const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 const TRAILS = [
   { id: 'none', name: 'Sem rastro', price: 0, cols: [] },
   { id: 'brilho', name: 'Brilho', price: 120, cols: ['#ffffff', '#fff3a6', '#ffe066'] },
@@ -2722,7 +2752,7 @@ function renderMenu() {
   }
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
   $('[data-go="shop"].tile').classList.toggle('dot', todayOffers().some(x => !hasIt(x) && x.price <= S.coins));
-  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !sk.ch && !S.owned.includes(sk.id) && sk.price <= S.coins));
+  $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !sk.ch && !isPremium('sk', sk) && !S.owned.includes(sk.id) && sk.price <= S.coins));
   $('[data-go="ach"]').classList.toggle('dot', ensureDaily().got.length < 3);
   requestAnimationFrame(() => centerMode(false));
 }
@@ -2762,7 +2792,7 @@ function renderVisual() {
       const own = S.trails.includes(t.id), eq = S.trail === t.id;
       const act = eq ? inUse : own ? `<button class="btn" data-tuse="${t.id}">Usar</button>`
         : t.ch ? `<span class="lk">${esc(chTxt(t))}</span>`
-        : `<button class="btn gold" data-tbuy="${t.id}"${S.coins < t.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(t.price)}</button>`;
+        : payBtn('tr', t);
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-tr="${t.id}" aria-hidden="true"></canvas><span class="nm">${esc(t.name)}</span>${act}</div>`;
     }).join('')
     : vtab === 'skins'
@@ -2771,77 +2801,141 @@ function renderVisual() {
       const edit = sk.custom ? '<button class="btn ghost" data-skedit="1" style="margin-top:6px">Editar</button>' : '';
       const act = (eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
         : sk.lock ? `<span class="lk">${esc(chTxt(sk))}</span>`
-        : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.price)}</button>`) + edit;
+        : isPremium('sk', sk) ? payBtn('sk', sk) : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.price)}</button>`) + edit;
       return `<div class="card${eq ? ' eq' : ''}">${sk.price > 0 && !sk.lock ? rarTag(sk.price) : ''}<canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
     : THEMES.map(th => {
-      const eq = S.theme === th.id;
-      return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : `<button class="btn" data-theme="${th.id}">Usar</button>`}</div>`;
+      const eq = S.theme === th.id, own = !th.price || S.themes.includes(th.id);
+      const act = eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : own ? `<button class="btn" data-theme="${th.id}">Usar</button>`
+        : `<button class="btn gold" data-thbuy="${th.id}"${S.coins < th.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(th.price)}</button>`;
+      return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${act}</div>`;
     }).join('');
   requestAnimationFrame(() => { for (const cvs of $$('#vgrid canvas')) drawCardPreview(cvs); });
 }
-/* lojinha: ofertas do dia, baú surpresa e todas as skins com a raridade */
+/* lojinha: itens pagos (Mercado Pago), ofertas do dia, baú surpresa com moedas, cenários e skins comuns */
 const RAR = ['Comum', 'Rara', 'Épica', 'Lendária'];
 const rarOf = p => p <= 100 ? 0 : p <= 200 ? 1 : p <= 300 ? 2 : 3;
 const rarTag = p => `<span class="rar r${rarOf(p)}">${RAR[rarOf(p)]}</span>`;
-const CHEST_PRICE = 150;
-function shopPool() { // o que ainda dá para comprar
-  return SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !S.owned.includes(k.id)).map(k => ({ k: 'sk', o: k }))
-    .concat(TRAILS.filter(t => t.price > 0 && !t.ch && !S.trails.includes(t.id)).map(t => ({ k: 'tr', o: t })));
+const CHEST_PRICE = 120;
+const byKind = (k, id) => k === 'sk' ? skinById(id) : k === 'tr' ? trailById(id) : themeById(id);
+const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : x.k === 'tr' ? S.trails.includes(x.o.id) : !x.o.price || S.themes.includes(x.o.id);
+function giveIt(x) {
+  if (x.k === 'sk') { if (!S.owned.includes(x.o.id)) S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; }
+  else if (x.k === 'tr') { if (!S.trails.includes(x.o.id)) S.trails.push(x.o.id); S.trail = x.o.id; }
+  else { if (!S.themes.includes(x.o.id)) S.themes.push(x.o.id); S.theme = x.o.id; boardKey = ''; drawHouse(); }
 }
-function todayOffers() { // três ofertas por dia, iguais o dia todo: duas skins e um rastro, com 30% a 40% de desconto
-  const r = seeded([...dayKey()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)), pick = (arr, n) => { const a = arr.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
-  const sk = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom), tr = TRAILS.filter(t => t.price > 0 && !t.ch);
-  return pick(sk, 2).map(o => ({ k: 'sk', o })).concat(pick(tr, 1).map(o => ({ k: 'tr', o }))).map(x => { const off = [0.3, 0.35, 0.4][Math.floor(r() * 3)]; return { ...x, off, price: Math.max(10, Math.round(x.o.price * (1 - off) / 5) * 5) }; });
+function payBtn(k, o) { return `<button class="btn pay" data-pay="${k}:${o.id}">${brl(brlCents(k, o))}</button>`; }
+function coinPool() { // o que dá para ganhar com moedas e ainda não é seu: skins comuns e cenários
+  return SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k) && !S.owned.includes(k.id)).map(o => ({ k: 'sk', o }))
+    .concat(THEMES.filter(t => t.price > 0 && !S.themes.includes(t.id)).map(o => ({ k: 'th', o })));
 }
-const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : S.trails.includes(x.o.id);
-function giveIt(x) { if (x.k === 'sk') { S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; } else { S.trails.push(x.o.id); S.trail = x.o.id; } }
+function todayOffers() { // três ofertas com moedas por dia, iguais o dia todo, com 30% a 40% de desconto
+  const r = seeded([...dayKey()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
+  const all = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k)).map(o => ({ k: 'sk', o })).concat(THEMES.filter(t => t.price > 0).map(o => ({ k: 'th', o })));
+  const out = []; while (all.length && out.length < 3) out.push(all.splice(Math.floor(r() * all.length), 1)[0]);
+  return out.map(x => { const off = [0.3, 0.35, 0.4][Math.floor(r() * 3)]; return { ...x, off, price: Math.max(10, Math.round(x.o.price * (1 - off) / 5) * 5) }; });
+}
 function shopCard(x, price, extra) {
-  const own = hasIt(x), cv = x.k === 'sk' ? `data-sk="${x.o.id}"` : `data-tr="${x.o.id}"`;
-  const act = own ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Seu</span>' : `<button class="btn gold" data-sbuy="${x.k}:${x.o.id}:${price}"${S.coins < price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(price)}</button>`;
-  return `<div class="card">${rarTag(x.o.price)}<canvas ${cv} aria-hidden="true"></canvas><span class="nm">${esc(x.o.name)}</span>${extra || ''}${act}</div>`;
+  const own = hasIt(x), cv = x.k === 'sk' ? `data-sk="${x.o.id}"` : x.k === 'tr' ? `data-tr="${x.o.id}"` : `data-th="${x.o.id}"`;
+  const act = own ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Seu</span>'
+    : price === 'pay' ? payBtn(x.k, x.o)
+    : `<button class="btn gold" data-sbuy="${x.k}:${x.o.id}:${price}"${S.coins < price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(price)}</button>`;
+  return `<div class="card">${x.k !== 'th' ? rarTag(x.o.price) : ''}<canvas ${cv} aria-hidden="true"></canvas><span class="nm">${esc(x.o.name)}</span>${extra || ''}${act}</div>`;
 }
 function renderShop() {
   updateCoins(); buildSprites(L.cell);
+  const prem = SKINS.filter(k => isPremium('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
+  $('#premst').textContent = PAY_URL ? 'Pix ou cartão' : 'compra em breve';
+  $('#premsk').innerHTML = prem.map(x => shopCard(x, 'pay')).join('');
+  $('#premtr').innerHTML = TRAILS.filter(t => isPremium('tr', t)).sort((a, b) => b.price - a.price).map(o => shopCard({ k: 'tr', o }, 'pay')).join('');
   $('#offers').innerHTML = todayOffers().map(x => shopCard(x, x.price, `<span class="old"><s>${fmt(x.o.price)}</s> <b>−${Math.round(x.off * 100)}%</b></span>`)).join('');
   const now = new Date(), left = (24 - now.getHours()) * 60 - now.getMinutes();
   $('#offtime').textContent = 'novas em ' + Math.floor(left / 60) + 'h' + String(left % 60).padStart(2, '0');
-  const pool = shopPool(), cb = $('#chestbuy');
+  const pool = coinPool(), cb = $('#chestbuy');
   cb.innerHTML = pool.length ? `<i class="coin s"></i>${CHEST_PRICE}` : 'Você já tem tudo!'; cb.disabled = !pool.length; cb.toggleAttribute('data-short', S.coins < CHEST_PRICE);
-  $('#shopgrid').innerHTML = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom).map(o => shopCard({ k: 'sk', o }, o.price)).join('');
-  requestAnimationFrame(() => { for (const cv of $$('#shop canvas[data-sk], #shop canvas[data-tr]')) drawCardPreview(cv); drawChestCanvas($('#chestcv')); });
+  $('#shopth').innerHTML = THEMES.filter(t => t.price > 0).map(o => shopCard({ k: 'th', o }, o.price)).join('');
+  $('#shopgrid').innerHTML = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k)).map(o => shopCard({ k: 'sk', o }, o.price)).join('');
+  requestAnimationFrame(() => { for (const cv of $$('#shop canvas[data-sk], #shop canvas[data-tr], #shop canvas[data-th]')) drawCardPreview(cv); drawChestCanvas($('#chestcv')); });
 }
 function drawChestCanvas(cv) { const p = prepCanvas(cv); if (!p) return; const sp = SPR.chest; if (sp) p.c.drawImage(sp, 0, 0, p.w, p.h); }
-function shopBuy(code) {
-  const [k, id, pr] = code.split(':'), price = +pr, o = k === 'sk' ? skinById(id) : trailById(id), x = { k, o };
+function coinBuy(k, id, price) {
+  const o = byKind(k, id), x = { k, o };
   if (!o || hasIt(x)) return;
   if (S.coins < price) { toast(`Faltam ${fmt(price - S.coins)} moedas. Jogue para ganhar mais!`, 'lock'); Snd.click(); return; }
   ask('Comprar ' + o.name + '?', `Custa ${fmt(price)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
     if (S.coins < price || hasIt(x)) return;
-    S.coins -= price; giveIt(x); save(); Snd.buy(); toast((k === 'sk' ? 'Skin ' : 'Rastro ') + o.name + ' é sua!', 'palette'); checkAch(); renderShop();
+    S.coins -= price; giveIt(x); save(); Snd.buy(); toast((k === 'sk' ? 'Skin ' : 'Cenário ') + o.name + ' é seu!', 'palette'); checkAch();
+    if (screen === 'shop') renderShop(); else renderVisual();
   });
 }
+function shopBuy(code) { const [k, id, pr] = code.split(':'); coinBuy(k, id, +pr); }
+function themeBuy(id) { const t = themeById(id); if (t) coinBuy('th', id, t.price); }
 function openChest() {
-  const pool = shopPool(); if (!pool.length) return;
+  const pool = coinPool(); if (!pool.length) return;
   if (S.coins < CHEST_PRICE) { toast(`Faltam ${fmt(CHEST_PRICE - S.coins)} moedas para o baú.`, 'lock'); Snd.click(); return; }
-  ask('Abrir o baú surpresa?', `Custa ${CHEST_PRICE} moedas e dá uma skin ou rastro que você ainda não tem.`, 'Abrir', () => {
-    const pl = shopPool(); if (S.coins < CHEST_PRICE || !pl.length) return;
-    S.coins -= CHEST_PRICE; // sorteio: itens baratos saem mais, os lendários são raros
-    let tot = 0; const w = pl.map(x => { const v = 1 / Math.pow(x.o.price, 1.3); tot += v; return v; });
-    let r = Math.random() * tot, i = 0; while (i < pl.length - 1 && (r -= w[i]) > 0) i++;
-    const x = pl[i]; giveIt(x); save(); renderShop();
-    const box = $('#chestbox'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); Snd.chest ? Snd.chest() : Snd.buy();
-    setTimeout(() => {
-      $('#pztitle').textContent = RAR[rarOf(x.o.price)] + '! ' + x.o.name;
-      $('#pztext').textContent = (x.k === 'sk' ? 'Skin nova' : 'Rastro novo') + ', que vale ' + fmt(x.o.price) + ' moedas. Já está em uso.';
-      const cv = $('#pzcv'); delete cv.dataset.sk; delete cv.dataset.tr; cv.dataset[x.k] = x.o.id;
-      $('#pzuse').onclick = () => { Snd.click(); closeModal('mprize'); };
-      openModal('mprize'); requestAnimationFrame(() => drawCardPreview(cv)); confetti($('#mprize .box')); Snd.ach();
-    }, REDUCED ? 0 : 1000);
+  ask('Abrir o baú surpresa?', `Custa ${CHEST_PRICE} moedas e dá uma skin comum ou um cenário que você ainda não tem.`, 'Abrir', () => {
+    const pl = coinPool(); if (S.coins < CHEST_PRICE || !pl.length) return;
+    S.coins -= CHEST_PRICE;
+    const x = pl[Math.floor(Math.random() * pl.length)]; giveIt(x); save(); renderShop();
+    const box = $('#chestbox'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); Snd.buy();
+    setTimeout(() => showPrize(x, (x.k === 'sk' ? 'Skin nova' : 'Cenário novo') + ', que vale ' + fmt(x.o.price) + ' moedas. Já está em uso.'), REDUCED ? 0 : 1000);
   });
+}
+function showPrize(x, text, title) {
+  $('#pztitle').textContent = title || (x.k === 'th' ? 'Cenário: ' : '') + x.o.name + '!';
+  $('#pztext').textContent = text;
+  const cv = $('#pzcv'); delete cv.dataset.sk; delete cv.dataset.tr; delete cv.dataset.th; cv.dataset[x.k] = x.o.id;
+  $('#pzuse').onclick = () => { Snd.click(); closeModal('mprize'); };
+  openModal('mprize'); requestAnimationFrame(() => drawCardPreview(cv)); confetti($('#mprize .box')); Snd.ach();
+}
+/* compra com dinheiro de verdade: o servidor cria o pagamento no Mercado Pago e depois confere se ele foi aprovado.
+   O código do pedido é o comprovante: com ele a compra volta em qualquer aparelho */
+const payOk = () => !!PAY_URL && location.protocol === 'https:' && !/claude/.test(location.hostname);
+function info(t, x) { ask(t, x, 'Entendi', () => { }); }
+function payStart(code) {
+  const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o)) return;
+  const price = brl(brlCents(k, o)); Snd.click();
+  if (!PAY_URL) { info('Loja em preparação', `${o.name} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
+  if (!payOk()) { info('Compre pelo site', `Compras com dinheiro só pelo site do jogo: ${PAY_SITE}. Depois use "Restaurar compra" aqui com o código do pedido.`); return; }
+  ask('Comprar ' + o.name + '?', `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. Você vai para a página de pagamento e volta para o jogo. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
+    try {
+      const r = await fetch(PAY_URL + '/comprar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: k + '-' + id }) });
+      const d = await r.json(); if (!r.ok || !d.url || !d.pedido) throw 0;
+      S.pend = d.pedido; S.pendT = Date.now(); save(); location.href = d.url;
+    } catch (e) { toast('Não deu para abrir o pagamento agora. Tente de novo.', 'x'); }
+  });
+}
+async function payCheck(code, quiet) {
+  code = String(code || '').trim().toLowerCase();
+  if (!/^[a-z]{2}-[a-z0-9]+-[a-f0-9]{12}$/.test(code)) { if (!quiet) toast('Código de pedido inválido.', 'x'); return false; }
+  if (!PAY_URL) { if (!quiet) toast('A loja paga ainda não está ligada.', 'x'); return false; }
+  try {
+    const r = await fetch(PAY_URL + '/pedido/' + code), d = await r.json();
+    if (d && d.ok) {
+      const [k, id] = [code.slice(0, 2), code.slice(3, code.lastIndexOf('-'))], o = byKind(k, id); if (!o) return false;
+      const x = { k, o }, novo = !hasIt(x); giveIt(x);
+      if (!S.buys.includes(code)) S.buys.push(code); if (S.pend === code) { S.pend = ''; S.pendT = Date.now(); } save();
+      if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual();
+      showPrize(x, (novo ? 'Compra confirmada! ' : 'Compra restaurada! ') + 'Guarde o código do pedido para recuperar em outro aparelho: ' + code.toUpperCase(), 'Obrigado!');
+      return true;
+    }
+    const st = d && d.status;
+    if (!quiet || st === 'pendente') toast(st === 'pendente' ? 'Pagamento ainda não confirmado. Pix pode levar alguns minutos.' : st === 'recusado' ? 'O pagamento foi recusado ou devolvido.' : 'Ainda não há pagamento para esse pedido.', 'clock');
+    if (st === 'recusado' && S.pend === code) { S.pend = ''; S.pendT = Date.now(); save(); }
+  } catch (e) { if (!quiet) toast('Sem conexão com a loja agora. Tente de novo.', 'x'); }
+  return false;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && screen !== 'game' && !G && S.pend && PAY_URL) payResume(); }); // voltou do app do banco depois do Pix
+function payResume() {
+  let code = '';
+  try { const u = new URL(location.href); code = u.searchParams.get('pedido') || ''; if (code) { u.searchParams.delete('pedido'); for (const k of ['collection_id', 'collection_status', 'payment_id', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id']) u.searchParams.delete(k); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) { }
+  const back = !!code; if (!code && S.pend && !S.buys.includes(S.pend) && Date.now() - S.pendT < 3 * 864e5) code = S.pend; // sem voltar pela página, confere em silêncio um pedido que ficou aberto
+  if (code && PAY_URL) payCheck(code, !back);
 }
 function onVisualClick(e) {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pay) { payStart(b.dataset.pay); return; }
+  if (b.dataset.thbuy) { themeBuy(b.dataset.thbuy); return; }
   if (b.dataset.use) { S.skin = b.dataset.use; save(); Snd.click(); if (D) D.snakes[0].skin = S.skin; renderVisual(); }
   else if (b.dataset.theme) { S.theme = b.dataset.theme; save(); Snd.click(); boardKey = ''; drawHouse(); renderVisual(); }
   else if (b.dataset.skedit) { Snd.click(); openSkinEditor(); }
@@ -3044,7 +3138,9 @@ function openHelp() {
 function buildUI() {
   buildMenu();
   $('#vgrid').addEventListener('click', onVisualClick);
-  $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy]'); if (b) shopBuy(b.dataset.sbuy); });
+  $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay]'); if (!b) return; if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
+  $('#payrest').addEventListener('click', () => { Snd.click(); $('#rscode').value = ''; openModal('mrest'); });
+  $('#rsok').addEventListener('click', async () => { Snd.click(); const ok = await payCheck($('#rscode').value); if (ok) closeModal('mrest'); });
   $('#chestbuy').addEventListener('click', openChest);
   for (const b of $$('#vtabs button')) b.addEventListener('click', () => { vtab = b.dataset.t; Snd.click(); renderVisual(); });
   $('#rmodes').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { rmode = b.dataset.rm; Snd.click(); renderRank(); } });
@@ -5186,6 +5282,10 @@ function fixSave() {
   S.set.eco = !!S.set.eco; S.set.cb = !!S.set.cb;
   if (!SKINS.some(s => s.id === S.skin) || !S.owned.includes(S.skin)) S.skin = 'jardim';
   if (!THEMES.some(t => t.id === S.theme)) S.theme = 'jardim';
+  if (!Array.isArray(S.themes)) S.themes = ['jardim'];
+  if (!S.thv) { S.thv = 1; if (!S.themes.includes(S.theme)) S.themes.push(S.theme); } // cenários passaram a custar moedas: quem já usava um, fica com ele
+  if (!S.themes.includes(S.theme) && !S.unl.includes(S.theme) && themeById(S.theme).price) S.theme = 'jardim';
+  if (!Array.isArray(S.buys)) S.buys = [];
   if (!MODES.some(m => m.id === S.mode)) S.mode = 'classico';
   if (!Array.isArray(S.trails)) S.trails = ['none']; if (!S.trails.includes('none')) S.trails.push('none');
   if (!Array.isArray(S.unl)) S.unl = [];
@@ -5261,6 +5361,7 @@ function boot(data) {
   startDemo(); layout();
   showScreen('menu');
   setTimeout(netFromLink, 300); // abriu por um link de convite?
+  setTimeout(payResume, 900); // voltou do Mercado Pago?
   const saved = data && data.g ? restoreGame(data.g) : null;
   if (saved && ['play', 'paused', 'countdown', 'ready'].includes(saved.state)) {
     const from = saved.state === 'ready' ? 'ready' : 'play';
