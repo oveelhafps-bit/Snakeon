@@ -590,7 +590,10 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
         <button class="btn" id="netsrv"><svg class="i"><use href="#i-home"/></svg>Ligar servidor neste aparelho</button>
         <span class="note" style="margin:0 2px">Servidor: este aparelho hospeda a sala e não joga. O código fica sempre o mesmo e qualquer amigo começa as partidas.</span>
       </div>
-      <label class="nl" for="netcode" style="margin-top:14px">Ou entre na sala de um amigo</label>
+      <label class="nl" for="netpw" style="margin-top:14px">Senha da sala (opcional)</label>
+      <input class="nin" id="netpw" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Sem senha" aria-describedby="netpwn">
+      <span class="note" id="netpwn" style="margin:0 2px">Ao criar, só entra quem souber a senha. Ao entrar, digite a senha que o dono da sala passou.</span>
+      <label class="nl" for="netcode" style="margin-top:14px">Entre na sala de um amigo</label>
       <div class="nrow"><input class="nin code" id="netcode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="CÓDIGO"><button class="btn" id="netjoin">Entrar</button></div>
       <p class="nmsg" id="netmsg" role="status"></p>
       <div class="col"><button class="btn ghost" id="netcancel">Voltar</button></div>
@@ -608,6 +611,8 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
     <p class="why" id="roominfo"></p>
     <p class="why" id="roomlist"></p>
     <p class="why" id="roomping" style="font-size:13px"></p>
+    <p class="why" id="roompw" style="font-size:13px"></p>
+    <div id="roomkick" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
     <div class="col">
       <button class="btn gold" id="roomback"><svg class="i"><use href="#i-play"/></svg>Voltar ao jogo</button>
       <button class="btn" id="roomstart" hidden><svg class="i"><use href="#i-clock"/></svg>Começar partida de 3 minutos</button>
@@ -700,7 +705,7 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
   <div class="box">
     <h3 id="prtitle">Trazer progresso</h3>
     <p class="why">Cole aqui o código copiado no outro aparelho. As moedas, skins e recordes deste aparelho serão trocados pelos do código.</p>
-    <textarea class="nin" id="prcode" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="COBRA1..." aria-label="Código de progresso" style="width:100%;resize:none;font-size:13px;text-align:left"></textarea>
+    <textarea class="nin" id="prcode" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="COBRA2..." aria-label="Código de progresso" style="width:100%;resize:none;font-size:13px;text-align:left"></textarea>
     <p class="nmsg" id="prmsg" role="status"></p>
     <div class="col"><button class="btn gold" id="prok">Trazer para este aparelho</button><button class="btn ghost" data-close>Cancelar</button></div>
   </div>
@@ -2875,15 +2880,19 @@ function syncQuick() { for (const k of ['sfx', 'music', 'vib']) $('#q-' + k).set
 // código de progresso: o salvamento inteiro (menos os ajustes do aparelho), comprimido quando o navegador sabe
 const b64 = { enc: u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; } };
 async function progPipe(u8, stream) { const w = stream.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(stream.readable).arrayBuffer()); }
+// conferência do código: uma soma calculada sobre o conteúdo. Não é um cofre (o segredo está no próprio jogo), mas um código editado à mão deixa de valer
+function progSum(t) { const h = seed => { let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return ((b >>> 0).toString(36) + (a >>> 0).toString(36)); }; return h(0x534e4b) + h(t.length * 7919 + 0x4f4e); }
 async function progCode() {
   const o = JSON.parse(JSON.stringify(S)); delete o.set;
-  const raw = new TextEncoder().encode(JSON.stringify(o));
-  try { if (typeof CompressionStream === 'function') return 'COBRA1z' + b64.enc(await progPipe(raw, new CompressionStream('deflate-raw'))); } catch (e) { }
-  return 'COBRA1j' + b64.enc(raw);
+  const raw = new TextEncoder().encode(JSON.stringify(o)); let body = '';
+  try { if (typeof CompressionStream === 'function') body = 'z' + b64.enc(await progPipe(raw, new CompressionStream('deflate-raw'))); } catch (e) { }
+  if (!body) body = 'j' + b64.enc(raw);
+  return 'COBRA2' + body + '.' + progSum(body);
 }
 async function progLoad(txt) {
   try {
-    const t = String(txt || '').replace(/\s+/g, ''); if (!/^COBRA1[zj][A-Za-z0-9_-]{20,200000}$/.test(t)) return false;
+    const t0 = String(txt || '').replace(/\s+/g, ''), cut = t0.lastIndexOf('.'); if (cut < 0 || !/^COBRA2[zj][A-Za-z0-9_-]{20,200000}$/.test(t0.slice(0, cut))) return false;
+    const t = t0.slice(0, cut); if (progSum(t.slice(6)) !== t0.slice(cut + 1)) return false;
     let u8 = b64.dec(t.slice(7)); if (t[6] === 'z') u8 = await progPipe(u8, new DecompressionStream('deflate-raw'));
     if (u8.length > 400000) return false;
     const o = JSON.parse(new TextDecoder().decode(u8));
@@ -3808,7 +3817,7 @@ function drawMinimap(g) {
 /* ---------- online com amigos ----------
    Uma pessoa cria a sala e o jogo dela comanda a partida; os amigos entram com o código.
    A ligação é direta entre os aparelhos (WebRTC, pela biblioteca PeerJS). */
-const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', pgT: 0, stT: 0 };
+const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', pgT: 0, stT: 0, pw: '', ban: new Set(), bad: new Map() };
 const NET_MAX = 8, NET_PRE = 'snakeon-sala-';
 const EMO = ['😂', '😡', '👏', '😱'];
 const r2 = v => Math.round(v * 100) / 100;
@@ -3816,6 +3825,7 @@ function netLib() {
   if (window.Peer) return Promise.resolve();
   return NET.lib || (NET.lib = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+    s.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'; s.crossOrigin = 'anonymous'; // o navegador só roda a biblioteca se ela for exatamente a versão conferida
     s.onload = () => res(); s.onerror = () => { NET.lib = null; rej(new Error('lib')); }; document.head.appendChild(s);
   }));
 }
@@ -3842,7 +3852,7 @@ const NET_ERR = { 'peer-unavailable': 'Não achei essa sala. Confira o código.'
 
 /* ----- quem cria a sala ----- */
 function netHost(tries, srv) { // srv: este aparelho só hospeda a sala, sem jogar
-  netSaveNick(); netBusy(true); netMsg(srv ? 'Ligando o servidor...' : 'Criando a sala...');
+  netSaveNick(); NET.pw = netPw(); NET.ban.clear(); NET.bad.clear(); netBusy(true); netMsg(srv ? 'Ligando o servidor...' : 'Criando a sala...');
   netLib().then(() => {
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = '';
     for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
@@ -3869,12 +3879,23 @@ function netSrvSetup(g) {
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
 }
 function netHumans(g) { return g.snakes.filter(s => s.net).length; }
+function netPw() { return String($('#netpw').value || '').trim().slice(0, 16); }
 function netAccept(c) {
+  if (NET.ban.has(c.peer)) { try { c.close(); } catch (x) { } return; }
+  let n = 0, t0 = performance.now();
   c.on('data', m => {
     const g = G; if (!g || g.net !== 'host' || !m || typeof m !== 'object') return;
+    // enxurrada de mensagens: acima de 80 por segundo são ignoradas; acima de 400, a ligação cai e não volta
+    const now = performance.now(); if (now - t0 > 1000) { t0 = now; n = 0; }
+    if (++n > 80) { if (n > 400) { NET.ban.add(c.peer); netDrop(c.peer); try { c.close(); } catch (x) { } } return; }
     let e = NET.conns.get(c.peer);
     if (m.t === 'hi' && !e) {
       const rid = String(m.rid || '').slice(0, 12);
+      if (NET.ban.has(rid)) { try { c.send({ t: 'kick' }); } catch (x) { } return; }
+      if (NET.pw && String(m.pw || '') !== NET.pw) { // senha errada: avisa; depois de 5 tentativas, bloqueia
+        const k = (NET.bad.get(c.peer) || 0) + 1; NET.bad.set(c.peer, k); if (k >= 5) NET.ban.add(c.peer);
+        try { c.send({ t: 'no' }); } catch (x) { } return;
+      }
       for (const [pid, o] of NET.conns) if (rid && o.rid === rid) { // voltou depois de uma queda: fica com a mesma cobra e os mesmos pontos
         NET.conns.delete(pid); const s0 = g.snakes.find(x => x.id === o.id);
         if (s0) { s0.net = c.peer; NET.conns.set(c.peer, { c, id: o.id, last: performance.now(), rid }); try { c.send({ t: 'ok', id: o.id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [] }); } catch (x) { } return; }
@@ -3942,7 +3963,7 @@ function netHostTick(g, dt) {
 function netJoin() {
   const code = $('#netcode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code.length < 5) { netMsg('Digite o código de 5 letras da sala.', true); return; }
-  netSaveNick(); netBusy(true); netMsg('Entrando na sala ' + code + '...');
+  netSaveNick(); NET.pw = netPw(); netBusy(true); netMsg('Entrando na sala ' + code + '...');
   netLib().then(() => {
     const peer = new Peer(); NET.peer = peer;
     const to = setTimeout(() => { if (NET.peer === peer && NET.role !== 'client') netFail('A sala não respondeu. Confira o código e se quem criou está com o jogo aberto.'); }, 12000);
@@ -3956,10 +3977,12 @@ function netJoin() {
 }
 function netLink2(peer, hostId, to) {
       const c = peer.connect(hostId, { serialization: 'json' }); NET.conn = c;
-      c.on('open', () => { try { c.send({ t: 'hi', nick: netNick(), skin: S.skin === 'custom' ? 'jardim' : S.skin, rid: NET.rid, sc: G && G.net ? G.score : 0 }); } catch (e) { } });
+      c.on('open', () => { try { c.send({ t: 'hi', nick: netNick(), skin: S.skin === 'custom' ? 'jardim' : S.skin, rid: NET.rid, pw: NET.pw, sc: G && G.net ? G.score : 0 }); } catch (e) { } });
       c.on('data', m => {
         if (NET.peer !== peer || NET.conn !== c || !m || typeof m !== 'object') return;
         if (m.t === 'full') { clearTimeout(to); netFail('A sala está cheia.'); }
+        else if (m.t === 'no') { clearTimeout(to); if (G && G.net === 'client') { netLeave(); toast('A senha da sala mudou.', 'x'); } else netFail('Senha da sala errada. Peça a senha para quem criou.'); }
+        else if (m.t === 'kick') { clearTimeout(to); NET.tries = 9; if (G && G.net === 'client') { netLeave(); toast('Você foi removido da sala.', 'x'); } else netFail('Você foi removido dessa sala.'); }
         else if (m.t === 'ok') {
           clearTimeout(to); NET.myId = m.id; NET.lastSnap = performance.now(); NET.tries = 0; NET.host = hostId; NET.lastQ = 0; NET.ping = 0; NET.path = '';
           if (NET.role === 'client' && G && G.net === 'client') { G.snakes[0].id = m.id; G.rocks = m.rocks || []; if (NET.back) { NET.back = false; toast('Conexão de volta!', 'check'); } }
@@ -4086,6 +4109,15 @@ function openRoom() {
   $('#roomstart').hidden = !free; $('#roomzone').hidden = !free; $('#roomteam').hidden = !free;
   $('#roomping').textContent = host ? [...NET.conns.values()].map(e => { const s = g.snakes.find(o => o.id === e.id); return s && e.ping ? `${s.name}: ${e.ping} ms${e.path ? ', ligação ' + e.path : ''}` : ''; }).filter(Boolean).join(' · ') : NET.ping ? `Sua ligação: ${Math.round(NET.ping)} ms${NET.path ? ', ' + NET.path : ''}.` + (NET.path === 'retransmitida' ? ' Ela passa por um servidor no meio do caminho, o que aumenta o atraso.' : '') : '';
   $('#roomlist').textContent = g.net === 'host' ? (rows.length === 1 ? 'Ninguém entrou ainda.' : 'Na sala: ' + rows.filter(s => !(NET.srv && s === g.snakes[0])).map(s => s === g.snakes[0] ? 'você' : s.name).join(', ')) : '';
+  // quem criou a sala pode tirar alguém: a pessoa sai e não consegue voltar nesta sala
+  const kb = $('#roomkick'); kb.textContent = '';
+  if (host) for (const [pid, e] of NET.conns) {
+    const s = g.snakes.find(o => o.id === e.id); if (!s) continue;
+    const bt = document.createElement('button'); bt.className = 'btn ghost'; bt.style.cssText = 'min-height:38px;padding:6px 12px;font-size:14px'; bt.textContent = 'Expulsar ' + s.name;
+    bt.onclick = () => { Snd.click(); NET.ban.add(pid); if (e.rid) NET.ban.add(e.rid); try { e.c.send({ t: 'kick' }); } catch (x) { } setTimeout(() => { netDrop(pid); if ($('#mroom').classList.contains('on')) openRoom(); }, 150); toast(s.name + ' foi removido da sala.', 'check'); };
+    kb.appendChild(bt);
+  }
+  $('#roompw').textContent = NET.pw ? 'Sala com senha.' : '';
   openModal('mroom');
 }
 function netLeave() {
