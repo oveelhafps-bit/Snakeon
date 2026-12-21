@@ -1006,7 +1006,7 @@ const ACHS = [
   { id: 'kills3', name: 'Caçadora', desc: 'Derrote 3 cobras numa partida da Arena', goal: 3, coins: 60, p: s => s.maxKills },
   { id: 'tempo30', name: 'Contra o relógio', desc: 'Coma 30 frutas numa partida Contra o tempo', goal: 30, coins: 50, p: s => s.maxTempo },
   { id: 'free40', name: 'Sem limites', desc: 'Chegue a 40 de tamanho no Livre 360°', goal: 40, coins: 60, p: s => s.maxFree || 0 },
-  { id: 'modes', name: 'Exploradora', desc: 'Jogue os 7 modos', goal: 7, coins: 50, p: s => s.modes.length },
+  { id: 'modes', name: 'Exploradora', desc: 'Jogue 7 modos diferentes', goal: 7, coins: 50, p: s => s.modes.length },
   { id: 'skins6', name: 'Colecionadora', desc: 'Tenha 6 skins', goal: 6, coins: 50, p: () => S.owned.length },
   { id: 'gems10', name: 'Garimpeira', desc: 'Pegue 10 diamantes', goal: 10, coins: 40, p: s => s.gems },
   { id: 'surv3', name: 'Maratona', desc: 'Sobreviva 3 minutos numa partida', goal: 180, coins: 50, p: s => s.maxSurvive, f: v => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0') },
@@ -2928,8 +2928,8 @@ function fRay(g, s, a) {
     if ((!g.wrap && (px < g.z[0] + 0.6 || py < g.z[1] + 0.6 || px > g.z[2] - 0.6 || py > g.z[3] - 0.6)) || rockAt(g, px, py, 0.5)) return n - 1;
     for (const o of g.snakes) {
       if (!o.alive || o.ghost > 0 || px < o.bb[0] - 1 || px > o.bb[1] + 1 || py < o.bb[2] - 1 || py > o.bb[3] + 1) continue;
-      const p = o.old ? o.pts.concat(o.old.pts) : o.pts;
-      for (let i = o === s ? 24 : 0; i < p.length; i += 4) if ((p[i] - px) ** 2 + (p[i + 1] - py) ** 2 < 0.8) return n - 1;
+      const p = o.old ? o.pts.concat(o.old.pts) : o.pts, rk = (0.37 * fThick(o) + 0.52) ** 2;
+      for (let i = o === s ? 24 : 0; i < p.length; i += 4) if ((p[i] - px) ** 2 + (p[i + 1] - py) ** 2 < rk) return n - 1;
     }
   }
   return 7;
@@ -3050,8 +3050,8 @@ function fDanger(g, s, a) {
     for (const o of g.snakes) {
       if (o === s || !o.alive || o.ghost > 0) continue;
       if (px < o.bb[0] - 1 || px > o.bb[1] + 1 || py < o.bb[2] - 1 || py > o.bb[3] + 1) continue;
-      const p = o.old ? o.pts.concat(o.old.pts) : o.pts;
-      for (let i = 0; i < p.length; i += 4) { const dx = p[i] - px, dy = p[i + 1] - py; if (dx * dx + dy * dy < 0.85) return (4.2 - dd) / 3.2; }
+      const p = o.old ? o.pts.concat(o.old.pts) : o.pts, rk = (0.37 * fThick(o) + 0.55) ** 2; // cobra gorda ocupa mais espaço
+      for (let i = 0; i < p.length; i += 4) { const dx = p[i] - px, dy = p[i + 1] - py; if (dx * dx + dy * dy < rk) return (4.2 - dd) / 3.2; }
     }
   }
   return 0;
@@ -3151,7 +3151,7 @@ function fCollide(g) {
     for (const o of sn) {
       if (o === s || !o.alive || o.ghost > 0 || (!o.bot && g.fx.ghost > 0)) continue;
       if (g.teams && s.team && s.team === o.team) continue;
-      const rr = o.boss ? (0.68 * (o.thick || 1.5)) ** 2 : 0.5 * fThick(o) ** 2;
+      const rr = o.boss ? (0.68 * (o.thick || 1.5)) ** 2 : (0.37 * fThick(o) + 0.34) ** 2; // meia largura do corpo mais a da cabeça: só bate quando encosta de verdade
       if (o.old) { const q = o.old.pts; for (let i = 0; i < q.length; i += 2) { const dx = q[i] - s.x, dy = q[i + 1] - s.y; if (dx * dx + dy * dy < rr) { s.dies = 'cobra'; s.killer = o.id; break; } } if (s.dies) break; }
       if (s.x < o.bb[0] - 1 || s.x > o.bb[1] + 1 || s.y < o.bb[2] - 1 || s.y > o.bb[3] + 1) continue;
       if ((o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 0.6) { if (s.len <= o.len + 0.01) { s.dies = 'cobra'; s.killer = o.id; break; } continue; }
@@ -3227,8 +3227,9 @@ function fConsume(g, s, f) {
 function fEat(g) {
   for (const s of g.snakes) {
     if (!s.alive) continue;
+    const wide = (fThick(s) - 1) * 0.37; // boca maior para cobra mais gorda
     for (let i = g.foods.length - 1; i >= 0; i--) {
-      const f = g.foods[i], dx = f.x - s.x, dy = f.y - s.y, r = f.t === 'pellet' ? 0.75 : 0.85;
+      const f = g.foods[i], dx = f.x - s.x, dy = f.y - s.y, r = (f.t === 'pellet' ? 0.75 : 0.85) + wide;
       if (dx * dx + dy * dy > r * r) continue;
       g.foods.splice(i, 1);
       fConsume(g, s, f);
@@ -4061,7 +4062,7 @@ function startGame(modeId) {
 function showHint(on) {
   if (on) {
     const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix;
-    $('#hintt').textContent = fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
+    $('#hintt').textContent = free && !G.duel && matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Clique ou aperte uma seta para começar' : fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
     $('#hints').textContent = free && matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Mova o mouse para guiar a cobra, ou use as setas. Segure o clique ou a barra de espaço para o turbo.' : free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
     $('#tut').className = 'tut ' + (joy ? 'joy' : free ? 'tap' : S.set.ctrl);
     if (G && G.duel) { $('#hintt').textContent = 'Cada um no seu joystick'; $('#hints').textContent = 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
@@ -4295,7 +4296,7 @@ addEventListener('pointerdown', e => {
 }, { passive: true });
 addEventListener('pointermove', e => {
   if (!G) return;
-  if (e.pointerType === 'mouse' && G.free && !G.duel && G.state === 'play' && !JOY && !STK && !SW) { const Q = lp(e); followAim(Q.x, Q.y); return; } // PC: a cobra segue o ponteiro do mouse
+  if (e.pointerType === 'mouse' && G.free && !G.duel && G.state === 'play' && !JOY && !STK && !SW && !(e.target.closest && e.target.closest('.modal.on'))) { const Q = lp(e); followAim(Q.x, Q.y); return; } // PC: a cobra segue o ponteiro do mouse
   if (JOY && e.pointerId === JOY.id) {
     const P = lp(e); JOY.x = P.x; JOY.y = P.y;
     let dx = JOY.x - JOY.ox, dy = JOY.y - JOY.oy, m = Math.hypot(dx, dy);
