@@ -76,6 +76,7 @@ body.onehand:not(.land) .backbar{display:block}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="c-palette" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 1 0 0 18.8c1.3 0 2.2-1 2.2-2.2 0-.6-.3-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4.4 4.4 0 0 0 4.4-4.3c0-4.4-4.2-7.8-9.4-7.8z" fill="#ffe9c2" stroke="#7a4a12" stroke-width="1.6"/><circle cx="7.3" cy="11.6" r="1.75" fill="#ff5a6a" stroke="none"/><circle cx="9.9" cy="7.2" r="1.75" fill="#ffb81a" stroke="none"/><circle cx="14.8" cy="6.9" r="1.75" fill="#3fbf5a" stroke="none"/><circle cx="17.7" cy="10.5" r="1.6" fill="#3d9bff" stroke="none"/><circle cx="8.2" cy="15.9" r="1.6" fill="#a86bff" stroke="none"/></symbol>
 <symbol id="c-bag" viewBox="0 0 24 24"><path d="M8.2 8.4V6.8a3.8 3.8 0 0 1 7.6 0v1.6" fill="none" stroke="#7a4a12" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 8.2h14.8l-1.2 11.6a1.8 1.8 0 0 1-1.8 1.6H7.6a1.8 1.8 0 0 1-1.8-1.6z" fill="#ff8a3d" stroke="#7a3a0c" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.4 10.4h11.2" stroke="#ffc58f" stroke-width="1.4"/><circle cx="12" cy="15.4" r="2.6" fill="#ffd84d" stroke="#8a5a00" stroke-width="1.3"/></symbol>
 <symbol id="c-trophy" viewBox="0 0 24 24"><path d="M7.2 6H4.3a3.2 3.2 0 0 0 3.4 4.6M16.8 6h2.9a3.2 3.2 0 0 1-3.4 4.6" fill="none" stroke="#e39a12" stroke-width="2"/><path d="M6.8 3.4h10.4v5.2a5.2 5.2 0 0 1-10.4 0z" fill="#ffcf3f" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.6v3.2a3 3 0 0 0 1.2 2.4" fill="none" stroke="#fff3b8" stroke-width="1.3"/><path d="M10.6 13.6h2.8v3h-2.8z" fill="#e39a12" stroke="#8a5a00" stroke-width="1.4"/><path d="M7.6 17h8.8v3.4H7.6z" fill="#b8742a" stroke="#5e3608" stroke-width="1.6"/></symbol>
@@ -173,6 +174,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
     <span class="sp"></span>
     <button class="ico" id="borient" aria-label="Deitar a tela"><svg class="i"><use href="#i-rotl"/></svg></button>
     <button class="ico" id="bfull" aria-label="Tela cheia" hidden><svg class="i"><use href="#i-fson"/></svg></button>
+    <a class="ico" id="bsite" style="color:inherit" href="../#baixar" aria-label="Baixar o jogo" title="Baixar o jogo" hidden><svg class="i"><use href="#i-down"/></svg></a>
     <button class="ico" id="bhelp" aria-label="Como jogar"><svg class="i"><use href="#i-help"/></svg></button>
     <claude-share></claude-share><claude-people></claude-people>
   </div>
@@ -393,6 +395,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <div class="row"><svg class="i"><use href="#i-bolt"/></svg><span class="lb">Modo economia (menos efeitos, 30 quadros)</span><button class="sw" id="t-eco" aria-label="Modo economia"></button></div>
     <div class="row"><svg class="i"><use href="#i-help"/></svg><span class="lb">Modo daltônico (marcas além da cor)</span><button class="sw" id="t-cb" aria-label="Modo daltônico"></button></div>
     <div class="row"><svg class="i"><use href="#i-vib"/></svg><span class="lb">Vibração</span><button class="sw" id="t-vib" aria-label="Vibração"></button></div>
+    <a class="btn ghost" id="bsite2" href="../#baixar" hidden style="width:100%;margin-bottom:10px;text-decoration:none;color:inherit"><svg class="i"><use href="#i-down"/></svg>Baixar ou instalar o jogo</a>
     <div class="row col"><span class="lb">Progresso: leve moedas, skins e recordes para outro aparelho</span>
       <div class="duo"><button class="btn" id="prcopy"><svg class="i"><use href="#i-copy"/></svg>Copiar código</button><button class="btn ghost" id="prpaste">Trazer código</button></div></div>
     <div class="row"><svg class="i"><use href="#i-grid"/></svg><span class="lb">Mostrar grade</span><button class="sw" id="t-grid" aria-label="Mostrar grade"></button></div>
@@ -533,6 +536,7 @@ body.land #jedit .jeb .btn{min-height:44px}
 body.land #jedit .jeb{width:auto}
 body.jediting #hud{visibility:hidden}
 body.jediting #gbar{opacity:.5;pointer-events:none}
+body.mouse:not(.jediting) #stick,body.mouse:not(.jediting) #stick2,body.mouse #bturbo{opacity:0!important;pointer-events:none!important}
 body.jediting #stick{cursor:grab}
 body.jediting #stick::after{content:"";position:absolute;inset:3px;border:2px dashed rgba(255,211,77,.85);border-radius:50%;pointer-events:none}
 body.jediting #stick .sb{box-shadow:inset 0 0 0 3px #ffd34d,0 5px 0 rgba(0,0,0,.22)}
@@ -662,8 +666,8 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
   <div class="box">
     <h3 id="tuttitle">Como jogar em 3 passos</h3>
     <div class="items" style="max-height:none">
-      <div><span class="tn">1</span><span><b>Joystick</b><span>Arraste a bolinha para o lado que quer ir. Pode deixar o dedo nela.</span></span></div>
-      <div><span class="tn">2</span><span><b>Turbo</b><span>No Livre 360°, empurre a bolinha até a borda ou segure Turbo. Ele gasta um pouco do seu tamanho.</span></span></div>
+      <div><span class="tn">1</span><span class="so-cel"><b>Joystick</b><span>Arraste a bolinha para o lado que quer ir. Pode deixar o dedo nela.</span></span><span class="so-pc"><b>Mouse</b><span>A cobra vai para onde o ponteiro está. Se preferir, use as setas ou W A S D.</span></span></div>
+      <div><span class="tn">2</span><span class="so-cel"><b>Turbo</b><span>Segure o botão Turbo para correr. Ele gasta um pouco do seu tamanho.</span></span><span class="so-pc"><b>Turbo</b><span>Segure o clique ou a barra de espaço para correr. Ele gasta um pouco do seu tamanho.</span></span></div>
       <div><span class="tn">3</span><span><b>Derrote as outras</b><span>Quem bate a cabeça no corpo de outra cobra perde. Passe na frente delas e coma os restos brilhantes.</span></span></div>
     </div>
     <div class="col"><button class="btn gold" id="tutok"><svg class="i"><use href="#i-play"/></svg>Jogar</button></div>
@@ -735,7 +739,9 @@ body.land #mskin .nl{margin-top:4px!important}
 .sws button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;min-width:0}
 .sws button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #ffd34d}
 .rng{width:100%;height:32px;accent-color:#ffd34d}
-.tn{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;color:#3a2a00;font-weight:700;display:grid;place-items:center}
+.items .tn{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;color:#3a2a00;font-size:18px;font-weight:700;display:grid;place-items:center}
+.so-pc{display:none}
+@media (hover:hover) and (pointer:fine){.so-pc{display:block}.so-cel{display:none}}
 .lvl{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;min-height:40px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.3);font-size:14px;font-weight:600}
 .lvl i{display:block;width:52px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
 .lvl u{display:block;height:100%;background:#ffd34d;border-radius:3px}
@@ -867,7 +873,7 @@ const SAVE_KEY = 'cobrinha_v1';
 function defaultSave() {
   return {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
-    nick: 'Jogador ' + rndi(100, 999), mode: 'classico', speed: 1,
+    nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
     best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
@@ -1187,7 +1193,7 @@ for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.
 // loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
 // são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
 const PAY_URL = '';
-const PAY_SITE = 'https://oveelhafps-bit.github.io/Snakeon/';
+const PAY_SITE = 'https://oveelhafps-bit.github.io/Snakeon/jogar/'; // o jogo no site (a página inicial fica um nível acima)
 const isPremium = (k, o) => k === 'sk' ? o.price > 100 && !o.lock && !o.custom : k === 'tr' ? o.price > 0 && !o.ch : false;
 const brlCents = (k, o) => k === 'sk' ? (o.price <= 200 ? 490 : o.price <= 300 ? 790 : 1290) : (o.price <= 100 ? 390 : o.price <= 200 ? 490 : o.price <= 300 ? 590 : 690);
 const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -2160,18 +2166,31 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   const tf = a => a <= t0 ? 1 : 1 - 0.55 * Math.min(1, (a - t0) / tl);
   const PC = 8;
   const corner = i => { if (i <= 0 || i >= n - 1) return false; const ax = P.x[i] - P.x[i - 1], ay = P.y[i] - P.y[i - 1], bx = P.x[i + 1] - P.x[i], by = P.y[i + 1] - P.y[i]; return Math.abs(ax * by - ay * bx) > 1e-4; };
-  // corpo com pontas retas em trechos (rabo afinando); nas passadas opacas, curvas e ponta do rabo ganham um círculo
+  // rabo: um contorno só, afinando liso (em pedaços retos ele serrilhava nas curvas)
+  const tail = (width, a0, a1, N) => {
+    const E = 0.16, back = [];
+    c.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const a = a0 + (a1 - a0) * i / N;
+      pathPoint(P, Math.max(from, a - E), TMP); const ax = TMP[0], ay = TMP[1];
+      pathPoint(P, Math.min(total, a + E), TMP);
+      let nx = TMP[0] - ax, ny = TMP[1] - ay; const m = Math.hypot(nx, ny) || 1; nx /= m; ny /= m;
+      pathPoint(P, a, TMP);
+      const x = X(TMP[0]), y = Y(TMP[1]), h = width / 2 * tf(a);
+      if (i) c.lineTo(x - ny * h, y + nx * h); else c.moveTo(x - ny * h, y + nx * h);
+      back.push(x + ny * h, y - nx * h);
+    }
+    for (let i = back.length - 2; i >= 0; i -= 2) c.lineTo(back[i], back[i + 1]);
+    c.closePath(); c.fill();
+  };
+  // corpo com pontas retas e rabo afinando; nas passadas opacas, curvas e ponta do rabo ganham um círculo
   const body = (width, color, dx, dy, translucent) => {
     c.strokeStyle = color; c.lineCap = 'butt';
     if (dx || dy) { c.save(); c.translate(dx, dy); }
     if (t0 > from + 0.001) { c.lineWidth = width; c.beginPath(); subPath(c, P, from, t0, X, Y); c.stroke(); }
-    for (let i = 0; i < PC; i++) {
-      const a0 = Math.max(from, t0 + tl * i / PC), a1 = t0 + tl * (i + 1) / PC;
-      if (a1 - a0 < 0.001) continue;
-      c.lineWidth = width * tf((a0 + a1) / 2); c.beginPath(); subPath(c, P, a0, a1, X, Y); c.stroke();
-    }
+    c.fillStyle = color;
+    if (total - Math.max(from, t0) > 0.001) tail(width, Math.max(from, t0 - (translucent ? 0 : 0.03)), total, 12);
     if (!translucent) {
-      c.fillStyle = color;
       for (let i = 1; i < n; i++) {
         if (A[i] <= t0 || !(i === n - 1 || corner(i))) continue;
         c.beginPath(); c.arc(X(P.x[i]), Y(P.y[i]), width / 2 * tf(A[i]), 0, 6.283); c.fill();
@@ -2206,7 +2225,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     for (let i = 0; i < PC; i++) {
       const a0 = Math.max(from, t0 + tl * i / PC), a1 = t0 + tl * (i + 1) / PC, mid = (a0 + a1) / 2;
       if (a1 - a0 < 0.001) continue;
-      c.strokeStyle = skinColor(sk, mid / len, mid, T); c.lineWidth = w * tf(mid); c.beginPath(); subPath(c, P, a0, a1, X, Y); c.stroke();
+      c.fillStyle = skinColor(sk, mid / len, mid, T); tail(w, Math.max(from, a0 - 0.03), a1, 2);
     }
     c.lineCap = 'round';
     for (let i = 0; i < n; i++) {
@@ -3974,14 +3993,20 @@ function animFree(g, dt) {
 }
 
 /* ---------- efeitos do modo Livre (coordenadas em pixels a partir da origem do mapa) ---------- */
+const POPS = { g: null, p: null, v: 0, t: 0, c: 1 };
 function ffx(name, d) {
   const g = d.g, cell = L.cell;
   if (g !== G) return;
   if (name === 'eat') {
     const x = d.f.x * cell, y = d.f.y * cell, col = foodColor(d.f);
     burst(x, y, col, d.f.small ? 4 : 14, 0.22); ring(x, y, col, cell * 0.3, cell * 1.1);
-    popText(x, y - cell * 0.6, '+' + fmt(d.pts), d.combo > 1 ? '#ffd34d' : '#ffffff', cell * 0.8 + d.combo * 2);
-    if (d.combo > 1 && !d.f.small) { popText(x, y - cell * 1.45, 'COMBO ×' + d.combo, '#ff7a88', cell * 0.6); bump('hcombo'); }
+    // comendo vários seguidos (os restos de uma cobra): um número só, que vai somando, em vez de uma pilha de "+120"
+    const sum = POPS.g === g && g.time - POPS.t < 420 && POPS.p && POPS.p.life > 0 && PS.includes(POPS.p);
+    if (sum) { POPS.v += d.pts; Object.assign(POPS.p, { txt: '+' + fmt(POPS.v), x, y: y - cell * 0.7, vy: -0.045, life: POPS.p.max * 0.84, size: Math.min(cell * 1.25, POPS.p.size + 0.6) }); }
+    else { popText(x, y - cell * 0.6, '+' + fmt(d.pts), d.combo > 1 ? '#ffd34d' : '#ffffff', cell * 0.8 + d.combo * 2); const p = PS[PS.length - 1]; POPS.p = p && p.k === 'txt' ? p : null; POPS.v = d.pts; }
+    if (POPS.g !== g || d.combo < POPS.c) POPS.c = 1;
+    POPS.g = g; POPS.t = g.time;
+    if (d.combo > POPS.c && !d.f.small) { POPS.c = d.combo; popText(x, y - cell * 1.55, 'COMBO ×' + d.combo, '#ff7a88', cell * 0.6); bump('hcombo'); } // só avisa quando o combo sobe
     if (d.f.t === 'gem') Snd.gem(); else if (d.f.t === 'pellet') Snd.pellet(); else Snd.eat(d.combo);
     if (!d.f.small) Hap.buzz(d.f.t === 'gem' ? 25 : 10);
     bump('hscore'); onPlayerEat(g);
@@ -4628,7 +4653,8 @@ function netEmo(i) {
   const p = g.snakes[0]; p.emo = i; p.emoT = g.time + 2500;
   if (g.net === 'client') { try { NET.conn && NET.conn.send({ t: 'emo', e: i }); } catch (e) { } }
 }
-function netLink() { return location.origin + location.pathname + '#sala-' + NET.code; }
+// convite: no site usa o próprio endereço; no programa de PC (127.0.0.1) e dentro do Claude, manda sempre para o jogo no site
+function netLink() { return (location.protocol === 'https:' && !/claude/.test(location.hostname) ? location.origin + location.pathname : PAY_SITE) + '#sala-' + NET.code; }
 function netFromLink() { // convite: o endereço termina em #sala-CÓDIGO
   const m = /^#sala-([A-Za-z0-9]{5})$/.exec(location.hash || ''); if (!m || !netOk()) return false;
   S.mode = 'online'; openNet(); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
@@ -4716,11 +4742,11 @@ function startGame(modeId) {
 }
 function showHint(on) {
   if (on) {
-    const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix;
-    $('#hintt').textContent = free && !G.duel && matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Clique ou aperte uma seta para começar' : fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
-    $('#hints').textContent = free && matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Mova o mouse para guiar a cobra, ou use as setas. Segure o clique ou a barra de espaço para o turbo.' : free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
-    $('#tut').className = 'tut ' + (joy ? 'joy' : free ? 'tap' : S.set.ctrl);
-    if (G && G.duel) { $('#hintt').textContent = 'Cada um no seu joystick'; $('#hints').textContent = 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
+    const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix, pc = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    $('#hintt').textContent = pc ? (free ? 'Clique ou aperte uma seta para começar' : 'Aperte uma seta para começar') : fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
+    $('#hints').textContent = pc ? (free ? 'Mova o mouse para guiar a cobra, ou use as setas. Segure o clique ou a barra de espaço para o turbo.' : 'Vire com as setas ou com W, A, S e D. A barra de espaço pausa.') : free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
+    $('#tut').className = 'tut ' + (pc ? (free ? 'none' : 'dpad') : joy ? 'joy' : free ? 'tap' : S.set.ctrl);
+    if (G && G.duel) { $('#hintt').textContent = pc ? 'Um no W A S D, outro nas setas' : 'Cada um no seu joystick'; $('#hints').textContent = pc ? 'O Jogador 1 acelera com a barra de espaço e o Jogador 2 com Enter. Quem bater primeiro perde!' : 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
   }
   $('#hint').classList.toggle('on', on);
   $('#stick').classList.toggle('hintme', on);
@@ -4957,6 +4983,8 @@ const joyR = () => clamp(Math.min(W, H) * 0.13, 44, 70);
 let MB = false;
 addEventListener('pointerup', e => { if (MB && e.pointerType === 'mouse') { MB = false; freeBoost(); } });
 function freeBoost() { if (!G || !G.free) return; G.snakes[0].boost = !!(TB || MB || KD.has(' ') || KD.has('Shift') || (JOY && ((edgeT() && JOY.far) || JOY.dbl)) || (SW && SW.dbl) || (STK && STK.far)); }
+let MOUSE = false; // PC: jogando com o mouse, o joystick e o botão de turbo da tela só atrapalham; qualquer toque traz os dois de volta
+for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { const m = e.pointerType === 'mouse' && matchMedia('(hover:hover) and (pointer:fine)').matches; if (m !== MOUSE) { MOUSE = m; document.body.classList.toggle('mouse', m); } }, { passive: true, capture: true });
 // turbo ao empurrar o joystick até o fim: só se a pessoa ligar nos Ajustes (no Duelo vale sempre, pois não há botão)
 function edgeT() { return !!(S.set.edget || (G && G.duel)); }
 function freeStart() { if (G && G.free && G.state === 'ready') { beginPlay(); Hap.buzz(8); } }
@@ -5217,6 +5245,12 @@ const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1
 const keyName = k => k.length === 1 && k !== ' ' ? k.toLowerCase() : k;
 function freeKeys() {
   const p = G.snakes[0];
+  if (G.duel) { // Duelo no PC: Jogador 1 no W A S D, Jogador 2 nas setas
+    const eixo = (m, l, n, u) => [(KD.has(m) ? 1 : 0) - (KD.has(l) ? 1 : 0), (KD.has(n) ? 1 : 0) - (KD.has(u) ? 1 : 0)], a = eixo('d', 'a', 's', 'w'), b = eixo('ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'), q = G.snakes[1];
+    if (a[0] || a[1]) p.tgt = Math.atan2(a[1], a[0]);
+    if (q) { if (b[0] || b[1]) q.tgt = Math.atan2(b[1], b[0]); q.boost = KD.has('Enter') || !!(STK2 && STK2.far); }
+    freeBoost(); return;
+  }
   const x = (KD.has('ArrowRight') || KD.has('d') ? 1 : 0) - (KD.has('ArrowLeft') || KD.has('a') ? 1 : 0);
   const y = (KD.has('ArrowDown') || KD.has('s') ? 1 : 0) - (KD.has('ArrowUp') || KD.has('w') ? 1 : 0);
   if (x || y) p.tgt = Math.atan2(y, x);
@@ -5227,7 +5261,7 @@ addEventListener('keydown', e => {
   Snd.init();
   if (JE) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeStickEditor(); } return; }
   if (G) {
-    if (G.free && (e.key in KEYS || e.key === ' ' || e.key === 'Shift')) {
+    if (G.free && (e.key in KEYS || e.key === ' ' || e.key === 'Shift' || (G.duel && e.key === 'Enter' && playing()))) {
       e.preventDefault(); KD.add(keyName(e.key));
       if (playing()) { freeStart(); freeKeys(); }
       return;
@@ -5480,13 +5514,28 @@ function frame(T) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
+// o site abre o jogo já num modo: jogar/?modo=fugitivo
+function modeFromLink() {
+  let m = '';
+  try { const u = new URL(location.href); m = u.searchParams.get('modo') || ''; if (m) { u.searchParams.delete('modo'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) { }
+  if (!m || G || !MODES.some(x => x.id === m)) return false;
+  S.mode = m; save(); renderMenu(); startGame(m); return true;
+}
+// jogando pelo navegador no site: botão para voltar à página de baixar. Some no jogo instalado, no programa de PC e na janela do site
+function siteButton() {
+  let web = false;
+  try { web = /\/jogar\/(index\.html)?$/.test(location.pathname) && window.top === window && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !(matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches); } catch (e) { }
+  $('#bsite').hidden = !web || Math.min(innerWidth, innerHeight) < 430; // em celular estreito o atalho fica só nos Ajustes
+  $('#bsite2').hidden = !web;
+}
 function boot(data) {
   loadLocal(); fixSave(); applyPrefs();
   buildUI(); syncQuick();
   resize();
   startDemo(); layout();
   showScreen('menu');
-  setTimeout(netFromLink, 300); // abriu por um link de convite?
+  setTimeout(() => netFromLink() || modeFromLink(), 300); // abriu por um link de convite, ou o site mandou direto para um modo?
+  siteButton();
   setTimeout(payResume, 900); // voltou do Mercado Pago?
   const saved = data && data.g ? restoreGame(data.g) : null;
   if (saved && ['play', 'paused', 'countdown', 'ready'].includes(saved.state)) {

@@ -1,15 +1,25 @@
 {
+  "id": "/Snakeon/",
   "name": "Snake.ON",
   "short_name": "Snake.ON",
-  "start_url": "./",
+  "description": "Jogo da cobrinha com movimento para todo lado, doze modos e partidas online com os amigos.",
+  "start_url": "jogar/",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#0a2c1f",
   "theme_color": "#0f3b2a",
   "lang": "pt-BR",
+  "categories": ["games"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "screenshots": [
+    { "src": "site/jogo-celular.webp", "sizes": "714x1020", "type": "image/webp", "form_factor": "narrow", "label": "Partida no modo Livre 360°" },
+    { "src": "site/jogo.webp", "sizes": "1280x720", "type": "image/webp", "form_factor": "wide", "label": "Partida no modo Livre 360°" }
+  ],
+  "shortcuts": [
+    { "name": "Jogar com amigos", "url": "jogar/?modo=online", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

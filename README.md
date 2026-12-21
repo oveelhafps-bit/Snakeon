@@ -1,3 +1,9 @@
 # Snake.ON
 
-Snake.ON: jogo da cobrinha para celular e PC. Abra o endereço do site no Safari e use "Adicionar à Tela de Início" para jogar em tela cheia.
+Jogo da cobrinha para celular e PC, com doze modos e partidas online com os amigos.
+
+- Site: https://oveelhafps-bit.github.io/Snakeon/
+- Jogar direto: https://oveelhafps-bit.github.io/Snakeon/jogar/
+- Instalador para Windows: `baixar/Snake.ON-Instalador.exe`
+
+`app.html` é a versão que o programa de Windows busca ao abrir para se atualizar sozinho.
