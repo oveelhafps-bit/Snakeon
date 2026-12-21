@@ -4060,7 +4060,7 @@ function showHint(on) {
   if (on) {
     const free = G && G.free, joy = free ? S.set.fctl !== 'follow' : S.set.ctrl === 'joy', fix = joy && !!S.set.joyfix;
     $('#hintt').textContent = fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
-    $('#hints').textContent = free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
+    $('#hints').textContent = free && matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Mova o mouse para guiar a cobra, ou use as setas. Segure o clique ou a barra de espaço para o turbo.' : free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
     $('#tut').className = 'tut ' + (joy ? 'joy' : free ? 'tap' : S.set.ctrl);
     if (G && G.duel) { $('#hintt').textContent = 'Cada um no seu joystick'; $('#hints').textContent = 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
   }
@@ -4266,15 +4266,20 @@ let SW = null, JOY = null, TAPT = 0, TAPX = 0, TAPY = 0, TB = false, DP = null, 
 const KD = new Set();
 function playing() { return G && (G.state === 'play' || G.state === 'ready' || G.state === 'countdown'); }
 const joyR = () => clamp(Math.min(W, H) * 0.13, 44, 70);
-function freeBoost() { if (!G || !G.free) return; G.snakes[0].boost = !!(TB || KD.has(' ') || KD.has('Shift') || (JOY && ((edgeT() && JOY.far) || JOY.dbl)) || (SW && SW.dbl) || (STK && STK.far)); }
+let MB = false;
+addEventListener('pointerup', e => { if (MB && e.pointerType === 'mouse') { MB = false; freeBoost(); } });
+function freeBoost() { if (!G || !G.free) return; G.snakes[0].boost = !!(TB || MB || KD.has(' ') || KD.has('Shift') || (JOY && ((edgeT() && JOY.far) || JOY.dbl)) || (SW && SW.dbl) || (STK && STK.far)); }
 // turbo ao empurrar o joystick até o fim: só se a pessoa ligar nos Ajustes (no Duelo vale sempre, pois não há botão)
 function edgeT() { return !!(S.set.edget || (G && G.duel)); }
 function freeStart() { if (G && G.free && G.state === 'ready') { beginPlay(); Hap.buzz(8); } }
 function followAim(x, y) { const p = G.snakes[0]; if (p.hx === undefined) return; const dx = x - p.hx, dy = y - p.hy; if (dx * dx + dy * dy > 64) p.tgt = Math.atan2(dy, dx); }
-function releaseInputs() { JOY = null; SW = null; TB = false; KD.clear(); $('#bturbo').classList.remove('on'); stickReset(); stick2Reset(); freeBoost(); }
+function releaseInputs() { MB = false; JOY = null; SW = null; TB = false; KD.clear(); $('#bturbo').classList.remove('on'); stickReset(); stick2Reset(); freeBoost(); }
 addEventListener('pointerdown', e => {
   Snd.init();
   if (G && G.state === 'replay' && !e.target.closest('button,.modal.on')) { replayEnd(G); return; }
+  if (e.pointerType === 'mouse' && G && G.free && !G.duel && playing() && !e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk,#react')) { // PC: clique segurado é o turbo
+    const Q = lp(e); freeStart(); MB = true; followAim(Q.x, Q.y); freeBoost(); return;
+  }
   if (!playing() || e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk,#react') || stickOn()) return;
   const P = lp(e), dbl = performance.now() - TAPT < 330 && Math.hypot(P.x - TAPX, P.y - TAPY) < 70;
   if (G.free) {
@@ -4288,6 +4293,7 @@ addEventListener('pointerdown', e => {
 }, { passive: true });
 addEventListener('pointermove', e => {
   if (!G) return;
+  if (e.pointerType === 'mouse' && G.free && !G.duel && G.state === 'play' && !JOY && !STK && !SW) { const Q = lp(e); followAim(Q.x, Q.y); return; } // PC: a cobra segue o ponteiro do mouse
   if (JOY && e.pointerId === JOY.id) {
     const P = lp(e); JOY.x = P.x; JOY.y = P.y;
     let dx = JOY.x - JOY.ox, dy = JOY.y - JOY.oy, m = Math.hypot(dx, dy);
