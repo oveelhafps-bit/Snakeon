@@ -84,6 +84,7 @@ body.onehand:not(.land) .backbar{display:block}
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></symbol>
 <symbol id="c-palette" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 1 0 0 18.8c1.3 0 2.2-1 2.2-2.2 0-.6-.3-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4.4 4.4 0 0 0 4.4-4.3c0-4.4-4.2-7.8-9.4-7.8z" fill="#ffe9c2" stroke="#7a4a12" stroke-width="1.6"/><circle cx="7.3" cy="11.6" r="1.75" fill="#ff5a6a" stroke="none"/><circle cx="9.9" cy="7.2" r="1.75" fill="#ffb81a" stroke="none"/><circle cx="14.8" cy="6.9" r="1.75" fill="#3fbf5a" stroke="none"/><circle cx="17.7" cy="10.5" r="1.6" fill="#3d9bff" stroke="none"/><circle cx="8.2" cy="15.9" r="1.6" fill="#a86bff" stroke="none"/></symbol>
+<symbol id="c-bag" viewBox="0 0 24 24"><path d="M8.2 8.4V6.8a3.8 3.8 0 0 1 7.6 0v1.6" fill="none" stroke="#7a4a12" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 8.2h14.8l-1.2 11.6a1.8 1.8 0 0 1-1.8 1.6H7.6a1.8 1.8 0 0 1-1.8-1.6z" fill="#ff8a3d" stroke="#7a3a0c" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.4 10.4h11.2" stroke="#ffc58f" stroke-width="1.4"/><circle cx="12" cy="15.4" r="2.6" fill="#ffd84d" stroke="#8a5a00" stroke-width="1.3"/></symbol>
 <symbol id="c-trophy" viewBox="0 0 24 24"><path d="M7.2 6H4.3a3.2 3.2 0 0 0 3.4 4.6M16.8 6h2.9a3.2 3.2 0 0 1-3.4 4.6" fill="none" stroke="#e39a12" stroke-width="2"/><path d="M6.8 3.4h10.4v5.2a5.2 5.2 0 0 1-10.4 0z" fill="#ffcf3f" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.6v3.2a3 3 0 0 0 1.2 2.4" fill="none" stroke="#fff3b8" stroke-width="1.3"/><path d="M10.6 13.6h2.8v3h-2.8z" fill="#e39a12" stroke="#8a5a00" stroke-width="1.4"/><path d="M7.6 17h8.8v3.4H7.6z" fill="#b8742a" stroke="#5e3608" stroke-width="1.6"/></symbol>
 <symbol id="c-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5 1-4.7 4.5 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.5 6.5-1z" fill="#ffd84d" stroke="#a86a00" stroke-width="1.6"/><path d="M12 6.2l1.6 3.3" fill="none" stroke="#fff6c9" stroke-width="1.5"/></symbol>
 <symbol id="c-gear" viewBox="0 0 24 24"><path d="M10.3 2.6h3.4l.5 2.5 1.8.8 2.2-1.4 2.4 2.4-1.4 2.2.8 1.8 2.4.5v3.4l-2.4.5-.8 1.8 1.4 2.2-2.4 2.4-2.2-1.4-1.8.8-.5 2.4h-3.4l-.5-2.4-1.8-.8-2.2 1.4-2.4-2.4 1.4-2.2-.8-1.8-2.4-.5v-3.4l2.4-.5.8-1.8-1.4-2.2 2.4-2.4 2.2 1.4 1.8-.8z" fill="#d5dde8" stroke="#4d5766" stroke-width="1.5" transform="translate(1.1 1.1) scale(.91)"/><circle cx="12" cy="12" r="3.3" fill="#7b8696" stroke="#4d5766" stroke-width="1.5"/></symbol>
@@ -142,8 +143,8 @@ body.onehand:not(.land) .backbar{display:block}
 #speed{width:min(100%,360px)}
 .play{width:min(100%,360px);min-height:66px;font-size:28px;border-radius:22px}
 .play svg{width:30px;height:30px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:560px;margin-top:auto}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:18px;background:rgba(0,0,0,.34);font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:560px;margin-top:auto}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:18px;background:rgba(0,0,0,.34);font-size:13px;font-weight:600;min-width:0;letter-spacing:-.2px}
 .tile svg.i{width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
 .tile.dot::after{content:"";position:absolute;top:7px;right:calc(50% - 24px);width:13px;height:13px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 body.short:not(.land) #mascot{width:70px;height:70px}
@@ -174,7 +175,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 </style>
 <section class="scr" id="menu" aria-label="Menu principal">
   <div class="top">
-    <span class="coins" title="Moedas"><i class="coin"></i><b id="mcoins">0</b></span>
+    <button class="coins" title="Moedas: abrir a loja" data-go="shop"><i class="coin"></i><b id="mcoins">0</b></button>
     <span class="lvl" id="mlvl" title="Nível"><b id="mlvn">Nv. 1</b><i><u id="mlvb"></u></i></span>
     <span class="sp"></span>
     <button class="ico" id="borient" aria-label="Deitar a tela"><svg class="i"><use href="#i-rotl"/></svg></button>
@@ -192,6 +193,7 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
   <button class="btn gold play" id="bplay"><svg class="i"><use href="#i-play"/></svg>Jogar</button>
   <nav class="tiles" aria-label="Seções">
     <button class="tile" data-go="skins"><svg class="i"><use href="#c-palette"/></svg>Visual</button>
+    <button class="tile" data-go="shop"><svg class="i"><use href="#c-bag"/></svg>Loja</button>
     <button class="tile" data-go="rank"><svg class="i"><use href="#c-trophy"/></svg>Ranking</button>
     <button class="tile" data-go="ach"><svg class="i"><use href="#c-star"/></svg>Conquistas</button>
     <button class="tile" data-go="set"><svg class="i"><use href="#c-gear"/></svg>Ajustes</button>
@@ -210,6 +212,38 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 .card .btn[data-short]{opacity:.6}
 .card span.btn{cursor:default}
 </style>
+<style>
+.shopc{display:flex;flex-direction:column;gap:14px}
+.shopc h3{margin:6px 2px 0;font-size:19px;display:flex;align-items:baseline;gap:8px}
+.shopc h3 small{font-size:13px;color:var(--mut);font-weight:500}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.offers .card{padding:8px}
+.offers .card canvas{aspect-ratio:1/1}
+.offers .card .nm{font-size:14px}
+.offers .card .btn{font-size:15px;min-height:44px;padding:0 6px}
+.old{font-size:12px;color:var(--mut);margin-top:-4px}.old s{opacity:.8}.old b{color:#ff8a5c;font-weight:700}
+.rar{align-self:flex-start;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;letter-spacing:.3px}
+.rar.r0{background:#6f8a78}.rar.r1{background:#2f8fd8}.rar.r2{background:#9b4fe0}.rar.r3{background:linear-gradient(90deg,#f0a81c,#e8562a)}
+.chest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,216,77,.18),rgba(0,0,0,.3));border:2px solid rgba(255,216,77,.45)}
+.chest canvas{width:96px;height:96px}
+.chest b{font-size:18px}.chest p{margin:4px 0 10px;font-size:14px;color:var(--mut)}
+.chest.shake canvas{animation:chs .5s ease-in-out 2}
+@keyframes chs{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
+#mprize canvas{width:180px;height:140px;display:block;margin:6px auto;border-radius:16px}
+</style>
+<section class="scr sub" id="shop" aria-label="Loja">
+  <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Loja</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
+  <div class="pane shopc">
+    <h3>Ofertas do dia <small id="offtime"></small></h3>
+    <div class="offers" id="offers"></div>
+    <h3>Baú surpresa</h3>
+    <div class="chest" id="chestbox"><canvas id="chestcv" aria-hidden="true"></canvas><div><b>Uma skin ou rastro que você ainda não tem</b><p>Quanto mais raro, menor a chance. Nunca repete o que você já tem.</p><button class="btn gold" id="chestbuy"></button></div></div>
+    <h3>Todas as skins</h3>
+    <div class="grid" id="shopgrid"></div>
+  </div>
+  <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
+</section>
+
 <section class="scr sub" id="skins" aria-label="Visual">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Visual</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
   <div class="pane">
@@ -715,6 +749,14 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
     <h3 id="rvtitle">Continuar?</h3>
     <p class="why" id="rvtext"></p>
     <div class="col"><button class="btn gold" id="rvyes"></button><button class="btn ghost" id="rvno"></button></div>
+  </div>
+</div>
+<div class="modal" id="mprize" role="dialog" aria-modal="true" aria-labelledby="pztitle">
+  <div class="box">
+    <h3 id="pztitle">Você ganhou!</h3>
+    <canvas id="pzcv" aria-hidden="true"></canvas>
+    <p class="why" id="pztext"></p>
+    <div class="col"><button class="btn gold" id="pzuse">Usar agora</button><button class="btn ghost" data-close>Depois</button></div>
   </div>
 </div>
 <div class="modal" id="mask" role="dialog" aria-modal="true" aria-labelledby="atitle">
@@ -2504,6 +2546,7 @@ function showScreen(id) {
   screen = id;
   if (id === 'menu') renderMenu();
   else if (id === 'skins') renderVisual();
+  else if (id === 'shop') renderShop();
   else if (id === 'rank') renderRank();
   else if (id === 'ach') renderAch();
   else if (id === 'set') renderSettings();
@@ -2678,6 +2721,7 @@ function renderMenu() {
     drawModePreview(b.querySelector('canvas'), id);
   }
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
+  $('[data-go="shop"].tile').classList.toggle('dot', todayOffers().some(x => !hasIt(x) && x.price <= S.coins));
   $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !sk.ch && !S.owned.includes(sk.id) && sk.price <= S.coins));
   $('[data-go="ach"]').classList.toggle('dot', ensureDaily().got.length < 3);
   requestAnimationFrame(() => centerMode(false));
@@ -2728,13 +2772,73 @@ function renderVisual() {
       const act = (eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
         : sk.lock ? `<span class="lk">${esc(chTxt(sk))}</span>`
         : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.price)}</button>`) + edit;
-      return `<div class="card${eq ? ' eq' : ''}"><canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
+      return `<div class="card${eq ? ' eq' : ''}">${sk.price > 0 && !sk.lock ? rarTag(sk.price) : ''}<canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
     : THEMES.map(th => {
       const eq = S.theme === th.id;
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : `<button class="btn" data-theme="${th.id}">Usar</button>`}</div>`;
     }).join('');
   requestAnimationFrame(() => { for (const cvs of $$('#vgrid canvas')) drawCardPreview(cvs); });
+}
+/* lojinha: ofertas do dia, baú surpresa e todas as skins com a raridade */
+const RAR = ['Comum', 'Rara', 'Épica', 'Lendária'];
+const rarOf = p => p <= 100 ? 0 : p <= 200 ? 1 : p <= 300 ? 2 : 3;
+const rarTag = p => `<span class="rar r${rarOf(p)}">${RAR[rarOf(p)]}</span>`;
+const CHEST_PRICE = 150;
+function shopPool() { // o que ainda dá para comprar
+  return SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !S.owned.includes(k.id)).map(k => ({ k: 'sk', o: k }))
+    .concat(TRAILS.filter(t => t.price > 0 && !t.ch && !S.trails.includes(t.id)).map(t => ({ k: 'tr', o: t })));
+}
+function todayOffers() { // três ofertas por dia, iguais o dia todo: duas skins e um rastro, com 30% a 40% de desconto
+  const r = seeded([...dayKey()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)), pick = (arr, n) => { const a = arr.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+  const sk = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom), tr = TRAILS.filter(t => t.price > 0 && !t.ch);
+  return pick(sk, 2).map(o => ({ k: 'sk', o })).concat(pick(tr, 1).map(o => ({ k: 'tr', o }))).map(x => { const off = [0.3, 0.35, 0.4][Math.floor(r() * 3)]; return { ...x, off, price: Math.max(10, Math.round(x.o.price * (1 - off) / 5) * 5) }; });
+}
+const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : S.trails.includes(x.o.id);
+function giveIt(x) { if (x.k === 'sk') { S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; } else { S.trails.push(x.o.id); S.trail = x.o.id; } }
+function shopCard(x, price, extra) {
+  const own = hasIt(x), cv = x.k === 'sk' ? `data-sk="${x.o.id}"` : `data-tr="${x.o.id}"`;
+  const act = own ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Seu</span>' : `<button class="btn gold" data-sbuy="${x.k}:${x.o.id}:${price}"${S.coins < price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(price)}</button>`;
+  return `<div class="card">${rarTag(x.o.price)}<canvas ${cv} aria-hidden="true"></canvas><span class="nm">${esc(x.o.name)}</span>${extra || ''}${act}</div>`;
+}
+function renderShop() {
+  updateCoins(); buildSprites(L.cell);
+  $('#offers').innerHTML = todayOffers().map(x => shopCard(x, x.price, `<span class="old"><s>${fmt(x.o.price)}</s> <b>−${Math.round(x.off * 100)}%</b></span>`)).join('');
+  const now = new Date(), left = (24 - now.getHours()) * 60 - now.getMinutes();
+  $('#offtime').textContent = 'novas em ' + Math.floor(left / 60) + 'h' + String(left % 60).padStart(2, '0');
+  const pool = shopPool(), cb = $('#chestbuy');
+  cb.innerHTML = pool.length ? `<i class="coin s"></i>${CHEST_PRICE}` : 'Você já tem tudo!'; cb.disabled = !pool.length; cb.toggleAttribute('data-short', S.coins < CHEST_PRICE);
+  $('#shopgrid').innerHTML = SKINS.filter(k => k.price > 0 && !k.lock && !k.custom).map(o => shopCard({ k: 'sk', o }, o.price)).join('');
+  requestAnimationFrame(() => { for (const cv of $$('#shop canvas[data-sk], #shop canvas[data-tr]')) drawCardPreview(cv); drawChestCanvas($('#chestcv')); });
+}
+function drawChestCanvas(cv) { const p = prepCanvas(cv); if (!p) return; const sp = SPR.chest; if (sp) p.c.drawImage(sp, 0, 0, p.w, p.h); }
+function shopBuy(code) {
+  const [k, id, pr] = code.split(':'), price = +pr, o = k === 'sk' ? skinById(id) : trailById(id), x = { k, o };
+  if (!o || hasIt(x)) return;
+  if (S.coins < price) { toast(`Faltam ${fmt(price - S.coins)} moedas. Jogue para ganhar mais!`, 'lock'); Snd.click(); return; }
+  ask('Comprar ' + o.name + '?', `Custa ${fmt(price)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
+    if (S.coins < price || hasIt(x)) return;
+    S.coins -= price; giveIt(x); save(); Snd.buy(); toast((k === 'sk' ? 'Skin ' : 'Rastro ') + o.name + ' é sua!', 'palette'); checkAch(); renderShop();
+  });
+}
+function openChest() {
+  const pool = shopPool(); if (!pool.length) return;
+  if (S.coins < CHEST_PRICE) { toast(`Faltam ${fmt(CHEST_PRICE - S.coins)} moedas para o baú.`, 'lock'); Snd.click(); return; }
+  ask('Abrir o baú surpresa?', `Custa ${CHEST_PRICE} moedas e dá uma skin ou rastro que você ainda não tem.`, 'Abrir', () => {
+    const pl = shopPool(); if (S.coins < CHEST_PRICE || !pl.length) return;
+    S.coins -= CHEST_PRICE; // sorteio: itens baratos saem mais, os lendários são raros
+    let tot = 0; const w = pl.map(x => { const v = 1 / Math.pow(x.o.price, 1.3); tot += v; return v; });
+    let r = Math.random() * tot, i = 0; while (i < pl.length - 1 && (r -= w[i]) > 0) i++;
+    const x = pl[i]; giveIt(x); save(); renderShop();
+    const box = $('#chestbox'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); Snd.chest ? Snd.chest() : Snd.buy();
+    setTimeout(() => {
+      $('#pztitle').textContent = RAR[rarOf(x.o.price)] + '! ' + x.o.name;
+      $('#pztext').textContent = (x.k === 'sk' ? 'Skin nova' : 'Rastro novo') + ', que vale ' + fmt(x.o.price) + ' moedas. Já está em uso.';
+      const cv = $('#pzcv'); delete cv.dataset.sk; delete cv.dataset.tr; cv.dataset[x.k] = x.o.id;
+      $('#pzuse').onclick = () => { Snd.click(); closeModal('mprize'); };
+      openModal('mprize'); requestAnimationFrame(() => drawCardPreview(cv)); confetti($('#mprize .box')); Snd.ach();
+    }, REDUCED ? 0 : 1000);
+  });
 }
 function onVisualClick(e) {
   const b = e.target.closest('button'); if (!b) return;
@@ -2940,6 +3044,8 @@ function openHelp() {
 function buildUI() {
   buildMenu();
   $('#vgrid').addEventListener('click', onVisualClick);
+  $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy]'); if (b) shopBuy(b.dataset.sbuy); });
+  $('#chestbuy').addEventListener('click', openChest);
   for (const b of $$('#vtabs button')) b.addEventListener('click', () => { vtab = b.dataset.t; Snd.click(); renderVisual(); });
   $('#rmodes').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { rmode = b.dataset.rm; Snd.click(); renderRank(); } });
   for (const b of $$('#rscope button')) b.addEventListener('click', () => { rscope = b.dataset.s; Snd.click(); renderRank(); });
@@ -4532,7 +4638,7 @@ function onGameOver(g) {
   const entry = { n: S.nick, s: sc, l: g.maxLen, d: g.speed, t: Date.now() };
   let pos = -1;
   if (sc > 0) { const list = (S.scores[m] || []).concat([entry]).sort((a, b) => b.s - a.s).slice(0, 10); S.scores[m] = list; pos = list.indexOf(entry); }
-  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2; // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
+  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
   addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
