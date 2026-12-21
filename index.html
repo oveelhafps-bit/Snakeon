@@ -4669,7 +4669,13 @@ document.addEventListener('focusout', () => setTimeout(unscroll, 60));
 addEventListener('orientationchange', () => setTimeout(onResize, 80));
 try { window.screen.orientation.addEventListener('change', onResize); } catch (e) { }
 // tela cheia: só onde o aparelho deixa (o iPhone não deixa páginas, só vídeos); o botão some onde não dá
-const FS = {
+const NAT = window.NATFS || null; // aplicativo de PC: quem entra em tela cheia é a janela do programa
+const FS = NAT ? {
+  el: () => NAT.on ? document.documentElement : null,
+  ok: () => true,
+  enter() { return Promise.resolve().then(() => NAT.enter()).then(() => { NAT.on = true; return true; }, () => false); },
+  exit() { return Promise.resolve().then(() => NAT.exit()).then(() => { NAT.on = false; }, () => { }); }
+} : {
   el: () => document.fullscreenElement || document.webkitFullscreenElement || null,
   ok: () => { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); },
   enter() { const d = document.documentElement; try { const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen(); return Promise.resolve(p).then(() => true, () => false); } catch (e) { return Promise.resolve(false); } },
@@ -4684,9 +4690,10 @@ function syncFullBtn() {
 function wantFull() { if (S.set.fs && FS.ok() && !FS.el()) FS.enter(); } // chamado dentro de um toque, como o navegador exige
 $('#bfull').onclick = () => {
   Snd.init(); Snd.click();
-  if (FS.el()) { S.set.fs = false; save(); FS.exit().then(syncFullBtn); }
-  else FS.enter().then(ok => { if (ok) { S.set.fs = true; save(); } else toast('A tela cheia não está disponível aqui.', 'fson'); syncFullBtn(); });
+  if (FS.el()) { S.set.fs = false; save(); FS.exit().then(() => { syncFullBtn(); onResize(); }); }
+  else FS.enter().then(ok => { if (ok) { S.set.fs = true; save(); } else toast('A tela cheia não está disponível aqui.', 'fson'); syncFullBtn(); onResize(); });
 };
+if (NAT) addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); $('#bfull').click(); } }); // no aplicativo, F11 também troca
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFullBtn(); onResize(); });
 function flipOrient() { // botão do menu: deita ou põe em pé, voltando para Automática quando ela já dá o formato pedido
   const want = !LAND;
