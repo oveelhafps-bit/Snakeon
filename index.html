@@ -952,7 +952,7 @@ const BOSSES = [
   { name: 'Titã', len: 85, k: 1.9, v: 0.86, dash: null }
 ];
 const SWATCH = ['#86e86e', '#38a94c', '#6fdcff', '#1f6fd1', '#ffe36b', '#ff8a1f', '#ef3b36', '#ff7ac8', '#b38cff', '#ffffff', '#30343f', '#7a4be0'];
-const BOTK = { facil: { mean: 0.3, blind: 2.4 }, normal: { mean: 1, blind: 1 }, dificil: { mean: 1.9, blind: 0.3 } };
+const BOTK = { facil: { mean: 0.3, blind: 2.4, look: 0.6 }, normal: { mean: 1, blind: 1, look: 1 }, dificil: { mean: 1.9, blind: 0.3, look: 1.15 } }; // look: quão longe o robô olha à frente (no fácil ele se distrai e enxerga menos)
 const SENS = { alta: 8, media: 12, baixa: 18 };
 const ITEM_INFO = {
   fruit: { name: 'Frutas', txt: 'Valem 10 pontos e a cobra cresce um pedaço.' },
@@ -2924,7 +2924,7 @@ function openHelp() {
     + `<div><p><b>Controles:</b> ${esc(ctrlNote(S.set.ctrl))} No computador, use as setas ou W A S D.</p></div>`
     + '<div><p><b>Em pé ou deitado:</b> vire o celular de lado para jogar deitado. Se a rotação estiver travada, toque no botão de girar no menu. Em Ajustes dá para deixar a tela sempre em pé ou sempre deitada.</p></div>'
     + items.map(t => `<div><canvas data-it="${t}" aria-hidden="true"></canvas><span><b>${esc(ITEM_INFO[t].name)}</b><span>${esc(ITEM_INFO[t].txt)}</span></span></div>`).join('')
-    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, segure o botão Turbo (nos Ajustes dá para ligar o turbo também na borda do joystick). O turbo gasta um pouco do seu tamanho, que fica no chão como comida, e só funciona com tamanho acima de 6. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
+    + '<div><p><b>Livre 360°:</b> arraste a bolinha do joystick para virar para qualquer lado. Para acelerar, segure o botão Turbo (nos Ajustes dá para ligar o turbo também na borda do joystick). O turbo gasta um pouco do seu tamanho, que fica no chão como comida, e só funciona com tamanho acima de 6. Quanto maior a cobra, mais devagar ela anda: aí o turbo é o jeito de correr. Lá você não bate no próprio corpo, só nas outras cobras e na borda.</p></div>'
     + '<div><p><b>Combo:</b> coma uma coisa atrás da outra, rapidinho, para multiplicar os pontos até ×5.</p></div>'
     + '<div><p><b>Velocidade:</b> Lenta vale ×1, Normal ×2 e Rápida ×3 nos pontos.</p></div>'
     + '<div><p><b>Moedas:</b> cada partida rende moedas pelos pontos feitos. Use em Visual para liberar skins novas.</p></div>';
@@ -3034,8 +3034,11 @@ function fRespawn(g, s, first) {
   for (let k = 0; k < 40; k++) {
     const x = rnd(g.z[0] + 5, g.z[2] - 5), y = rnd(g.z[1] + 5, g.z[3] - 5);
     if (p !== s && p.alive && (p.x - x) ** 2 + (p.y - y) ** 2 < (first ? 230 : 150)) continue;
-    if (!fClear(g, x, y, 4, s)) continue;
-    fPlace(s, x, y, Math.atan2(FH / 2 - y, FW / 2 - x) + rnd(-0.8, 0.8), first ? rnd(6, 15) : 6);
+    if (!fClear(g, x, y, k < 30 ? 6 : 4, s)) continue; // primeiro tenta lugares bem livres
+    if (k < 30 && g.snakes.some(o => o !== s && o.alive && (o.x - x) ** 2 + (o.y - y) ** 2 < 100)) continue; // e longe da cabeça das outras
+    let ang = Math.atan2(FH / 2 - y, FW / 2 - x) + rnd(-0.8, 0.8), bv = -1; s.x = x; s.y = y;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, v = fRay(g, s, a) - Math.abs(fang(a - ang)) * 0.3; if (v > bv) { bv = v; if (fRay(g, s, a) >= 4) ang = a; } } // nasce virada para o lado com mais espaço
+    fPlace(s, x, y, ang, first ? rnd(6, 15) : 6); s.cap = Math.round(rnd(28, 64));
     s.ghost = first ? 0 : 1600;
     return;
   }
@@ -3143,7 +3146,11 @@ function createFreeGame(speed, modeId) {
   return g;
 }
 function inLake(g, x, y) { const R = g.lakes; if (!R || !R.length) return false; for (const k of R) { const dx = x - k[0], dy = y - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) return true; } return false; }
-function fSpeed(g, s) { return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (s.boost && s.len > 6 ? 1.8 : 1) * (s.bot && g.fx.slow > 0 ? 0.6 : 1) * (!s.bot && g.fx.dash > 0 ? 2 : 1); }
+// quanto maior a cobra, mais devagar: do tamanho 8 ao 80 ela perde até 40% da velocidade (o chefão tem a velocidade dele).
+// O turbo sente só metade disso, então cobra grande usa o turbo para correr (e o turbo gasta tamanho, o que deixa ela mais leve)
+function fSizeMul(s) { return s.boss ? 1 : 1 - 0.4 * clamp((s.len - 8) / 72, 0, 1); }
+function fSpeedAt(g, s, boost) { const sm = fSizeMul(s); return (inLake(g, s.x, s.y) ? 0.62 : 1) * (s.vmul || 1) * FSPEED[g.speed] * (boost && s.len > 6 ? 1.8 * Math.sqrt(sm) : sm) * (s.bot && g.fx.slow > 0 ? 0.6 : 1) * (!s.bot && g.fx.dash > 0 ? 2 : 1); }
+function fSpeed(g, s) { return fSpeedAt(g, s, s.boost); }
 function fMove(g, s, sec) {
   const boosting = s.boost && s.len > 6, gh = s.ghost > 0 || (!s.bot && g.fx.ghost > 0);
   const turn = (s.net ? 5.6 : s.bot ? 4.4 : (JSENS[S.set.jsens] || JSENS.media).turn * (S.set.qturn ? 1.4 : 1)) * (boosting ? 0.85 : 1) * sec;
@@ -3189,6 +3196,106 @@ function fDanger(g, s, a) {
   }
   return 0;
 }
+// ---- olhos das cobras robôs ----
+// Duas grades com os pedaços de corpo de todas as cobras, refeitas a cada rodada de decisão: uma para medir a folga até o corpo
+// mais perto (casas de 2), outra para medir quanto espaço livre tem num lugar (casas de 1).
+const AI_OFF = [0, -0.3, 0.3, -0.62, 0.62, -0.95, 0.95, -1.35, 1.35, -1.85, 1.85, -2.45, 2.45, Math.PI];
+const AIG = { g: null, t: -1, qw: 0, qh: 0, head: null, next: null, px: null, py: null, own: null, rad: new Float32Array(64), fw: 0, fh: 0, occ: null, stat: null, statFor: null, rocky: false };
+const AIS = { t: 0, c: 0, x: 0, y: 0 }, AIH = { n: 0, x: new Float32Array(64), y: new Float32Array(64), vx: new Float32Array(64), vy: new Float32Array(64), r: new Float32Array(64) }, AIF = { q: null, seen: null, st: 0 };
+function aiQ(x, y) { return clamp(Math.floor(x / 2) + 1, 0, AIG.qw - 1) + clamp(Math.floor(y / 2) + 1, 0, AIG.qh - 1) * AIG.qw; }
+function aiF(x, y) { return clamp(Math.floor(x), 0, AIG.fw - 1) + clamp(Math.floor(y), 0, AIG.fh - 1) * AIG.fw; }
+function aiBuild(g) {
+  const qw = Math.ceil(FW / 2) + 2, qh = Math.ceil(FH / 2) + 2, fw = Math.ceil(FW), fh = Math.ceil(FH);
+  if (AIG.qw !== qw || AIG.qh !== qh) { AIG.qw = qw; AIG.qh = qh; AIG.head = new Int32Array(qw * qh); }
+  if (AIG.fw !== fw || AIG.fh !== fh) { AIG.fw = fw; AIG.fh = fh; AIG.occ = new Uint32Array(fw * fh); AIG.statFor = null; }
+  AIG.head.fill(-1); AIG.occ.fill(0);
+  let cap = 0;
+  for (const o of g.snakes) if (o.alive) cap += (o.pts.length >> 2) + (o.old ? o.old.pts.length >> 2 : 0) + 2;
+  if (!AIG.next || AIG.next.length < cap) { const c = Math.max(4096, cap * 2); AIG.next = new Int32Array(c); AIG.px = new Float32Array(c); AIG.py = new Float32Array(c); AIG.own = new Uint8Array(c); }
+  let n = 0;
+  for (let oi = 0; oi < g.snakes.length && oi < 64; oi++) {
+    const o = g.snakes[oi]; if (!o.alive) continue;
+    AIG.rad[oi] = o.boss ? 0.68 * (o.thick || 1.5) : 0.37 * fThick(o) + 0.34; // mesma distância que derruba em fCollide
+    const bit = 1 << (oi & 31);
+    for (const p of o.old ? [o.pts, o.old.pts] : [o.pts]) for (let i = 0; i + 1 < p.length; i += 4) {
+      const x = p[i], y = p[i + 1], c = aiQ(x, y);
+      AIG.px[n] = x; AIG.py[n] = y; AIG.own[n] = oi; AIG.next[n] = AIG.head[c]; AIG.head[c] = n; n++;
+      AIG.occ[aiF(x, y)] |= bit;
+    }
+  }
+  if (AIG.statFor !== g) { // pedras e muros não mudam: marca uma vez por partida (3 = não passa, 2 = perto de pedra)
+    const st = new Uint8Array(fw * fh); AIG.rocky = !!((g.rocks && g.rocks.length) || (g.walls && g.walls.length));
+    if (AIG.rocky) for (let iy = 0; iy < fh; iy++) for (let ix = 0; ix < fw; ix++) { const x = ix + 0.5, y = iy + 0.5; if (rockAt(g, x, y, 0.55)) st[ix + iy * fw] = 3; else if (rockAt(g, x, y, 1.6)) st[ix + iy * fw] = 2; }
+    AIG.stat = st; AIG.statFor = g;
+  }
+  AIG.g = g; AIG.t = g.time;
+}
+// folga entre um ponto e o corpo mais perto que não seja o da própria cobra (negativo = encostou)
+function aiClear(x, y, si, lim) {
+  let best = lim; const cx = clamp(Math.floor(x / 2) + 1, 0, AIG.qw - 1), cy = clamp(Math.floor(y / 2) + 1, 0, AIG.qh - 1);
+  for (let yy = Math.max(0, cy - 1); yy <= Math.min(AIG.qh - 1, cy + 1); yy++) for (let xx = Math.max(0, cx - 1); xx <= Math.min(AIG.qw - 1, cx + 1); xx++)
+    for (let k = AIG.head[xx + yy * AIG.qw]; k >= 0; k = AIG.next[k]) {
+      const o = AIG.own[k]; if (o === si) continue;
+      const dx = AIG.px[k] - x, dy = AIG.py[k] - y, r = AIG.rad[o], m = best + r;
+      if (dx * dx + dy * dy < m * m) best = Math.sqrt(dx * dx + dy * dy) - r;
+    }
+  return best;
+}
+// cabeças por perto e para onde vão: o caminho que elas vão fazer vira corpo, então também é perigo
+function aiHeads(g, s, si) {
+  let n = 0; const hunt = s.prey !== undefined && g.time < (s.huntUntil || 0);
+  for (let oi = 0; oi < g.snakes.length && n < 64; oi++) {
+    const o = g.snakes[oi]; if (oi === si || !o.alive || (hunt && o.id === s.prey) || (g.teams && s.team && o.team === s.team)) continue;
+    const dx = o.x - s.x, dy = o.y - s.y; if (dx * dx + dy * dy > 196) continue;
+    const v = g.fx.freeze > 0 && o.bot && !o.net ? 0 : fSpeed(g, o);
+    AIH.x[n] = o.x; AIH.y[n] = o.y; AIH.vx[n] = Math.cos(o.ang) * v; AIH.vy[n] = Math.sin(o.ang) * v; AIH.r[n] = AIG.rad[oi] + 0.1; n++;
+  }
+  AIH.n = n;
+}
+// imagina a cobra virando para a direção a (com o limite de curva dela) e seguindo reto; guarda quando bate e a menor folga
+function aiSim(g, s, si, a, boost, H) {
+  let x = s.x, y = s.y, ang = s.ang, minC = 9, t = 0;
+  const bo = boost && s.len > 6, v = fSpeedAt(g, s, boost), dt = 0.06, om = 4.4 * (bo ? 0.85 : 1) * dt, z = g.z, zm = g.royale ? 1.2 : 0.4;
+  while (t < H - 1e-6) {
+    t += dt;
+    ang = fang(ang + clamp(fang(a - ang), -om, om));
+    x += Math.cos(ang) * v * dt; y += Math.sin(ang) * v * dt;
+    if (g.wrap) { if (x < 0) x += FW; else if (x >= FW) x -= FW; if (y < 0) y += FH; else if (y >= FH) y -= FH; }
+    let c = g.wrap ? 9 : Math.min(x - z[0], y - z[1], z[2] - x, z[3] - y) - zm;
+    if (AIG.rocky && c > 0 && AIG.stat[aiF(x, y)] >= 2) { if (rockAt(g, x, y, 0.32)) c = -1; else if (rockAt(g, x, y, 0.9)) c = Math.min(c, 0.3); }
+    if (c > 0.12) c = Math.min(c, aiClear(x, y, si, 0.9));
+    for (let k = 0; k < AIH.n && c > 0.12; k++) {
+      const ex = AIH.vx[k] * t, ey = AIH.vy[k] * t, px = x - AIH.x[k], py = y - AIH.y[k], L2 = ex * ex + ey * ey;
+      const u = L2 > 1e-6 ? clamp((px * ex + py * ey) / L2, 0, 1) : 0, dx = px - ex * u, dy = py - ey * u, cc = Math.sqrt(dx * dx + dy * dy) - AIH.r[k];
+      if (cc < c) c = cc;
+    }
+    if (c < 0.12) { AIS.t = Math.min(t - dt, H - 0.001); AIS.c = Math.min(minC, c); AIS.x = x; AIS.y = y; return; }
+    if (c < minC) minC = c;
+  }
+  AIS.t = H; AIS.c = minC; AIS.x = x; AIS.y = y;
+}
+// quanto espaço livre dá para alcançar a partir de um lugar (em casas, até cap): evita se meter num bolsão fechado
+function aiSpace(g, x, y, bit, cap) {
+  const w = AIG.fw, h = AIG.fh, N = w * h;
+  if (!AIF.seen || AIF.seen.length !== N) { AIF.seen = new Uint32Array(N); AIF.q = new Int32Array(N); AIF.st = 0; }
+  const st = ++AIF.st, seen = AIF.seen, q = AIF.q, occ = AIG.occ, sta = AIG.stat, z = g.z, wrap = g.wrap;
+  const lx = wrap ? 0 : clamp(Math.ceil(z[0]), 0, w - 1), hx = wrap ? w - 1 : clamp(Math.floor(z[2] - 1), 0, w - 1), ly = wrap ? 0 : clamp(Math.ceil(z[1]), 0, h - 1), hy = wrap ? h - 1 : clamp(Math.floor(z[3] - 1), 0, h - 1);
+  const c0 = clamp(Math.floor(x), lx, hx) + clamp(Math.floor(y), ly, hy) * w;
+  let head = 0, tail = 0, n = 0; seen[c0] = st; q[tail++] = c0;
+  while (head < tail && n < cap) {
+    const c = q[head++], cx = c % w, cy = (c - cx) / w; n++;
+    for (let d = 0; d < 4; d++) {
+      let nx = cx + (d === 0 ? 1 : d === 1 ? -1 : 0), ny = cy + (d === 2 ? 1 : d === 3 ? -1 : 0);
+      if (wrap) { if (nx < 0) nx = w - 1; else if (nx >= w) nx = 0; if (ny < 0) ny = h - 1; else if (ny >= h) ny = 0; }
+      else if (nx < lx || nx > hx || ny < ly || ny > hy) continue;
+      const nc = nx + ny * w; if (seen[nc] === st) continue; seen[nc] = st;
+      if (sta[nc] === 3 || (occ[nc] & ~bit)) continue;
+      q[tail++] = nc;
+    }
+  }
+  return n;
+}
+function aiCrowd(g, s, x, y) { for (const o of g.snakes) if (o !== s && o.alive && (o.x - x) ** 2 + (o.y - y) ** 2 < 25) return true; return false; }
 function fThink(g, s) {
   let tx, ty, bd = 1e9, rush = false;
   for (const f of g.foods) {
@@ -3217,9 +3324,9 @@ function fThink(g, s) {
   }
   let fd = 0;
   let prey = s.prey !== undefined && g.time < (s.huntUntil || 0) ? g.snakes.find(o => o.id === s.prey && o.alive && !(o.ghost > 0)) : null;
-  if (!prey && s.len > 9 && g.time > 7000 && Math.random() < 0.02 * mean) { // nos primeiros segundos ninguém caça
+  if (!prey && s.len > 9 && g.time > 7000 && Math.random() < 0.012 * mean) { // nos primeiros segundos ninguém caça; e robô só caça gente, não outro robô
     let pd = 170;
-    for (const o of g.snakes) { if (o === s || !o.alive || o.ghost > 0 || o.boss || (g.teams && o.team === s.team)) continue; const d2 = (o.x - s.x) ** 2 + (o.y - s.y) ** 2; if (d2 > 9 && d2 < pd) { pd = d2; prey = o; } }
+    for (const o of g.snakes) { if (o === s || !o.alive || o.ghost > 0 || o.boss || (o.bot && !o.net) || (g.teams && o.team === s.team)) continue; const d2 = (o.x - s.x) ** 2 + (o.y - s.y) ** 2; if (d2 > 9 && d2 < pd) { pd = d2; prey = o; } }
     if (prey) { s.prey = prey.id; s.huntUntil = g.time + rnd(1800, 3200); }
   }
   let hunting = false;
@@ -3230,24 +3337,36 @@ function fThink(g, s) {
     hunting = true;
     if (dist > 16 && !g.fug) s.huntUntil = 0;
   }
-  const want = Math.atan2(ty - s.y, tx - s.x), blind = !g.fit && Math.random() < [0.05, 0.018, 0.006][g.speed] * bk.blind; // em mapa de uma tela o robô não tem momento de distração
-  let best = s.ang, bs = -1e9, bo = 0; const sweep = [0, 0];
-  for (const off of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5]) {
-    // virar muito para um lado passa pelas direções do meio: se elas são perigosas, a curva toda é
-    const a = s.ang + off, d0 = blind ? 0 : fDanger(g, s, a), side = off > 0 ? 1 : 0, dz = off ? Math.max(d0, sweep[side] * 0.9) : d0;
-    if (off) sweep[side] = Math.max(sweep[side], d0);
-    // perigo pesa mais que a vontade de comer, e ele não fica trocando de lado no meio da curva
-    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0) + (tight && !blind ? (fRay(g, s, a) - 7) * (g.fit ? 0.9 : 0.45) : 0);
-    if (sc > bs) { bs = sc; best = a; bo = off; }
+  const want = Math.atan2(ty - s.y, tx - s.x);
+  // cada robô imagina o caminho em várias direções durante quase um segundo, já contando quanto consegue virar, e fica com
+  // um que não bate; entre os seguros, prefere o que leva para a comida e deixa mais folga e mais espaço livre
+  if (AIG.t !== g.time || AIG.g !== g) aiBuild(g);
+  const si = g.snakes.indexOf(s), bit = 1 << (si & 31);
+  const blind = Math.random() < [0.03, 0.01, 0.004][g.speed] * bk.blind; // distração: por um instante só olha bem pertinho
+  const H = blind ? 0.36 : (s.boost ? 1 : 0.85) * (bk.look || 1);
+  aiHeads(g, s, si);
+  let best = s.ang, bs = -1e9, bo = 0, bT = 0, bC = 0;
+  for (const off of AI_OFF) {
+    const a = fang(s.ang + off);
+    aiSim(g, s, si, a, s.boost, H);
+    let sc;
+    if (AIS.t < H) sc = -100 + AIS.t * 40 + Math.max(AIS.c, -1); // todos batem: fica com o que demora mais para bater
+    else {
+      sc = -Math.abs(fang(a - want)) - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.5 : 0);
+      if (!blind) { sc += Math.min(AIS.c, 0.8) * 1.6; const sp = aiSpace(g, AIS.x, AIS.y, bit, 36); if (sp < 36) sc -= (36 - sp) * 0.14; }
+    }
+    if (sc > bs) { bs = sc; best = a; bo = off; bT = AIS.t; bC = AIS.c; }
   }
   s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
-  const clear = !fDanger(g, s, best);
+  s.urgent = bT < H || bC < 0.25; // no aperto pensa de novo já no próximo quadro
+  let clear = bT >= H && bC > 0.35;
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
-  if (rush && !prey && s.len > 7 && clear && Math.abs(fang(best - want)) < 0.6) s.boostUntil = g.time + 300; // corre para chegar primeiro nos restos
+  if (rush && !prey && s.len > 7 && clear && Math.abs(fang(best - want)) < 0.6 && !aiCrowd(g, s, tx, ty)) s.boostUntil = g.time + 300; // corre para chegar primeiro nos restos, se lá não tiver bolo de cobras
   if (hunting && !g.fug && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
   if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
   if (g.fug && !s.boss) s.boostUntil = fd > 15 && clear ? g.time + 300 : 0; // caçadora só usa turbo para alcançar de longe: de perto dá para fugir no turbo
   if (g.fit && !s.boss) s.boostUntil = 0; // mapa de uma tela: sem turbo, para dar tempo de virar
+  if (clear && !s.boost && g.time < (s.boostUntil || 0)) { aiSim(g, s, si, best, true, 1); if (AIS.t < 1 || AIS.c < 0.3) clear = false; } // antes de acelerar, confere o caminho na velocidade do turbo
   if (!clear) s.boostUntil = 0; // perigo à frente: solta o turbo para conseguir virar
   s.boost = g.time < (s.boostUntil || 0);
 }
@@ -3358,7 +3477,7 @@ function fConsume(g, s, f) {
     s.len += t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1;
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
     if (g.net) s.sc = (s.sc || 0) + (t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
-    if (s.bot) { if ((g.fit || g.fug) && s.len > 16) s.len = 16; ffx('boteat', { g, f, s }); return; } // mapa de uma tela: robô não cresce sem parar
+    if (s.bot) { const cap = g.fit || g.fug ? 16 : s.boss ? 1e9 : s.cap || 60; if (s.len > cap) s.len = cap; ffx('boteat', { g, f, s }); return; } // robô não cresce sem parar: cada um tem o seu tamanho máximo (de 28 a 64; 16 em mapa de uma tela)
     g.combo = g.time - g.lastEat <= comboWindow(g) ? Math.min(5, g.combo + 1) : 1;
     g.lastEat = g.time; g.maxCombo = Math.max(g.maxCombo, g.combo);
     const pts = addScore(g, t === 'gem' ? 50 : t === 'pellet' ? (f.small ? 2 : f.rest ? 12 : 5) : 10);
@@ -3472,7 +3591,7 @@ function updateFree(g, dt) {
       if (!s.alive) { if ((s.bot || g.net) && g.time >= s.respawn) { fRespawn(g, s, false); if (!s.bot) { g.cam.x = s.x; g.cam.y = s.y; } } continue; }
       if (s.ghost > 0) s.ghost = Math.max(0, s.ghost - dt);
       if (s.bot && !s.net && g.fx.freeze > 0) continue; // gelo: os robôs ficam parados
-      if (s.bot && !s.net && think) fThink(g, s);
+      if (s.bot && !s.net && (think || s.urgent)) fThink(g, s);
       fMove(g, s, sec);
     }
     fPortals(g); fWrap(g); fCollide(g);
