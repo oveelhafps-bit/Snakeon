@@ -83,6 +83,10 @@ body.onehand:not(.land) .backbar{display:block}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></symbol>
+<symbol id="c-palette" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 1 0 0 18.8c1.3 0 2.2-1 2.2-2.2 0-.6-.3-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4.4 4.4 0 0 0 4.4-4.3c0-4.4-4.2-7.8-9.4-7.8z" fill="#ffe9c2" stroke="#7a4a12" stroke-width="1.6"/><circle cx="7.3" cy="11.6" r="1.75" fill="#ff5a6a" stroke="none"/><circle cx="9.9" cy="7.2" r="1.75" fill="#ffb81a" stroke="none"/><circle cx="14.8" cy="6.9" r="1.75" fill="#3fbf5a" stroke="none"/><circle cx="17.7" cy="10.5" r="1.6" fill="#3d9bff" stroke="none"/><circle cx="8.2" cy="15.9" r="1.6" fill="#a86bff" stroke="none"/></symbol>
+<symbol id="c-trophy" viewBox="0 0 24 24"><path d="M7.2 6H4.3a3.2 3.2 0 0 0 3.4 4.6M16.8 6h2.9a3.2 3.2 0 0 1-3.4 4.6" fill="none" stroke="#e39a12" stroke-width="2"/><path d="M6.8 3.4h10.4v5.2a5.2 5.2 0 0 1-10.4 0z" fill="#ffcf3f" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.6v3.2a3 3 0 0 0 1.2 2.4" fill="none" stroke="#fff3b8" stroke-width="1.3"/><path d="M10.6 13.6h2.8v3h-2.8z" fill="#e39a12" stroke="#8a5a00" stroke-width="1.4"/><path d="M7.6 17h8.8v3.4H7.6z" fill="#b8742a" stroke="#5e3608" stroke-width="1.6"/></symbol>
+<symbol id="c-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5 1-4.7 4.5 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.5 6.5-1z" fill="#ffd84d" stroke="#a86a00" stroke-width="1.6"/><path d="M12 6.2l1.6 3.3" fill="none" stroke="#fff6c9" stroke-width="1.5"/></symbol>
+<symbol id="c-gear" viewBox="0 0 24 24"><path d="M10.3 2.6h3.4l.5 2.5 1.8.8 2.2-1.4 2.4 2.4-1.4 2.2.8 1.8 2.4.5v3.4l-2.4.5-.8 1.8 1.4 2.2-2.4 2.4-2.2-1.4-1.8.8-.5 2.4h-3.4l-.5-2.4-1.8-.8-2.2 1.4-2.4-2.4 1.4-2.2-.8-1.8-2.4-.5v-3.4l2.4-.5.8-1.8-1.4-2.2 2.4-2.4 2.2 1.4 1.8-.8z" fill="#d5dde8" stroke="#4d5766" stroke-width="1.5" transform="translate(1.1 1.1) scale(.91)"/><circle cx="12" cy="12" r="3.3" fill="#7b8696" stroke="#4d5766" stroke-width="1.5"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a3 3 0 0 0 3 4.2M17 6h2.5a3 3 0 0 1-3 4.2M12 13.5V17M8 20.5h8M9.5 17h5"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.2-4-7.5-9-7.5z"/><circle cx="7.6" cy="11" r="1.3"/><circle cx="10.6" cy="7.2" r="1.3"/><circle cx="15.2" cy="7.8" r="1.3"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
@@ -140,7 +144,7 @@ body.onehand:not(.land) .backbar{display:block}
 .play svg{width:30px;height:30px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:560px;margin-top:auto}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:18px;background:rgba(0,0,0,.34);font-size:14px;font-weight:600}
-.tile svg.i{width:28px;height:28px}
+.tile svg.i{width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
 .tile.dot::after{content:"";position:absolute;top:7px;right:calc(50% - 24px);width:13px;height:13px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 body.short:not(.land) #mascot{width:70px;height:70px}
 body.short:not(.land) .mode{width:min(calc(var(--cw) * .64),250px)}
@@ -187,10 +191,10 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
   <div class="seg" id="speed" role="group" aria-label="Velocidade"><button data-v="0">Lenta ×1</button><button data-v="1">Normal ×2</button><button data-v="2">Rápida ×3</button></div>
   <button class="btn gold play" id="bplay"><svg class="i"><use href="#i-play"/></svg>Jogar</button>
   <nav class="tiles" aria-label="Seções">
-    <button class="tile" data-go="skins"><svg class="i"><use href="#i-palette"/></svg>Visual</button>
-    <button class="tile" data-go="rank"><svg class="i"><use href="#i-trophy"/></svg>Ranking</button>
-    <button class="tile" data-go="ach"><svg class="i"><use href="#i-star"/></svg>Conquistas</button>
-    <button class="tile" data-go="set"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
+    <button class="tile" data-go="skins"><svg class="i"><use href="#c-palette"/></svg>Visual</button>
+    <button class="tile" data-go="rank"><svg class="i"><use href="#c-trophy"/></svg>Ranking</button>
+    <button class="tile" data-go="ach"><svg class="i"><use href="#c-star"/></svg>Conquistas</button>
+    <button class="tile" data-go="set"><svg class="i"><use href="#c-gear"/></svg>Ajustes</button>
   </nav>
 </section>
 
@@ -563,7 +567,7 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
   </div>
 </div>
 <div id="react" aria-label="Reações"></div>
-<div id="pwbar" aria-label="Poderes"><button data-p="dash" aria-label="Disparo" title="Disparo (tecla 1)"><b>»</b><small>Disparo</small><i>1</i></button><button data-p="freeze" aria-label="Gelo" title="Gelo (tecla 2)"><b>❄</b><small>Gelo</small><i>1</i></button><button data-p="bomb" aria-label="Bomba" title="Bomba (tecla 3)"><b>✹</b><small>Bomba</small><i>1</i></button></div>
+<div id="pwbar" aria-label="Poderes"><button data-p="dash" aria-label="Disparo" title="Disparo (tecla 1)"><canvas width="88" height="88"></canvas><small>Disparo</small><i>1</i></button><button data-p="freeze" aria-label="Gelo" title="Gelo (tecla 2)"><canvas width="88" height="88"></canvas><small>Gelo</small><i>1</i></button><button data-p="bomb" aria-label="Bomba" title="Bomba (tecla 3)"><canvas width="88" height="88"></canvas><small>Bomba</small><i>1</i></button></div>
 <div class="modal" id="mtut" role="dialog" aria-modal="true" aria-labelledby="tuttitle">
   <div class="box">
     <h3 id="tuttitle">Como jogar em 3 passos</h3>
@@ -622,10 +626,9 @@ body.netgame #react{display:flex}
 #pwbar{position:fixed;z-index:6;right:max(10px,var(--sar));bottom:calc(var(--sab) + 96px);display:none;flex-direction:column;gap:8px}
 #pwbar.lft{right:auto;left:max(10px,var(--sal))}
 body.fuggame #pwbar{display:flex}
-#pwbar button{position:relative;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.85);color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
-#pwbar button b{font-size:20px;font-weight:700}#pwbar button small{font-size:9.5px;font-weight:600;margin-top:1px}
-#pwbar button i{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#222;font:700 12px/20px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center}
-#pwbar button[data-p=dash]{background:#e03fb6}#pwbar button[data-p=freeze]{background:#2a9fd0}#pwbar button[data-p=bomb]{background:#e2601f}
+#pwbar button{position:relative;width:58px;height:62px;border-radius:16px;border:0;background:rgba(0,0,0,.38);color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
+#pwbar button canvas{width:44px;height:44px;margin-top:-2px}#pwbar button small{font-size:10px;font-weight:600;margin-top:-3px}
+#pwbar button i{position:absolute;right:-5px;top:-5px;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#222;font:700 12px/20px Fredoka,ui-rounded,system-ui,sans-serif;text-align:center}
 #pwbar button.off{opacity:.35;filter:grayscale(.7)}#pwbar button:active{transform:translateY(2px)}
 #react button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.34);font-size:20px;line-height:1;padding:0}
 #mskin .box,#mnet .box,#mroom .box,#mtut .box{max-height:calc(var(--sh,100vh) - 24px);overflow-y:auto}
@@ -1824,11 +1827,15 @@ function drawOrb(c, s, t) {
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = r * 0.12; c.beginPath(); c.arc(x, y, r * 0.93, 0, 6.283); c.stroke();
   c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = r * 0.15; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.shadowColor = shade(col, -0.6); c.shadowOffsetY = r * 0.07; c.shadowBlur = r * 0.05; // o desenho ganha uma sombra da cor da bolinha
   if (t === 'dash') {
     c.beginPath(); for (const k of [-0.3, 0.12]) { c.moveTo(x + r * k, y - r * 0.38); c.lineTo(x + r * (k + 0.36), y); c.lineTo(x + r * k, y + r * 0.38); } c.stroke();
   } else if (t === 'bomb') {
-    c.beginPath(); c.arc(x - r * 0.05, y + r * 0.1, r * 0.36, 0, 6.283); c.fill();
-    c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(x + r * 0.18, y - r * 0.2); c.quadraticCurveTo(x + r * 0.3, y - r * 0.5, x + r * 0.5, y - r * 0.42); c.stroke();
+    c.fillStyle = '#2b2018'; c.beginPath(); c.arc(x - r * 0.06, y + r * 0.12, r * 0.4, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(x - r * 0.2, y - r * 0.02, r * 0.11, 0, 6.283); c.fill();
+    c.strokeStyle = '#2b2018'; c.lineWidth = r * 0.13; c.beginPath(); c.moveTo(x + r * 0.16, y - r * 0.2); c.quadraticCurveTo(x + r * 0.28, y - r * 0.46, x + r * 0.44, y - r * 0.4); c.stroke();
+    c.fillStyle = '#ffe14d'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.08 : r * 0.2; c.lineTo(x + r * 0.5 + Math.cos(a) * q, y - r * 0.42 + Math.sin(a) * q); } c.closePath(); c.fill();
+    c.fillStyle = c.strokeStyle = '#fff';
   } else if (t === 'slow') {
     c.beginPath(); c.moveTo(x - r * 0.36, y - r * 0.48); c.lineTo(x + r * 0.36, y - r * 0.48); c.lineTo(x - r * 0.36, y + r * 0.48); c.lineTo(x + r * 0.36, y + r * 0.48); c.closePath(); c.stroke();
     c.beginPath(); c.moveTo(x - r * 0.2, y + r * 0.42); c.lineTo(x + r * 0.2, y + r * 0.42); c.lineTo(x, y + r * 0.16); c.closePath(); c.fill();
@@ -1853,6 +1860,7 @@ function drawOrb(c, s, t) {
     c.beginPath(); c.arc(x, y, r * 0.46, 0, 6.283); c.stroke();
     c.beginPath(); c.moveTo(x, y - r * 0.28); c.lineTo(x, y); c.lineTo(x + r * 0.2, y + r * 0.13); c.stroke();
   }
+  c.shadowColor = 'transparent'; c.shadowOffsetY = 0; c.shadowBlur = 0;
   c.fillStyle = 'rgba(255,255,255,.32)'; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.5, r * 0.32, r * 0.14, -0.5, 0, 6.283); c.fill();
 }
 function foodColor(f) {
@@ -2537,28 +2545,74 @@ const PREV = {
   duelo: { walls: true, s: [[null, 5, 3, 'DDDL'], ['coral', 13, 3, 'DDDR']], f: [['fruit', 0, 9, 2], ['fruit', 2, 9, 6]] },
   zen: { wrap: true, s: [[null, 10, 2, 'LLLDDRRRRRDDLLLLL']], f: [['fruit', 4, 14, 2]] }
 };
-function drawFreePreview(cvs, zone, online) {
+function drawFreePreview(cvs, id) { // cada modo 360° tem a sua cena
   const p = prepCanvas(cvs); if (!p) return;
-  const { c, w, h } = p, R = 8, cell = h / R, C = Math.ceil(w / cell), g = fakeGame(C, R, false);
-  drawBoardTo(c, 0, 0, cell, g, themeById(S.theme), false);
+  const { c, w, h } = p, R = 8, cell = h / R, C = Math.ceil(w / cell), g = fakeGame(C, R, false), th = themeById(S.theme), X = w / cell;
+  drawBoardTo(c, 0, 0, cell, g, th, false);
   const lay = { bx: 0, by: 0, cell };
-  g.foods = [[4.2, 2.1], [9.5, 6.6], [16.6, 4.6], [13.1, 6.8], [6.8, 6.2]].map(([x, y], i) => ({ x, y, t: i < 3 ? 'pellet' : 'fruit', v: i, born: -1e5, ttl: 0, ph: i, col: i % 2 ? '#ff7a8a' : '#5fd4ff' }));
-  drawFoods(c, g, lay, 0);
-  const mk = (skin, hx, f, len, dir) => {
+  const mk = (skin, hx, f, len, dir, n) => {
     const s = fSnake(0, true, '', skin); s.len = len; s.pts = [];
-    for (let i = 1; i < 90; i++) { const x = hx - dir * i * 0.18; s.pts.push(x, f(x)); }
+    for (let i = 1; i < (n || 90); i++) { const x = hx - dir * i * 0.18; s.pts.push(x, f(x)); }
     s.x = hx; s.y = f(hx); s.ang = Math.atan2(f(hx) - f(hx - dir * 0.2), dir * 0.2); s.lookX = 0.8; fSync(s);
     return s;
   };
-  const a = mk(S.skin, 12.4, x => 4.3 + 1.7 * Math.sin(x * 0.72), 10, 1), b = mk('coral', 15.5, x => 1.9 + 0.7 * Math.sin(x * 1.1 + 1), 6, -1);
-  for (const s of [b, a]) drawSnakeAt(c, g, s, skinById(s.skin), buildFreePath(s), lay, 0, 0, 0, {}, false);
-  if (online) { c.font = '600 13px Fredoka, ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [nm, x, y] of [['Você', w * 0.62, h * 0.3], ['Amigo', w * 0.86, h * 0.36]]) { const tw = c.measureText(nm).width + 14; c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, x - tw / 2, y - 10, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.fillText(nm, x, y + 1); } return; }
-  if (zone) { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.rect(w * 0.16, h * 0.12, w * 0.68, h * 0.76); c.clip('evenodd'); c.fillStyle = 'rgba(200,30,50,.5)'; c.fillRect(0, 0, w, h); c.restore(); c.strokeStyle = 'rgba(255,70,90,.9)'; c.lineWidth = 3; c.strokeRect(w * 0.16, h * 0.12, w * 0.68, h * 0.76); return; }
-  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(w - 26, h - 24, 15, 0, 6.283); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(w - 20, h - 29, 7, 0, 6.283); c.fill();
+  const wave = (y0, amp, k, ph) => x => y0 + amp * Math.sin(x * k + (ph || 0));
+  const rivals = ['coral', 'oceano', 'tigre', 'galaxia', 'abelha'].filter(k => k !== S.skin);
+  const fruit = (x, y, v) => ({ x, y, t: 'fruit', v, born: -1e5, ttl: 0, ph: v }), item = (x, y, t) => ({ x, y, t, born: -1e5, ttl: 0, ph: 1 }), dot = (x, y, i) => ({ x, y, t: 'pellet', born: -1e5, ttl: 0, ph: i, col: i % 2 ? '#ff7a8a' : '#5fd4ff' });
+  const portal = (x, y, col) => { const px = x * cell, py = y * cell, r = cell * 1.05; const gr = c.createRadialGradient(px, py, r * 0.4, px, py, r * 1.9); gr.addColorStop(0, col + 'aa'); gr.addColorStop(1, col + '00'); c.fillStyle = gr; c.beginPath(); c.arc(px, py, r * 1.9, 0, 6.283); c.fill(); c.fillStyle = '#140a28'; c.beginPath(); c.arc(px, py, r, 0, 6.283); c.fill(); c.strokeStyle = col; c.lineCap = 'round'; for (let q = 0; q < 3; q++) { c.lineWidth = Math.max(2, cell * (0.2 - q * 0.04)); c.beginPath(); c.arc(px, py, r * (1 - q * 0.27), q * 2.1 + 0.6, q * 2.1 + 2.4); c.stroke(); } };
+  const wall = (x, y, ww, hh) => { const rx = x * cell, ry = y * cell, rw = ww * cell, rh = hh * cell; c.fillStyle = 'rgba(0,0,0,.24)'; roundRect(c, rx + 2, ry + 3, rw, rh, 4); c.fill(); c.fillStyle = '#7d848f'; roundRect(c, rx, ry, rw, rh, 4); c.fill(); c.fillStyle = '#a4abb5'; roundRect(c, rx + 2, ry + 1.5, rw - 4, rh - 6, 3); c.fill(); c.strokeStyle = '#4c525c'; c.lineWidth = 2; roundRect(c, rx, ry, rw, rh, 4); c.stroke(); };
+  const tag = (t, x, y, bg) => { c.font = '700 13px Fredoka, ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(t).width + 14; c.fillStyle = bg || 'rgba(0,0,0,.5)'; roundRect(c, x - tw / 2, y - 10, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.fillText(t, x, y + 1); };
+  const stickAt = (x, y) => { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 15, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(x + 6, y - 5, 7, 0, 6.283); c.fill(); };
+  const big = (t, x, y, k) => { const sp = SPR[t], sz = cell * (k || 2.4); if (!sp) return; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x * cell, y * cell + sz * 0.36, sz * 0.3, sz * 0.1, 0, 0, 6.283); c.fill(); c.drawImage(sp, x * cell - sz / 2, y * cell - sz / 2, sz, sz); }; // o item que dá nome ao modo aparece grande
+  let foods = [dot(4.2, 2.1, 0), dot(9.5, 6.6, 1), dot(X * 0.86, 4.6, 2), fruit(X * 0.68, 6.8, 3), fruit(6.8, 6.2, 4)], snakes = [], after = null, stick = true;
+  const me = (hx, f, len, dir, n) => mk(S.skin, hx, f, len, dir, n);
+  if (id === 'tesouro') {
+    foods = [dot(4, 6.4, 0), fruit(7.5, 1.6, 1)];
+    snakes = [mk(rivals[0], X * 0.88, wave(1.5, 0.4, 1.2), 7, -1, 40), me(X * 0.6, wave(4.1, 1.1, 0.8, 0.4), 10, 1)];
+    after = () => { portal(2.6, 2.6, '#c38bff'); const px = X * 0.74 * cell, py = 3.9 * cell; c.strokeStyle = 'rgba(255,216,77,.9)'; c.lineWidth = 2.5; c.setLineDash([5, 5]); c.beginPath(); c.arc(px, py, cell * 1.7, 0, 6.283); c.stroke(); c.setLineDash([]); big('chest', X * 0.74, 3.9, 2.8); };
+  } else if (id === 'fugitivo') {
+    foods = [];
+    snakes = [mk(rivals[0], X * 0.36, wave(2.2, 0.6, 1, 1), 8, 1, 60), mk(rivals[1], X * 0.3, wave(4.3, 0.5, 1.1), 8, 1, 60), mk(rivals[2], X * 0.38, wave(6.4, 0.6, 0.9, 2), 8, 1, 60), me(X * 0.72, wave(4.2, 0.9, 0.9, 0.5), 8, 1, 42)];
+    after = () => { portal(X * 0.9, 3.4, '#ffb14d'); const gr = c.createLinearGradient(0, 0, w * 0.5, 0); gr.addColorStop(0, 'rgba(255,40,60,.45)'); gr.addColorStop(1, 'rgba(255,40,60,0)'); c.fillStyle = gr; c.fillRect(0, 0, w * 0.5, h); big('dash', X * 0.6, 6.7, 1.9); big('freeze', X * 0.52, 1.3, 1.9); big('bomb', X * 0.76, 1.5, 1.9); };
+    stick = false;
+  } else if (id === 'infinito') {
+    foods = [fruit(5, 2, 0), fruit(X * 0.6, 6.3, 2), dot(X * 0.4, 2.4, 1)];
+    snakes = [mk(rivals[0], X * 0.6, wave(1.9, 0.6, 1.1, 1), 6, -1, 50), me(X + 0.4, wave(4.4, 0.8, 0.8), 9, 1, 46), me(1.5, wave(4.4, 0.8, 0.8, -X * 0.8), 2, 1, 9)];
+    after = () => { c.setLineDash([7, 6]); c.strokeStyle = th.dark ? 'rgba(150,220,255,.7)' : 'rgba(255,255,255,.9)'; c.lineWidth = 3; c.strokeRect(2, 2, w - 4, h - 4); c.setLineDash([]); };
+  } else if (id === 'labirinto') {
+    foods = [fruit(X * 0.5, 1.7, 1), fruit(X * 0.83, 6.5, 3), dot(3, 6.5, 0)];
+    snakes = [me(X * 0.62, wave(4.6, 1.2, 0.75, 0.6), 9, 1, 45)];
+    after = () => { wall(1.5, 0.6, 1, 2.3); wall(1.5, 1.9, 3.4, 1); wall(X * 0.6, 0.7, 1, 2); wall(X * 0.78, 4.4, 1, 2.6); wall(1.2, 6.2, 3.6, 1); portal(X * 0.9, 2.2, '#c38bff'); };
+  } else if (id === 'tempo') {
+    foods = [fruit(5, 6.3, 0), fruit(8.6, 2, 2), fruit(X * 0.9, 6.6, 4), dot(3, 3, 1)];
+    snakes = [mk(rivals[0], X * 0.85, wave(1.8, 0.5, 1.2), 6, -1, 45), me(X * 0.6, wave(4.4, 1.3, 0.75), 10, 1)];
+    after = () => { c.fillStyle = 'rgba(0,0,0,.4)'; roundRect(c, w * 0.2, 6, w * 0.6, 9, 4.5); c.fill(); c.fillStyle = '#ffd84d'; roundRect(c, w * 0.2, 6, w * 0.38, 9, 4.5); c.fill(); big('clock', X * 0.76, 4.5, 2.6); };
+  } else if (id === 'arena') {
+    foods = [fruit(X * 0.5, 6.4, 0), fruit(X * 0.2, 2.2, 3)];
+    snakes = [mk(rivals[0], X * 0.82, wave(2.2, 0.5, 1.1), 7, -1, 50), mk(rivals[1], X * 0.26, wave(6.2, 0.5, 1, 1), 7, 1, 50), mk(rivals[2], X * 0.8, wave(6.1, 0.4, 1.3, 2), 6, -1, 40), me(X * 0.56, wave(4, 0.9, 0.9), 9, 1, 60)];
+    after = () => { c.strokeStyle = th.edge; c.lineWidth = 9; c.strokeRect(4, 4, w - 8, h - 8); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.strokeRect(9.5, 9.5, w - 19, h - 19); };
+  } else if (id === 'duelo') {
+    foods = [fruit(X * 0.5, 6.6, 0), fruit(X * 0.5, 1.5, 2)];
+    snakes = [mk(S.skin === 'coral' ? 'oceano' : 'coral', X * 0.62, wave(4.6, 1, 0.8, 1), 8, -1, 60), me(X * 0.38, wave(3.6, 1, 0.8), 8, 1, 60)];
+    after = () => { tag('VS', w / 2, h / 2, '#e23b4e'); stickAt(24, h - 22); stickAt(w - 26, h - 22); };
+    stick = false;
+  } else if (id === 'zen') {
+    foods = [fruit(X * 0.82, 2.2, 0), fruit(4, 6.2, 2), dot(X * 0.5, 6.8, 0), dot(X * 0.3, 1.6, 1)];
+    snakes = [me(X * 0.74, wave(4.2, 1.9, 0.62), 16, 1, 120)];
+    after = () => { c.setLineDash([7, 6]); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.5; c.strokeRect(2, 2, w - 4, h - 4); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(0, 0, w, h); };
+  } else {
+    snakes = [mk('coral', X * 0.8, wave(1.9, 0.7, 1.1, 1), 6, -1), me(X * 0.64, wave(4.3, 1.7, 0.72), 10, 1)];
+    if (id === 'livre') { snakes.unshift(mk('chefao', X * 0.5, wave(6.6, 0.35, 0.8, 1), 60, 1, 55)); snakes[2] = me(X * 0.64, wave(3.4, 1.1, 0.72), 10, 1); }
+  }
+  g.foods = foods; drawFoods(c, g, lay, 0);
+  for (const s of snakes) { const P = buildFreePath(s), k = fThick(s); if (k > 1.02 && P.n > 1) { for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } drawSnakeAt(c, g, s, skinById(s.skin), P, { bx: 0, by: 0, cell: cell * k }, 0, 0, 0, {}, false); } else drawSnakeAt(c, g, s, skinById(s.skin), P, lay, 0, 0, 0, {}, false); }
+  if (after) after();
+  if (id === 'online') { tag('Você', w * 0.62, h * 0.3); tag('Amigo', w * 0.86, h * 0.36); return; }
+  if (id === 'royale') { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.rect(w * 0.16, h * 0.12, w * 0.68, h * 0.76); c.clip('evenodd'); c.fillStyle = 'rgba(200,30,50,.5)'; c.fillRect(0, 0, w, h); c.restore(); c.strokeStyle = 'rgba(255,70,90,.9)'; c.lineWidth = 3; c.strokeRect(w * 0.16, h * 0.12, w * 0.68, h * 0.76); return; }
+  if (stick) stickAt(w - 26, h - 24);
 }
 function drawModePreview(cvs, id) {
-  if (modeById(id).free) { drawFreePreview(cvs, id === 'royale', id === 'online'); return; }
+  if (modeById(id).free) { drawFreePreview(cvs, id); return; }
   const p = prepCanvas(cvs); if (!p) return;
   const { c, w, h } = p, R = 8, cell = h / R, C = Math.ceil(w / cell), sc = PREV[id], th = themeById(S.theme);
   const g = fakeGame(C, R, sc.wrap);
@@ -4138,7 +4192,7 @@ function enterGameUI() {
   document.body.classList.add('playing');
   $('#hud').classList.add('on');
   syncBars();
-  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; }
+  document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; for (const bt of $$('#pwbar button')) { const cv = bt.querySelector('canvas'), cx = cv.getContext('2d'); cx.clearRect(0, 0, 88, 88); drawOrb(cx, 88, bt.dataset.p); } }
   for (const k in HC) delete HC[k];
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
