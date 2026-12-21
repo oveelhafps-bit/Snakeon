@@ -3057,12 +3057,13 @@ function fDanger(g, s, a) {
   return 0;
 }
 function fThink(g, s) {
-  let tx, ty, bd = 1e9;
+  let tx, ty, bd = 1e9, rush = false;
   for (const f of g.foods) {
     if (!isFood(f.t) && f.t !== 'chest') continue;
     if (g.royale && (f.x < g.z[0] + 2 || f.x > g.z[2] - 2 || f.y < g.z[1] + 2 || f.y > g.z[3] - 2)) continue;
-    const d = (f.x - s.x) ** 2 + (f.y - s.y) ** 2 - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.rest ? 12 : 0) - (f.t === 'chest' ? 900 : 0);
-    if (d < bd) { bd = d; tx = f.x; ty = f.y; }
+    // restos de cobra derrotada valem muito: de longe (até umas 25 casas) o robô larga a fruta e corre para lá
+    const d0 = (f.x - s.x) ** 2 + (f.y - s.y) ** 2, d = (f.rest ? d0 * 0.35 - 14 : d0) - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.t === 'chest' ? 900 : 0);
+    if (d < bd) { bd = d; tx = f.x; ty = f.y; rush = !!f.rest && d0 > 36; }
   }
   if (tx === undefined || (bd > 220 && bd > -200)) {
     if (s.wx === undefined || Math.random() < 0.01 || (s.wx - s.x) ** 2 + (s.wy - s.y) ** 2 < 4) { s.wx = rnd(g.z[0] + 4, g.z[2] - 4); s.wy = rnd(g.z[1] + 4, g.z[3] - 4); }
@@ -3103,6 +3104,7 @@ function fThink(g, s) {
   s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
   const clear = !fDanger(g, s, best);
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
+  if (rush && !prey && s.len > 7 && clear && Math.abs(fang(best - want)) < 0.6) s.boostUntil = g.time + 300; // corre para chegar primeiro nos restos
   if (hunting && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
   if (s.boss && g.time < (s.dashUntil || 0) && clear) s.boostUntil = g.time + 200;
   if (g.fit && !s.boss) s.boostUntil = 0; // mapa de uma tela: sem turbo, para dar tempo de virar
