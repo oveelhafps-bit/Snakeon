@@ -705,6 +705,13 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
     <div class="col"><button class="btn gold" id="prok">Trazer para este aparelho</button><button class="btn ghost" data-close>Cancelar</button></div>
   </div>
 </div>
+<div class="modal" id="mrev" role="dialog" aria-modal="true" aria-labelledby="rvtitle">
+  <div class="box">
+    <h3 id="rvtitle">Continuar?</h3>
+    <p class="why" id="rvtext"></p>
+    <div class="col"><button class="btn gold" id="rvyes"></button><button class="btn ghost" id="rvno"></button></div>
+  </div>
+</div>
 <div class="modal" id="mask" role="dialog" aria-modal="true" aria-labelledby="atitle">
   <div class="box">
     <h3 id="atitle"></h3>
@@ -1480,7 +1487,7 @@ function update(g, dt) {
     maintainFood(g);
   } else if (g.state === 'dying') {
     g.time += dt;
-    if (g.time - g.deathT > (g.cause === 'tempo' || g.cause === 'fim' ? 650 : 1350)) { g.state = 'over'; if (!g.demo) onGameOver(g); }
+    if (g.time - g.deathT > (g.cause === 'tempo' || g.cause === 'fim' ? 650 : 1350)) { g.state = 'over'; if (!g.demo) finishGame(g); }
   } else if (g.state === 'countdown') {
     g.cd -= dt;
     if (g.cd <= 0) { g.cd = 0; g.state = 'play'; }
@@ -3411,7 +3418,7 @@ function replayStep(g, dt) {
   R.cam.x += (tx - R.cam.x) * k; R.cam.y += (ty - R.cam.y) * k;
   if (R.time >= rp.end) replayEnd(g);
 }
-function replayEnd(g) { if (!g || g.state !== 'replay') return; g.replay = null; g.state = 'over'; onGameOver(g); }
+function replayEnd(g) { if (!g || g.state !== 'replay') return; g.replay = null; g.state = 'over'; finishGame(g); }
 function fUpkeep(g, sec) {
   for (let i = g.foods.length - 1; i >= 0; i--) { const f = g.foods[i]; if (f.ttl && g.time - f.born > f.ttl) g.foods.splice(i, 1); }
   let fr = 0, pw = 0;
@@ -3466,7 +3473,7 @@ function updateFree(g, dt) {
     g.time += dt;
     if (g.time - g.deathT > 1300) {
       if (replayStart(g)) return;
-      g.state = 'over'; onGameOver(g);
+      g.state = 'over'; finishGame(g);
     }
   } else if (g.state === 'replay') {
     replayStep(g, dt);
@@ -4324,6 +4331,35 @@ function duelOver(g) {
   overAnim++; openModal('mover');
   if (fin) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
   setTimeout(checkAch, 500);
+}
+// ressurreição: antes do fim de jogo, dá para voltar pagando moedas. Fica mais cara a cada vez e vale até 3 vezes por partida
+const REV_COST = [30, 60, 120];
+let revT = 0;
+function canRevive(g) { const n = g.revN || 0; return !g.demo && !g.net && !g.duel && !g.zen && !g.royale && !['tempo', 'fim', 'vitoria', 'duelo'].includes(g.cause) && n < REV_COST.length && S.coins >= REV_COST[n]; }
+function finishGame(g) {
+  if (!canRevive(g)) { onGameOver(g); return; }
+  const cost = REV_COST[g.revN || 0]; let left = 8, done = false;
+  const end = yes => { if (done) return; done = true; clearInterval(revT); closeModal('mrev'); if (G !== g) return; if (yes) doRevive(g, cost); else onGameOver(g); };
+  $('#rvtext').textContent = 'Volte com o mesmo tamanho e a mesma pontuação, com alguns segundos de proteção. Você tem ' + fmt(S.coins) + ' moedas.';
+  $('#rvyes').textContent = 'Reviver por ' + cost + ' moedas';
+  $('#rvno').textContent = 'Encerrar (' + left + ')';
+  $('#rvyes').onclick = () => { Snd.click(); end(true); };
+  $('#rvno').onclick = () => { Snd.click(); end(false); };
+  releaseInputs(); openModal('mrev');
+  clearInterval(revT);
+  revT = setInterval(() => { if (!$('#mrev').classList.contains('on')) { end(false); return; } left--; $('#rvno').textContent = 'Encerrar (' + Math.max(0, left) + ')'; if (left <= 0) end(false); }, 1000);
+}
+function doRevive(g, cost) {
+  S.coins -= cost; save(); updateCoins(); g.revN = (g.revN || 0) + 1;
+  const s = g.snakes[0];
+  if (g.free) {
+    const len = Math.max(6, s.len);
+    for (let k = 0; k < 4 && !s.alive; k++) fRespawn(g, s, false);
+    if (!s.alive) fPlace(s, FW / 2, FH / 2, -Math.PI / 2, 6);
+    s.len = len; s.ghost = 3000; s.boost = false; g.cam.x = s.x; g.cam.y = s.y;
+  } else { s.alive = true; s.q = []; buildGrids(g); g.fx.ghost = Math.max(g.fx.ghost || 0, 4000); }
+  g.cause = ''; g.hit = null; g.replay = null; g.state = 'countdown'; g.cd = 1500;
+  toast('De volta! Custou ' + cost + ' moedas.', 'check'); Snd.level && Snd.level();
 }
 function onGameOver(g) {
   if (g.duel) { duelOver(g); return; }
