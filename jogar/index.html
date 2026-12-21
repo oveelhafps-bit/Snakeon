@@ -1063,8 +1063,8 @@ const Hap = (() => {
 
 /* ---------- modos, velocidades, skins, cenários, conquistas ---------- */
 const MODES = [
+  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Segure o turbo para acelerar.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
   { id: 'classico', name: 'Clássico', desc: 'O original: bateu na parede, acabou. Fica mais rápida a cada fruta.', wrap: false, power: false, speedUp: true, fruits: 1 },
-  { id: 'livre', name: 'Livre 360°', desc: 'Vire para qualquer lado num mapa grande com cobras robôs. Segure o botão Turbo para acelerar.', free: true, power: true, boss: true, bots: 14, fruits: 115 },
   { id: 'royale', name: 'Zona que fecha', desc: 'Dezesseis cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 15, fruits: 100 },
   { id: 'tesouro', name: 'Caça ao tesouro', desc: 'Um baú aparece no mapa de tempos em tempos. Chegue antes das outras cobras! Dois minutos.', free: true, treasure: true, power: true, bots: 10, fruits: 90 },
   { id: 'fugitivo', name: 'Fugitivo', desc: 'Todas as cobras caçam você! Fuja pelos portais e use seus três poderes na hora certa. Quanto tempo você aguenta?', free: true, fug: true, power: true, bots: 4, fruits: 70, size: [48, 76] },
@@ -2650,7 +2650,7 @@ function drawMascot(T, dt) {
 }
 
 /* ---------- telas e menus ---------- */
-let screen = 'menu', vtab = 'skins', rmode = 'classico', rscope = 'local', askFn = null, onlineReq = 0;
+let screen = 'menu', vtab = 'skins', rmode = 'livre', rscope = 'local', askFn = null, onlineReq = 0;
 const CTRL_NOTE = {
   swipe: 'Deslize o dedo em qualquer lugar da tela para virar. Dá para emendar curvas sem tirar o dedo.',
   joy: 'Encoste o dedo em qualquer lugar e arraste para o lado que quer ir, como um joystick. Pode manter o dedo na tela.',
@@ -3127,7 +3127,7 @@ function rankRow(pos, name, score, meta, me) {
   return `<li${me ? ' class="me"' : ''}><span class="pos">${pos}</span><span><b class="nm">${esc(name)}</b><small class="meta">${esc(meta)}</small></span><span class="sc">${fmt(score)}</span></li>`;
 }
 function renderRank() {
-  if (modeById(rmode).noRank) rmode = 'classico';
+  if (modeById(rmode).noRank) rmode = 'livre';
   $('#rmodes').innerHTML = MODES.filter(m => !m.noRank).map(m => `<button class="chip" data-rm="${m.id}" aria-pressed="${m.id === rmode}">${esc(m.name)}</button>`).join('');
   for (const b of $$('#rscope button')) b.setAttribute('aria-pressed', b.dataset.s === rscope);
   $('#rnick').textContent = S.nick;
@@ -5403,7 +5403,7 @@ var Cloud = {
     try {
       const snap = await timeout(this.ref().get(), 10000), before = JSON.stringify(S);
       const remote = snap.exists && snap.data() && snap.data().save && typeof snap.data().save === 'object' ? snap.data().save : null;
-      if (remote) S = mergeSave(S, remote);
+      if (remote) { const m = S.mode; S = mergeSave(S, remote); S.mode = m; } // o modo escolhido na tela não muda sozinho
       if (snap.exists || !(snap.metadata && snap.metadata.fromCache)) this.loaded = true;
       if (!this.loaded) return;
       fixSave();
@@ -5463,7 +5463,7 @@ function fixSave() {
   if (!S.thv) { S.thv = 1; if (!S.themes.includes(S.theme)) S.themes.push(S.theme); } // cenários passaram a custar moedas: quem já usava um, fica com ele
   if (!S.themes.includes(S.theme) && !S.unl.includes(S.theme) && themeById(S.theme).price) S.theme = 'jardim';
   if (!Array.isArray(S.buys)) S.buys = [];
-  if (!MODES.some(m => m.id === S.mode)) S.mode = 'classico';
+  if (!MODES.some(m => m.id === S.mode)) S.mode = 'livre';
   if (!Array.isArray(S.trails)) S.trails = ['none']; if (!S.trails.includes('none')) S.trails.push('none');
   if (!Array.isArray(S.unl)) S.unl = [];
   checkUnlocks(true); // o que já foi conquistado antes desta versão conta
@@ -5547,6 +5547,7 @@ function siteButton() {
 }
 function boot(data) {
   loadLocal(); fixSave(); applyPrefs();
+  S.mode = 'livre'; // o menu sempre abre no Livre 360°; na mesma sessão, fica no último modo jogado
   buildUI(); syncQuick();
   resize();
   startDemo(); layout();
@@ -5557,7 +5558,7 @@ function boot(data) {
   const saved = data && data.g ? restoreGame(data.g) : null;
   if (saved && ['play', 'paused', 'countdown', 'ready'].includes(saved.state)) {
     const from = saved.state === 'ready' ? 'ready' : 'play';
-    G = saved; AREA_DUEL = !!G.duel; reorient();
+    G = saved; S.mode = G.mode; AREA_DUEL = !!G.duel; reorient();
     if (from === 'ready' && typeof G.land === 'boolean' && G.land !== LAND) startGame(G.mode);
     else { enterGameUI(); G.state = from; pauseGame(); }
   }
