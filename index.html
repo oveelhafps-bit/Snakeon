@@ -299,6 +299,8 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <div class="row"><svg class="i"><use href="#i-bolt"/></svg><span class="lb">Modo economia (menos efeitos, 30 quadros)</span><button class="sw" id="t-eco" aria-label="Modo economia"></button></div>
     <div class="row"><svg class="i"><use href="#i-help"/></svg><span class="lb">Modo daltônico (marcas além da cor)</span><button class="sw" id="t-cb" aria-label="Modo daltônico"></button></div>
     <div class="row"><svg class="i"><use href="#i-vib"/></svg><span class="lb">Vibração</span><button class="sw" id="t-vib" aria-label="Vibração"></button></div>
+    <div class="row col"><span class="lb">Progresso: leve moedas, skins e recordes para outro aparelho</span>
+      <div class="duo"><button class="btn" id="prcopy"><svg class="i"><use href="#i-copy"/></svg>Copiar código</button><button class="btn ghost" id="prpaste">Trazer código</button></div></div>
     <div class="row"><svg class="i"><use href="#i-grid"/></svg><span class="lb">Mostrar grade</span><button class="sw" id="t-grid" aria-label="Mostrar grade"></button></div>
     <div class="row col"><span class="lb">Controles</span>
       <div class="seg" id="ctrl" role="group" aria-label="Controles"><button data-c="swipe">Deslizar</button><button data-c="joy">Joystick</button><button data-c="dpad">Setas</button><button data-c="tap">Toque</button></div>
@@ -580,6 +582,8 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
       <input class="nin" id="netnick" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Seu nome">
       <div class="col" style="margin-top:12px">
         <button class="btn gold" id="nethost"><svg class="i"><use href="#i-play"/></svg>Criar sala</button>
+        <button class="btn" id="netsrv"><svg class="i"><use href="#i-home"/></svg>Ligar servidor neste aparelho</button>
+        <span class="note" style="margin:0 2px">Servidor: este aparelho hospeda a sala e não joga. O código fica sempre o mesmo e qualquer amigo começa as partidas.</span>
       </div>
       <label class="nl" for="netcode" style="margin-top:14px">Ou entre na sala de um amigo</label>
       <div class="nrow"><input class="nin code" id="netcode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="CÓDIGO"><button class="btn" id="netjoin">Entrar</button></div>
@@ -678,6 +682,15 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
     <h3 id="htitle">Como jogar</h3>
     <div class="items" id="hitems"></div>
     <div class="col"><button class="btn gold" data-close>Entendi</button></div>
+  </div>
+</div>
+<div class="modal" id="mprog" role="dialog" aria-modal="true" aria-labelledby="prtitle">
+  <div class="box">
+    <h3 id="prtitle">Trazer progresso</h3>
+    <p class="why">Cole aqui o código copiado no outro aparelho. As moedas, skins e recordes deste aparelho serão trocados pelos do código.</p>
+    <textarea class="nin" id="prcode" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="COBRA1..." aria-label="Código de progresso" style="width:100%;resize:none;font-size:13px;text-align:left"></textarea>
+    <p class="nmsg" id="prmsg" role="status"></p>
+    <div class="col"><button class="btn gold" id="prok">Trazer para este aparelho</button><button class="btn ghost" data-close>Cancelar</button></div>
   </div>
 </div>
 <div class="modal" id="mask" role="dialog" aria-modal="true" aria-labelledby="atitle">
@@ -2788,6 +2801,27 @@ function renderSettings() {
   $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
 }
 function syncQuick() { for (const k of ['sfx', 'music', 'vib']) $('#q-' + k).setAttribute('aria-pressed', !!S.set[k]); }
+// código de progresso: o salvamento inteiro (menos os ajustes do aparelho), comprimido quando o navegador sabe
+const b64 = { enc: u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; } };
+async function progPipe(u8, stream) { const w = stream.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(stream.readable).arrayBuffer()); }
+async function progCode() {
+  const o = JSON.parse(JSON.stringify(S)); delete o.set;
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  try { if (typeof CompressionStream === 'function') return 'COBRA1z' + b64.enc(await progPipe(raw, new CompressionStream('deflate-raw'))); } catch (e) { }
+  return 'COBRA1j' + b64.enc(raw);
+}
+async function progLoad(txt) {
+  try {
+    const t = String(txt || '').replace(/\s+/g, ''); if (!/^COBRA1[zj][A-Za-z0-9_-]{20,200000}$/.test(t)) return false;
+    let u8 = b64.dec(t.slice(7)); if (t[6] === 'z') u8 = await progPipe(u8, new DecompressionStream('deflate-raw'));
+    if (u8.length > 400000) return false;
+    const o = JSON.parse(new TextDecoder().decode(u8));
+    if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.coins !== 'number' || !Array.isArray(o.owned)) return false;
+    const keep = S.set; delete o.set; o.updated = Date.now();
+    S = mergeSave(defaultSave(), o); S.set = keep; fixSave(); save(); updateCoins(); if (typeof renderMenu === 'function' && screen === 'menu') renderMenu();
+    return true;
+  } catch (e) { return false; }
+}
 function toggleSet(k) {
   Snd.init();
   S.set[k] = !S.set[k]; save();
@@ -2838,6 +2872,17 @@ function buildUI() {
   $('#t-bigboard').addEventListener('click', () => toggleSet('bigboard'));
   $('#t-eco').addEventListener('click', () => { toggleSet('eco'); resize(); });
   $('#t-qturn').addEventListener('click', () => toggleSet('qturn'));
+  $('#prcopy').addEventListener('click', async () => {
+    Snd.click(); const code = await progCode();
+    try { await navigator.clipboard.writeText(code); toast('Código copiado! Cole no outro aparelho em Ajustes, Trazer código.', 'check'); }
+    catch (e) { $('#prcode').value = code; $('#prmsg').textContent = 'Não deu para copiar sozinho: selecione o texto acima e copie.'; openModal('mprog'); }
+  });
+  $('#prpaste').addEventListener('click', () => { Snd.click(); $('#prcode').value = ''; $('#prmsg').textContent = ''; openModal('mprog'); });
+  $('#prok').addEventListener('click', async () => {
+    Snd.click(); const ok = await progLoad($('#prcode').value);
+    if (!ok) { $('#prmsg').textContent = 'Esse código não é válido. Copie de novo no outro aparelho.'; return; }
+    closeModal('mprog'); toast('Progresso trazido! Você tem ' + fmt(S.coins) + ' moedas.', 'check');
+  });
   $('#t-edget').addEventListener('click', () => toggleSet('edget'));
   $('#t-cb').addEventListener('click', () => toggleSet('cb'));
   for (const k of ['vsfx', 'vmus']) $('#' + k).addEventListener('input', e => { Snd.init(); S.set[k] = clamp(+e.target.value / 100, 0, 1); save(); Snd.vol(); if (k === 'vsfx') Snd.click(); });
@@ -2914,7 +2959,7 @@ function fRespawn(g, s, first) {
     s.ghost = first ? 0 : 1600;
     return;
   }
-  s.respawn = g.time + 800;
+  s.alive = false; s.respawn = g.time + 800; // sem lugar livre agora: tenta de novo daqui a pouco
 }
 // a cobra engorda conforme come: do tamanho 5 ao 65 vai de 1 a quase 2 vezes a largura
 function fThick(s) { return s.boss ? (s.thick || 1.5) : 1 + Math.min(0.9, Math.max(0, s.len - 5) / 66); }
@@ -2947,7 +2992,8 @@ function fAddFood(g, t, extra) {
       if (!p || !p.alive || (p.x - x) ** 2 + (p.y - y) ** 2 > 6) break;
     }
   }
-  const f = { x: clamp(x, 0.6, FW - 0.6), y: clamp(y, 0.6, FH - 0.6), t, born: g.time, ttl: extra.ttl || 0, v: rndi(0, 4), ph: rnd(0, 6.28), id: g.uid++, col: extra.col, small: !!extra.small, rest: !!extra.rest };
+  const em = g.wrap ? 0.6 : 1.25; // longe da parede: ninguém precisa raspar nela para comer
+  const f = { x: clamp(x, em, FW - em), y: clamp(y, em, FH - em), t, born: g.time, ttl: extra.ttl || 0, v: rndi(0, 4), ph: rnd(0, 6.28), id: g.uid++, col: extra.col, small: !!extra.small, rest: !!extra.rest };
   g.foods.push(f);
   return f;
 }
@@ -3062,7 +3108,7 @@ function fThink(g, s) {
     if (!isFood(f.t) && f.t !== 'chest') continue;
     if (g.royale && (f.x < g.z[0] + 2 || f.x > g.z[2] - 2 || f.y < g.z[1] + 2 || f.y > g.z[3] - 2)) continue;
     // restos de cobra derrotada valem muito: de longe (até umas 25 casas) o robô larga a fruta e corre para lá
-    const d0 = (f.x - s.x) ** 2 + (f.y - s.y) ** 2, d = (f.rest ? d0 * 0.35 - 14 : d0) - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.t === 'chest' ? 900 : 0);
+    const d0 = (f.x - s.x) ** 2 + (f.y - s.y) ** 2, d = (f.rest && !g.fit ? d0 * 0.35 - 14 : d0) - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.t === 'chest' ? 900 : 0);
     if (d < bd) { bd = d; tx = f.x; ty = f.y; rush = !!f.rest && d0 > 36; }
   }
   if (tx === undefined || (bd > 220 && bd > -200)) {
@@ -3091,14 +3137,14 @@ function fThink(g, s) {
     hunting = true;
     if (dist > 16) s.huntUntil = 0;
   }
-  const want = Math.atan2(ty - s.y, tx - s.x), blind = Math.random() < [0.05, 0.018, 0.006][g.speed] * bk.blind;
+  const want = Math.atan2(ty - s.y, tx - s.x), blind = !g.fit && Math.random() < [0.05, 0.018, 0.006][g.speed] * bk.blind; // em mapa de uma tela o robô não tem momento de distração
   let best = s.ang, bs = -1e9, bo = 0; const sweep = [0, 0];
   for (const off of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5]) {
     // virar muito para um lado passa pelas direções do meio: se elas são perigosas, a curva toda é
     const a = s.ang + off, d0 = blind ? 0 : fDanger(g, s, a), side = off > 0 ? 1 : 0, dz = off ? Math.max(d0, sweep[side] * 0.9) : d0;
     if (off) sweep[side] = Math.max(sweep[side], d0);
     // perigo pesa mais que a vontade de comer, e ele não fica trocando de lado no meio da curva
-    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0) + (tight && !blind ? (fRay(g, s, a) - 7) * 0.45 : 0);
+    const sc = -Math.abs(fang(a - want)) - dz * 13 - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.7 : 0) + (tight && !blind ? (fRay(g, s, a) - 7) * (g.fit ? 0.9 : 0.45) : 0);
     if (sc > bs) { bs = sc; best = a; bo = off; }
   }
   s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
@@ -3331,7 +3377,12 @@ function updateFree(g, dt) {
     g.cd -= dt;
     if (g.cd <= 0) { g.cd = 0; g.state = 'play'; }
   }
-  const p = g.snakes[0], k = Math.min(1, dt * 0.007);
+  let p = g.snakes[0]; const k = Math.min(1, dt * 0.007);
+  if (g.net === 'host' && NET.srv) { // servidor: a câmera acompanha quem está na frente, trocando com calma
+    let w = g.snakes.find(s => s.id === g.watch && s.alive);
+    if (!w || g.time > (g.watchT || 0)) { w = g.snakes.filter(s => s.alive && s.net).sort((a, b) => b.len - a.len)[0] || g.snakes.filter(s => s.alive).sort((a, b) => b.len - a.len)[0]; if (w) { g.watch = w.id; g.watchT = g.time + 8000; } }
+    if (w) p = w;
+  }
   if (g.fit) { g.cam.x = FW / 2; g.cam.y = FH / 2; } // o mapa cabe inteiro na tela: a câmera fica parada
   else { g.cam.x += (p.x - g.cam.x) * k; g.cam.y += (p.y - g.cam.y) * k; }
 }
@@ -3677,29 +3728,39 @@ function netClose() {
   const p = NET.peer;
   if (NET.role === 'host') netAll({ t: 'bye' });
   const p2 = NET.peer2;
-  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false;
+  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false; NET.srv = false; NET.hsrv = false;
   setTimeout(() => { try { p && p.destroy(); } catch (e) { } try { p2 && p2.destroy(); } catch (e) { } }, 150);
 }
 function netFail(msg) { netClose(); netBusy(false); netMsg(msg, true); }
 const NET_ERR = { 'peer-unavailable': 'Não achei essa sala. Confira o código.', network: 'Sem conexão com a internet.', 'browser-incompatible': 'Este navegador não permite jogar online.' };
 
 /* ----- quem cria a sala ----- */
-function netHost(tries) {
-  netSaveNick(); netBusy(true); netMsg('Criando a sala...');
+function netHost(tries, srv) { // srv: este aparelho só hospeda a sala, sem jogar
+  netSaveNick(); netBusy(true); netMsg(srv ? 'Ligando o servidor...' : 'Criando a sala...');
   netLib().then(() => {
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = '';
     for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
+    if (srv && !tries && /^[A-Z0-9]{5}$/.test(S.srvCode || '')) code = S.srvCode; // o servidor volta sempre com o mesmo código
     const peer = new Peer(NET_PRE + code); NET.peer = peer;
-    peer.on('open', () => { NET.role = 'host'; NET.code = code; netBusy(false); closeModal('mnet'); startGame('online'); toast('Sala ' + code + ' criada. Passe o código para os amigos!', 'check'); });
+    peer.on('open', () => {
+      NET.role = 'host'; NET.code = code; NET.srv = !!srv; netBusy(false); closeModal('mnet'); startGame('online');
+      if (srv) { if (!tries || !S.srvCode) { S.srvCode = code; save(); } netSrvSetup(G); toast('Servidor ligado. Código da sala: ' + code, 'check'); openRoom(); }
+      else toast('Sala ' + code + ' criada. Passe o código para os amigos!', 'check');
+    });
     peer.on('connection', c => netAccept(c));
     peer.on('disconnected', () => { try { if (NET.peer === peer) peer.reconnect(); } catch (e) { } });
     peer.on('error', e => {
       if (NET.peer !== peer) return;
-      if (e && e.type === 'unavailable-id' && (tries || 0) < 4) { try { peer.destroy(); } catch (x) { } netHost((tries || 0) + 1); return; }
+      if (e && e.type === 'unavailable-id' && (tries || 0) < 4) { try { peer.destroy(); } catch (x) { } netHost((tries || 0) + 1, srv); return; }
       if (NET.role === 'host') return; // sala já aberta: erros de um amigo não derrubam a sala
       netFail(NET_ERR[e && e.type] || 'Não consegui criar a sala. Tente de novo.');
     });
   }).catch(() => netFail('Não consegui carregar o modo online. Confira a internet.'));
+}
+// servidor: a cobra deste aparelho fica de fora para sempre; a tela só assiste
+function netSrvSetup(g) {
+  if (!g) return; const p = g.snakes[0]; p.alive = false; p.respawn = 1e15; p.deadT = -1e9; p.pts = []; p.sc = 0; showHint(false);
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
 }
 function netHumans(g) { return g.snakes.filter(s => s.net).length; }
 function netAccept(c) {
@@ -3726,6 +3787,8 @@ function netAccept(c) {
     } else if (m.t === 'pg' && e) {
       try { c.send({ t: 'pg', n: m.n }); } catch (x) { }
       if (typeof m.p === 'number') e.ping = m.p; if (typeof m.w === 'string') e.path = m.w.slice(0, 14);
+    } else if (m.t === 'mt' && e && NET.srv && !g.match && (m.k === 1 || m.k === 2 || m.k === 3)) { // no servidor, qualquer jogador começa uma partida
+      netStartMatch(m.k);
     } else if (m.t === 'emo' && e) {
       const s = g.snakes.find(o => o.id === e.id); if (s && m.e >= 1 && m.e <= 4) { s.emo = m.e | 0; s.emoT = g.time + 2500; }
     } else if (m.t === 'in' && e) {
@@ -3746,6 +3809,7 @@ function netDrop(pid) {
 function netSnap(g, me) {
   const sn = [], f = [];
   for (const s of g.snakes) {
+    if (NET.srv && s === g.snakes[0]) continue; // o servidor não tem cobra
     const near = s.alive && (s === me || (me.x > s.bb[0] - 24 && me.x < s.bb[1] + 24 && me.y > s.bb[2] - 24 && me.y < s.bb[3] + 24));
     let pts = 0;
     if (near) { pts = []; const p = s.pts; for (let i = 0; i < p.length; i += 4) pts.push(r2(p[i]), r2(p[i + 1])); }
@@ -3758,7 +3822,7 @@ function netHostTick(g, dt) {
   for (const s of g.snakes) if (s.net) s.boost = !!s.nb;
   netMatchTick(g);
   NET.roomT += dt;
-  if (NET.roomT > 2000) { NET.roomT = 0; const first = NET.conns.keys().next().value || ''; netAll({ t: 'room', succ: first }); } // quem herda a sala se o dono sair
+  if (NET.roomT > 2000) { NET.roomT = 0; const first = NET.conns.keys().next().value || ''; netAll({ t: 'room', succ: first, srv: NET.srv ? 1 : 0 }); } // quem herda a sala se o dono sair
   NET.sendT += dt; if (NET.sendT < (NET.conns.size > 4 ? 80 : 55)) return; NET.sendT = 0; // avisos mais frequentes com pouca gente na sala
   const now = performance.now();
   for (const [pid, e] of NET.conns) {
@@ -3795,7 +3859,7 @@ function netLink2(peer, hostId, to) {
           if (NET.role === 'client' && G && G.net === 'client') { G.snakes[0].id = m.id; G.rocks = m.rocks || []; if (NET.back) { NET.back = false; toast('Conexão de volta!', 'check'); } }
           else { NET.role = 'client'; netBusy(false); closeModal('mnet'); netStartClient(m); }
         }
-        else if (m.t === 'room') NET.succ = String(m.succ || '');
+        else if (m.t === 'room') { NET.succ = String(m.succ || ''); NET.hsrv = !!m.srv; }
         else if (m.t === 'bye') { NET.tries = 9; netRecover(peer, c); }
         else if (m.t === 's' && NET.role === 'client') { if (m.q && m.q <= NET.lastQ && NET.lastQ - m.q < 2000) return; NET.lastQ = m.q || 0; netApply(m); }
         else if (m.t === 'pg') { const r = performance.now() - m.n; NET.ping = NET.ping ? NET.ping * 0.7 + r * 0.3 : r; }
@@ -3910,12 +3974,12 @@ function openRoom() {
   const g = G; if (!g || !g.net) return;
   releaseInputs();
   $('#roomcode').textContent = NET.code;
-  $('#roominfo').textContent = g.net === 'host' ? 'Você criou a sala. O jogo continua rodando enquanto este aviso está aberto.' : 'Você está na sala de um amigo. O jogo continua rodando.';
+  $('#roominfo').textContent = NET.srv ? 'Este aparelho é o servidor: ele hospeda a sala e não joga. Deixe esta janela aberta. Quem entrar com o código pode começar as partidas.' : NET.hsrv && g.net === 'client' ? 'Você está numa sala de servidor. Qualquer jogador pode começar uma partida.' : g.net === 'host' ? 'Você criou a sala. O jogo continua rodando enquanto este aviso está aberto.' : 'Você está na sala de um amigo. O jogo continua rodando.';
   const rows = g.snakes.filter(s => s.net || s === g.snakes[0] || (g.net === 'client' && s.human));
-  const host = g.net === 'host', free = host && !g.match;
+  const host = g.net === 'host', free = (host || NET.hsrv) && !g.match && !g.mt;
   $('#roomstart').hidden = !free; $('#roomzone').hidden = !free; $('#roomteam').hidden = !free;
   $('#roomping').textContent = host ? [...NET.conns.values()].map(e => { const s = g.snakes.find(o => o.id === e.id); return s && e.ping ? `${s.name}: ${e.ping} ms${e.path ? ', ligação ' + e.path : ''}` : ''; }).filter(Boolean).join(' · ') : NET.ping ? `Sua ligação: ${Math.round(NET.ping)} ms${NET.path ? ', ' + NET.path : ''}.` + (NET.path === 'retransmitida' ? ' Ela passa por um servidor no meio do caminho, o que aumenta o atraso.' : '') : '';
-  $('#roomlist').textContent = g.net === 'host' ? (rows.length === 1 ? 'Ninguém entrou ainda.' : 'Na sala: ' + rows.map(s => s === g.snakes[0] ? 'você' : s.name).join(', ')) : '';
+  $('#roomlist').textContent = g.net === 'host' ? (rows.length === 1 ? 'Ninguém entrou ainda.' : 'Na sala: ' + rows.filter(s => !(NET.srv && s === g.snakes[0])).map(s => s === g.snakes[0] ? 'você' : s.name).join(', ')) : '';
   openModal('mroom');
 }
 function netLeave() {
@@ -3928,15 +3992,16 @@ function netLeave() {
 function netAll(m) { for (const e of NET.conns.values()) { try { e.c.send(m); } catch (x) { } } }
 const TEAM_SKIN = [null, 'jardim', 'coral'], TEAM_NAME = [null, 'Time Verde', 'Time Vermelho'];
 function netStartMatch(kind) { // 1: três minutos por pontos; 2: zona que fecha, sem voltar; 3: dois times
-  const g = G; if (!g || g.net !== 'host' || g.match) return;
+  const g = G; if (!g || !g.net || g.match) return;
+  if (g.net === 'client') { if (NET.hsrv && NET.conn) { try { NET.conn.send({ t: 'mt', k: kind }); } catch (e) { } closeModal('mroom'); closeModal('mpod'); } return; } // sala de servidor: pede para ele começar
   closeModal('mroom'); closeModal('mpod');
-  for (const s of g.snakes) { s.sc = 0; s.k = 0; fRespawn(g, s, true); s.ghost = 2500; }
+  for (const s of g.snakes) { if (NET.srv && s === g.snakes[0]) continue; s.sc = 0; s.k = 0; fRespawn(g, s, true); s.ghost = 2500; }
   g.cam.x = g.snakes[0].x; g.cam.y = g.snakes[0].y; g.score = 0; g.kills = 0; g.combo = 1;
   g.match = { kind, end: g.time + (kind === 2 ? 170000 : 180000) }; g.mt = [kind, kind === 2 ? 0 : 180];
   if (kind === 2) { g.royale = true; g.zt0 = g.time; g.zoneWarn = false; }
   if (kind === 3) { // pessoas primeiro, para os amigos ficarem divididos; depois os robôs
     g.teams = true; let n = 0;
-    for (const s of g.snakes.filter(o => !o.bot || o.net).concat(g.snakes.filter(o => o.bot && !o.net))) { s.team = 1 + (n++ % 2); s.skin0 = s.skin; s.skin = TEAM_SKIN[s.team]; s.prey = undefined; }
+    for (const s of g.snakes.filter(o => (!o.bot || o.net) && !(NET.srv && o === g.snakes[0])).concat(g.snakes.filter(o => o.bot && !o.net))) { s.team = 1 + (n++ % 2); s.skin0 = s.skin; s.skin = TEAM_SKIN[s.team]; s.prey = undefined; }
   }
   netAll({ t: 'go', k: kind });
   toast(NET_GO[kind], 'clock'); Snd.level();
@@ -3951,12 +4016,12 @@ function netMatchTick(g) {
   // fim: na zona, quem durou mais fica na frente; por tempo, quem fez mais pontos
   const tA = g.mt[2] || 0, tB = g.mt[3] || 0;
   const rows = m.kind === 3 ? (tA >= tB ? [[TEAM_NAME[1], tA, -1], [TEAM_NAME[2], tB, -2]] : [[TEAM_NAME[2], tB, -2], [TEAM_NAME[1], tA, -1]]) : g.snakes.slice().sort((a, b) => m.kind === 2 ? (b.alive - a.alive) || ((b.outT || 0) - (a.outT || 0)) : (b.sc || 0) - (a.sc || 0))
-    .map(s => [s === g.snakes[0] ? netNick() : s.name, Math.round(s.sc || 0), s.id]);
+    .filter(s => !(NET.srv && s === g.snakes[0])).map(s => [s === g.snakes[0] ? netNick() : s.name, Math.round(s.sc || 0), s.id]);
   g.match = null; g.mt = null; g.royale = false; g.z = [0, 0, FW, FH]; g.teams = false;
   const teamOf = new Map(g.snakes.map(s => [s.id, s.team || 0]));
-  for (const s of g.snakes) { if (s.team) { s.skin = s.skin0 || s.skin; s.team = 0; } s.outT = 0; if (!s.alive) s.respawn = g.time + 2500; }
+  for (const s of g.snakes) { if (s.team) { s.skin = s.skin0 || s.skin; s.team = 0; } s.outT = 0; if (!s.alive && !(NET.srv && s === g.snakes[0])) s.respawn = g.time + 2500; }
   for (const e of NET.conns.values()) { try { e.c.send({ t: 'pod', rows, k: m.kind, tm: teamOf.get(e.id) || 0 }); } catch (x) { } }
-  netPodium(rows, m.kind, teamOf.get(g.snakes[0].id) || 0);
+  if (NET.srv) toast('Partida encerrada. Vencedor: ' + (rows[0] ? rows[0][0] : 'ninguém'), 'check'); else netPodium(rows, m.kind, teamOf.get(g.snakes[0].id) || 0);
 }
 function netPodium(rows, kind, team) {
   const g = G; if (!g || !g.net) return;
@@ -3966,7 +4031,7 @@ function netPodium(rows, kind, team) {
   if (prize) { S.coins += prize; }
   if (pos === 1) { S.stats.podium = num(S.stats.podium) + 1; checkUnlocks(); }
   addXp(40 + prize); save(); updateCoins();
-  $('#podnew').hidden = g.net !== 'host';
+  $('#podnew').hidden = g.net !== 'host' && !NET.hsrv;
   releaseInputs(); openModal('mpod'); Snd.record && Snd.record();
   if (pos === 1) confetti($('#mpod .box'));
 }
@@ -3991,6 +4056,7 @@ function buildNet() {
   $('#react').innerHTML = EMO.map((e, i) => `<button data-e="${i + 1}" aria-label="Reação ${i + 1}">${e}</button>`).join('');
   $('#react').addEventListener('click', e => { const b = e.target.closest('button'); if (b) netEmo(+b.dataset.e); });
   $('#nethost').onclick = () => { Snd.init(); Snd.click(); wantFull(); netHost(0); };
+  $('#netsrv').onclick = () => { Snd.init(); Snd.click(); netHost(0, true); };
   $('#netjoin').onclick = () => { Snd.init(); Snd.click(); wantFull(); netJoin(); };
   $('#netcancel').onclick = () => { Snd.click(); netClose(); netBusy(false); closeModal('mnet'); };
   $('#netoffok').onclick = () => { Snd.click(); closeModal('mnet'); };
@@ -4218,7 +4284,7 @@ function updateHud(dt) {
   { const kw = $('#hkillw'), show = !!(g.free && !g.duel && !g.zen); if (kw.hidden === show) kw.hidden = !show; if (show) setText('hkill', String(g.kills || 0)); }
   if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
-  setText('hmode', g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
+  setText('hmode', g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
   setText('hbest', fmt(Math.max(S.best[g.mode] || 0, Math.round(g.score))));
   const tb = $('#tbar');
   if (tb) {
@@ -4579,7 +4645,17 @@ $('#ocopy').onclick = async () => {
   try { await navigator.clipboard.writeText($('#ocopy').dataset.txt || ''); toast('Resultado copiado!', 'copy'); }
   catch (e) { toast('Não deu para copiar aqui.', 'copy'); }
 };
+// quem hospeda a sala continua calculando a partida com a janela escondida (o navegador para os quadros de desenho)
+let hostW = null, hostLast = 0;
+function hostTicker() {
+  if (hostW) return;
+  try {
+    hostW = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' })));
+    hostW.onmessage = () => { if (!document.hidden || !G || G.net !== 'host' || G.state !== 'play') { hostLast = 0; return; } const T = performance.now(), dt = hostLast ? Math.min(50, T - hostLast) : 33; hostLast = T; updateFree(G, dt); };
+  } catch (e) { hostW = null; }
+}
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G && G.net === 'host') hostTicker();
   if (document.hidden) { if (G && (G.state === 'play' || G.state === 'countdown')) pauseGame(); releaseInputs(); Snd.suspend(); }
   else Snd.resume();
 });
