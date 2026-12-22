@@ -463,6 +463,10 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
 .hsc b{display:block;font-size:36px;font-weight:700;text-shadow:0 3px 0 rgba(0,0,0,.28)}
 .hsc b.bump,.pill.combo.bump{animation:bump .3s ease-out}
 .hsc small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--mut)}
+.fbar{display:none;width:136px;height:7px;margin:5px auto 0;border-radius:99px;background:rgba(0,0,0,.36);overflow:hidden}
+.fbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7ed957,#ffd34d)}
+body.fuggame .fbar{display:block}body.fuggame .hsc small{white-space:nowrap}
+.hsc b.low{color:var(--gold)}
 .hst{width:92px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:15px;font-weight:600}
 .hst span{display:inline-flex;align-items:center;gap:5px}
 .hst svg.i{width:17px;height:17px;color:var(--gold)}
@@ -493,6 +497,7 @@ body.land .hl{order:1;width:auto}
 body.land .hsc{order:2;flex:none;min-width:86px;text-align:left;display:flex;align-items:baseline;gap:10px}
 body.land .hsc b{font-size:28px}
 body.land .hsc small{margin:0;font-size:13px}
+body.land .fbar{align-self:center;margin:0;width:110px}
 body.land .h2r{order:3;flex:1;height:44px;margin:0;max-width:none}
 body.land .hst{order:4;width:auto;flex-direction:row;align-items:center;gap:14px;font-size:16px}
 body.land #dpad{left:auto;right:max(14px,calc(var(--sar) + 6px));bottom:calc(var(--sab) + 12px);transform:none;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:6px}
@@ -576,6 +581,7 @@ body.land #dpad [data-d="2"]{grid-area:3/2}
 #hint small{font-size:14px;color:var(--mut);font-weight:500}
 .tut.none{display:none}
 #hint.mini{padding:12px 16px}
+body:not(.land) #hint.mini{width:max-content}
 #hint.mini .tut{display:none}
 #hint.mini b{font-size:19px}
 /* jogando, só o aviso mais novo aparece */
@@ -590,7 +596,7 @@ body.freegame .hsc small{color:#e4f3dc}
 <div id="hud" aria-live="off">
   <div class="h1r">
     <div class="hl"><button class="ico" id="bquit" aria-label="Sair da partida"><svg class="i"><use href="#i-x"/></svg></button><button class="ico" id="bpause" aria-label="Pausar"><svg class="i"><use href="#i-pause"/></svg></button></div>
-    <div class="hsc"><b id="hscore">0</b><small id="hmode">Clássico</small></div>
+    <div class="hsc"><b id="hscore">0</b><small id="hmode">Clássico</small><span class="fbar" id="fbar"><i></i></span></div>
     <div class="hst"><span title="Recorde"><svg class="i"><use href="#i-crown"/></svg><b id="hbest">0</b></span><span title="Tamanho" id="hlenw" style="white-space:nowrap">Tam. <b id="hlen">4</b></span><span title="Cobras derrotadas" id="hkillw" hidden style="white-space:nowrap">Kills <b id="hkill">0</b></span></div>
   </div>
   <div class="h2r" id="hfx"></div>
@@ -656,6 +662,7 @@ body.land .qs{margin-top:10px}
 body.playing .toast{padding:7px 12px;font-size:14px}
 body.playing #toasts,body.playing #dpad.on~#toasts{bottom:auto;top:calc(var(--sat) + 104px);width:min(calc(var(--sw,100vw) * .8),330px)}
 body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat) + 62px)}
+body.playing:has(.modal.on) #toasts{top:calc(var(--sat) + 8px)}
 .toast svg.i{color:#d48b00}
 </style>
 <div class="modal" id="mskin" role="dialog" aria-modal="true" aria-labelledby="sktitle">
@@ -893,7 +900,7 @@ function defaultSave() {
     v: 1, coins: 50, skin: 'jardim', theme: 'jardim', owned: ['jardim', 'oceano', 'fogo'],
     nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
-    stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0 },
+    stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0, fug: 0 },
     best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
@@ -1068,7 +1075,7 @@ const MODES = [
   { id: 'classico', name: 'Clássico', desc: 'O original: bateu na parede, acabou. Fica mais rápida a cada fruta.', wrap: false, power: false, speedUp: true, fruits: 1 },
   { id: 'royale', name: 'Zona que fecha', desc: 'Dezesseis cobras e uma zona que encolhe. Ninguém volta: a última viva vence!', free: true, royale: true, power: true, bots: 15, fruits: 100 },
   { id: 'tesouro', name: 'Caça ao tesouro', desc: 'Um baú aparece no mapa de tempos em tempos. Chegue antes das outras cobras! Dois minutos.', free: true, treasure: true, power: true, bots: 10, fruits: 90 },
-  { id: 'fugitivo', name: 'Fugitivo', desc: 'Todas as cobras caçam você! Fuja pelos portais e use seus três poderes na hora certa. Quanto tempo você aguenta?', free: true, fug: true, power: true, bots: 4, fruits: 70, size: [48, 76] },
+  { id: 'fugitivo', name: 'Fugitivo', desc: 'Todas as cobras caçam você! Aguente até o relógio zerar, com portais e três poderes. Cada vitória abre uma fase mais difícil.', free: true, fug: true, power: true, bots: 3, fruits: 70, size: [48, 76] },
   { id: 'online', name: 'Online com amigos', desc: 'Crie uma sala e passe o código. Seus amigos entram e jogam no mesmo mapa!', free: true, net: true, noRank: true, power: false, bots: 8, fruits: 100 },
   { id: 'infinito', name: 'Sem bordas', desc: 'Movimento 360° num campo que cabe na tela: saia por um lado e volte pelo outro. Com poderes e 3 cobras robôs.', free: true, fit: true, wrap: true, power: true, bots: 3, fruits: 14 },
   { id: 'labirinto', name: 'Labirinto', desc: 'Movimento 360° entre muros de pedra e portais. Mapa novo a cada partida.', free: true, mazeF: true, power: true, bots: 5, fruits: 60, size: [44, 70] },
@@ -1077,6 +1084,10 @@ const MODES = [
   { id: 'duelo', name: 'Duelo 2 jogadores', desc: 'Dois no mesmo celular com movimento 360°, um joystick para cada. Quem bater primeiro perde!', free: true, fit: true, duel: true, noRank: true, power: false, bots: 0, fruits: 12 },
   { id: 'zen', name: 'Zen', desc: 'Movimento 360° sem fim de jogo: sem paredes e sem rivais. Relaxe.', free: true, fit: true, wrap: true, zen: true, power: false, bots: 0, fruits: 14 }
 ];
+// Fugitivo: cada fase pede para aguentar um tempo (em segundos). Quem consegue abre a próxima, com 15 segundos a mais (até 3 minutos),
+// mais caçadoras no começo, reforço chegando mais depressa (gap) e caçadoras mais velozes (v0 no começo, v1 no fim)
+const fugFase = n => ({ n, t: Math.min(180, 50 + 10 * n), bots: Math.min(6, 3 + Math.floor(n / 5)), gap: Math.max(18, 30 - n), v0: Math.min(0.88, 0.78 + 0.006 * (n - 1)), v1: Math.min(0.98, 0.87 + 0.007 * (n - 1)), bonus: 20 + 5 * Math.min(n, 16) });
+const fugAtual = () => fugFase(1 + Math.max(0, Math.min(98, Math.floor(num(S.stats.fug)))));
 const modeById = id => MODES.find(m => m.id === id) || MODES[0];
 const SPEEDS = [
   { name: 'Lenta', start: 175, min: 105, step: 2.2, mult: 1 },
@@ -1186,6 +1197,8 @@ const ACHS = [
   { id: 'skins6', name: 'Colecionadora', desc: 'Tenha 6 skins', goal: 6, coins: 50, p: () => S.owned.length },
   { id: 'gems10', name: 'Garimpeira', desc: 'Pegue 10 diamantes', goal: 10, coins: 40, p: s => s.gems },
   { id: 'surv3', name: 'Maratona', desc: 'Sobreviva 3 minutos numa partida', goal: 180, coins: 50, p: s => s.maxSurvive, f: v => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0') },
+  { id: 'fuga1', name: 'Escapou!', desc: 'Passe da fase 1 do Fugitivo', goal: 1, coins: 30, p: s => num(s.fug) },
+  { id: 'fuga5', name: 'Inalcançável', desc: 'Passe da fase 5 do Fugitivo', goal: 5, coins: 80, p: s => num(s.fug) },
   { id: 'power10', name: 'Poderosa', desc: 'Pegue 10 poderes', goal: 10, coins: 30, p: s => s.powers },
   { id: 'games25', name: 'Veterana', desc: 'Jogue 25 partidas', goal: 25, coins: 60, p: s => s.games }
 ];
@@ -2492,7 +2505,7 @@ function fx(name, d) {
       Snd.kill(); Hap.buzz(40); shake(cell * 0.25); bump('hscore'); onPlayerPower(g);
     }
   } else if (name === 'end') {
-    if (d.cause !== 'tempo' && d.cause !== 'fim' && d.cause !== 'vitoria') { shake(cell * 0.55); flash(0.8); Snd.die(); Hap.buzz(90); g.popped = 0; }
+    if (!['tempo', 'fim', 'vitoria', 'fuga'].includes(d.cause)) { shake(cell * 0.55); flash(0.8); Snd.die(); Hap.buzz(90); g.popped = 0; }
     else Snd.record();
   } else if (name === 'record') {
     const s = g.snakes[0], ox = g.free ? L.ox : 0, oy = g.free ? L.oy : 0;
@@ -2852,7 +2865,7 @@ function renderMenu() {
   for (const b of $$('.mode')) {
     const id = b.dataset.m;
     b.setAttribute('aria-pressed', id === S.mode);
-    b.querySelector('[data-best]').textContent = S.best[id] ? 'Recorde ' + fmt(S.best[id]) : '';
+    { const F = fugAtual(); b.querySelector('[data-best]').textContent = id === 'fugitivo' ? 'Fase ' + F.n + ' · ' + mmss(F.t) : S.best[id] ? 'Recorde ' + fmt(S.best[id]) : ''; }
     drawModePreview(b.querySelector('canvas'), id);
   }
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
@@ -3451,13 +3464,13 @@ function fAddFood(g, t, extra) {
   return f;
 }
 function createFreeGame(speed, modeId) {
-  const m = modeById(modeId || 'livre');
+  const m = modeById(modeId || 'livre'), F = fugAtual();
   if (LAND) { FW = 96; FH = 56; } else { FW = 56; FH = 96; }
   if (m.size) { FW = m.size[LAND ? 1 : 0]; FH = m.size[LAND ? 0 : 1]; }
   if (m.fit) { const a = m.duel ? gameArea() : fitRect(), c = clamp(Math.min(a.w, a.h) / (m.duel ? 24 : 19), 13, 26); FW = clamp(Math.floor(a.w / c), 14, 64); FH = clamp(Math.floor(a.h / c), 14, 64); }
   const g = {
     mode: m.id, free: true, royale: !!m.royale, net: m.net ? NET.role : null, speed, cols: FW, rows: FH, wrap: !!m.wrap, zen: !!m.zen, demo: false,
-    fug: !!m.fug, inv: { dash: 1, freeze: 1, bomb: 1 }, nextHunter: 22000, fugT: 0,
+    fug: m.fug ? F : null, inv: { dash: 1, freeze: 1, bomb: 1 }, nextHunter: F.gap * 1000, fugT: 0,
     fit: !!m.fit, nopow: !!(m.zen || m.duel), fruitN: m.fit ? Math.max(8, Math.round(FW * FH / 55)) : m.fruits, nextClock: m.timer ? rnd(6000, 9000) : 1e15,
     obst: [], maze: -1, snakes: [], foods: [],
     score: 0, combo: 1, lastEat: -1e9, maxCombo: 1, fruits: 0, gems: 0, kills: 0, powers: 0, pellets: 0,
@@ -3465,7 +3478,7 @@ function createFreeGame(speed, modeId) {
     fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0, dash: 0 },
     nextPower: rnd(6000, 10000), deathT: 0, cause: '', killerName: '', maxLen: 5, uid: 1,
     level: 1, prevBest: S.best[m.id] || 0, recShown: false, hit: null, cam: { x: FW / 2, y: FH / 2 + 4 }, ai: 0,
-    rocks: [], walls: [], lakes: [], ports: [], rec: [], recT: 0, nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.treasure ? 120000 : m.timer ? m.timer * 1000 : 0,
+    rocks: [], walls: [], lakes: [], ports: [], rec: [], recT: 0, nextChest: m.treasure ? 6000 : 1e15, chests: 0, limit: m.fug ? F.t * 1000 : m.treasure ? 120000 : m.timer ? m.timer * 1000 : 0,
     z: [0, 0, FW, FH], nextBoss: m.boss ? rnd(35000, 45000) : 1e15, place: 0
   };
   const p = fSnake(0, false, 'Você', S.skin);
@@ -3505,7 +3518,7 @@ function createFreeGame(speed, modeId) {
     if (g.ports.length % 2) g.ports.pop();
   }
   const names = FREE_NAMES.slice().sort(() => Math.random() - 0.5), used = new Set([p.skin]);
-  for (let i = 0; i < (m.bots === 0 ? 0 : m.bots || 4); i++) {
+  for (let i = 0; i < (m.fug ? F.bots : m.bots === 0 ? 0 : m.bots || 4); i++) {
     const sk = pick(SKINS.filter(s => !used.has(s.id) && !s.square && !s.lock && !s.custom)) || pick(SKINS.filter(s => !s.square && !s.lock && !s.custom)); used.add(sk.id);
     const b = fSnake(i + 1, true, names[i], sk.id);
     if (m.fug) b.flank = rnd(-3.5, 3.5); // cada caçadora vem por um lado
@@ -3701,7 +3714,7 @@ function fThink(g, s) {
     if (s.dashGap && g.time > (s.nextDash || (s.nextDash = g.time + 4000))) { s.dashUntil = g.time + 1500; s.nextDash = g.time + rnd(s.dashGap[0], s.dashGap[1]); ffx('dash', { g, s }); }
   }
   if (g.fug && !s.boss) { // Fugitivo: todas caçam quem joga; começam um pouco mais lentas e vão esquentando
-    const P = g.snakes[0]; s.vmul = 0.84 + 0.14 * clamp(g.time / 150000, 0, 1);
+    const P = g.snakes[0]; s.vmul = lerp(g.fug.v0, g.fug.v1, clamp(g.time / g.limit, 0, 1));
     if (P.alive && g.time > 4000 && !(P.ghost > 0 || g.fx.ghost > 0)) { s.prey = P.id; s.huntUntil = g.time + 400; } else s.huntUntil = 0;
   }
   let fd = 0;
@@ -3777,6 +3790,13 @@ function fUse(g, k) {
   else if (k === 'freeze') g.fx.freeze = Math.max(g.fx.freeze, 2600);
   else { ffx('bomb', { g, s }); for (const o of g.snakes.slice()) if (o.bot && o.alive && !o.boss && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < 49) { o.killer = s.id; o.dies = 'cobra'; fKill(g, o); } }
   return true;
+}
+// Fugitivo: aguentou até o fim! As caçadoras estouram e a próxima fase fica aberta
+function fEscape(g) {
+  S.stats.fug = Math.max(num(S.stats.fug), g.fug.n); save(); // já fica guardado, mesmo que a pessoa feche o jogo na hora
+  ffx('escape', { g, pts: addScore(g, 100 * (1 + Math.min(g.fug.n, 16))) });
+  for (const o of g.snakes) if (o.bot && o.alive) { ffx('burst', { g, s: o }); o.alive = false; o.respawn = 1e15; }
+  endGame(g, 'fuga');
 }
 // sem bordas: quem sai por um lado volta pelo outro, e o resto do corpo vai saindo aos poucos
 function fWrap(g) {
@@ -3915,7 +3935,7 @@ function fBoss(g) {
 }
 /* replay: os últimos segundos antes da batida, tocados de novo mais devagar */
 function replayStart(g) {
-  if (g.net || g.fit || g.duel || REDUCED || S.set.eco || !g.rec || g.rec.length < 8 || ['tempo', 'fim', 'vitoria'].includes(g.cause)) return false;
+  if (g.net || g.fit || g.duel || REDUCED || S.set.eco || !g.rec || g.rec.length < 8 || ['tempo', 'fim', 'vitoria', 'fuga'].includes(g.cause)) return false;
   const me = fSnake(g.snakes[0].id, false, 'Você', g.snakes[0].skin); me.alive = false; me.pts = [];
   const R = { free: true, mode: g.mode, speed: g.speed, royale: g.royale, net: null, rep: true, time: g.rec[0].t, state: 'play', cols: FW, rows: FH,
     z: g.z.slice(), rocks: g.rocks, walls: g.walls, lakes: g.lakes, ports: (g.ports || []).map(k => k.slice(0, 3)), fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
@@ -3938,11 +3958,11 @@ function fUpkeep(g, sec) {
   for (let i = g.foods.length - 1; i >= 0; i--) { const f = g.foods[i]; if (f.ttl && g.time - f.born > f.ttl) g.foods.splice(i, 1); }
   let fr = 0, pw = 0;
   for (const f of g.foods) { if (f.t === 'fruit') fr++; else if (!isFood(f.t) && f.t !== 'clock' && f.t !== 'chest') pw++; }
-  if (g.limit) { const b = g.timeLeft; g.timeLeft = Math.max(0, g.limit - g.time); if (g.timeLeft > 0 && g.timeLeft < 5500 && Math.ceil(g.timeLeft / 1000) !== Math.ceil(b / 1000)) Snd.tick(); } // últimos 5 segundos: tique-taque
+  if (g.limit) { const b = g.timeLeft; g.timeLeft = Math.max(0, g.limit - g.time); if (g.fug && b > 10000 && g.timeLeft <= 10000) ffx('quase', { g }); if (g.timeLeft > 0 && g.timeLeft < 5500 && Math.ceil(g.timeLeft / 1000) !== Math.ceil(b / 1000)) Snd.tick(); } // últimos 5 segundos: tique-taque
   if (g.fug) {
     g.fugT += sec * 1000; if (g.fugT >= 1000) { g.fugT -= 1000; if (g.snakes[0].alive) addScore(g, 10); } // cada segundo vivo vale pontos
-    if (g.time >= g.nextHunter && g.snakes.length < 11) { // de tempos em tempos entra mais uma caçadora
-      g.nextHunter = g.time + 22000;
+    if (g.time >= g.nextHunter && g.snakes.length < 11 && g.limit - g.time > 8000) { // de tempos em tempos entra mais uma caçadora (menos na reta final)
+      g.nextHunter = g.time + g.fug.gap * 1000;
       const used = new Set(g.snakes.map(o => o.skin)), sk = pick(SKINS.filter(k => !used.has(k.id) && !k.square && !k.lock && !k.custom)) || SKINS[0], nm = pick(FREE_NAMES.filter(n => !g.snakes.some(o => o.name === n))) || 'Caçadora';
       const b = fSnake(1 + Math.max(...g.snakes.map(o => o.id)), true, nm, sk.id); b.flank = rnd(-3.5, 3.5); b.agg = 1; g.snakes.push(b); fRespawn(g, b, true);
       ffx('hunter', { g });
@@ -3953,7 +3973,7 @@ function fUpkeep(g, sec) {
   for (const want = Math.max(6, Math.round((g.fruitN || modeById(g.mode).fruits) * area)); fr < want; fr++) fAddFood(g, 'fruit');
   if (g.royale) fZone(g);
   if (g.time >= g.nextChest && !g.foods.some(f => f.t === 'chest')) { const f = fAddFood(g, 'chest', {}); g.nextChest = 1e15; ffx('chestnew', { g, f }); }
-  if (g.limit && g.time >= g.limit && g.snakes[0].alive) endGame(g, 'tempo');
+  if (g.limit && g.time >= g.limit && g.snakes[0].alive) { if (g.fug) fEscape(g); else endGame(g, 'tempo'); }
   if (g.time >= g.nextBoss) fBoss(g);
   if (!pw && !g.nopow && g.time >= g.nextPower) { const f = fAddFood(g, pick(g.fug ? ['dash', 'freeze', 'bomb'] : g.net ? ['magnet', 'double'] : g.snakes.length > 1 ? ['magnet', 'ghost', 'double', 'slow', 'shield', 'freeze', 'dash', 'bomb'] : ['magnet', 'ghost', 'double', 'dash']), { ttl: 10000, near: true }); ffx('spawn', { g, f }); g.nextPower = g.time + rnd(12000, 19000); }
   const p = g.snakes[0];
@@ -4046,7 +4066,7 @@ function ffx(name, d) {
     if (d.combo > POPS.c && !d.f.small) { POPS.c = d.combo; popText(x, y - cell * 1.55, 'COMBO ×' + d.combo, '#ff7a88', cell * 0.6); bump('hcombo'); } // só avisa quando o combo sobe
     if (d.f.t === 'gem') Snd.gem(); else if (d.f.t === 'pellet') Snd.pellet(); else Snd.eat(d.combo);
     if (!d.f.small) Hap.buzz(d.f.t === 'gem' ? 25 : 10);
-    bump('hscore'); onPlayerEat(g);
+    if (!g.fug) bump('hscore'); onPlayerEat(g);
   } else if (name === 'boteat') {
     burst(d.f.x * cell, d.f.y * cell, foodColor(d.f), 4, 0.14);
   } else if (name === 'power') {
@@ -4056,6 +4076,12 @@ function ffx(name, d) {
     Snd.power(); Hap.buzz(30); onPlayerPower(g);
   } else if (name === 'hunter') {
     toast('Mais uma caçadora entrou no mapa!', 'clock'); Snd.level && Snd.level();
+  } else if (name === 'quase') {
+    toast('Faltam 10 segundos. Aguente!', 'clock'); Snd.level && Snd.level();
+  } else if (name === 'escape') {
+    const s = g.snakes[0], x = s.x * cell, y = s.y * cell;
+    for (let i = 0; i < 4; i++) ring(x, y, CONF[i], cell * 0.4, cell * (3 + i * 2.2)); burst(x, y, CONF, 60, 0.55, 1.5);
+    popText(x, y - cell * 1.7, 'Você escapou!', '#ffd34d', Math.max(26, cell * 1.15), 1700); popText(x, y + cell * 1.6, '+' + fmt(d.pts), '#ffffff', cell * 0.8, 1500); flash(0.5); Hap.buzz(60);
   } else if (name === 'bomb') {
     const x = d.s.x * cell, y = d.s.y * cell;
     ring(x, y, '#ff7a3c', cell * 0.5, cell * 10); ring(x, y, '#fff', cell * 0.3, cell * 6); burst(x, y, '#ffb14d', 30, 0.5); SH.t = 1; SH.a = 7; Hap.buzz(60);
@@ -4089,7 +4115,7 @@ function ffx(name, d) {
     toast('A zona começou a fechar!', 'clock'); Snd.level();
   } else if (name === 'kill') {
     popText(d.s.x * cell, d.s.y * cell - cell, (d.s.boss ? d.s.name + ' derrotado! +' : 'Derrotou ' + d.s.name + '! +') + fmt(d.pts), '#ffd34d', cell * (d.s.boss ? 0.95 : 0.7), d.s.boss ? 1800 : 950);
-    Snd.kill(); Hap.buzz(40); shake(cell * 0.25); bump('hscore'); onPlayerPower(g);
+    Snd.kill(); Hap.buzz(40); shake(cell * 0.25); if (!g.fug) bump('hscore'); onPlayerPower(g);
   }
 }
 
@@ -4295,7 +4321,7 @@ function renderFree(g, T, dt) {
       if (me.y < 3.5 && sa < -0.2) mark(me.x, FH, 1 - me.y / 3.5); else if (me.y > FH - 3.5 && sa > 0.2) mark(me.x, 0, 1 - (FH - me.y) / 3.5);
     }
   }
-  if (!g.fit) { drawMinimap(g); drawLiveRank(g); }
+  if (!g.fit && !hintSmall(g)) { drawMinimap(g); drawLiveRank(g); }
   ctx.restore();
   ctx.restore();
 }
@@ -4305,12 +4331,12 @@ function drawLiveRank(g) {
   if (!rows.length) return;
   let show = rows.slice(0, 5).map((s, i) => [i + 1, s]);
   if (me >= 5) show[4] = [me + 1, rows[me]];
-  const c = ctx, rh = 19, w = 150, x = L.bx + Math.max(10, SA.l + 4), y = L.by + (L.top || 8), h = 24 + show.length * rh + 5;
+  const c = ctx, rh = 19, w = 150, x = L.bx + Math.max(10, SA.l + 4) + (g.fug && g.pwl && LAND && H < 560 ? 72 : 0), y = L.by + (L.top || 8), h = 24 + show.length * rh + 5;
   c.save();
   c.fillStyle = 'rgba(0,0,0,.42)'; roundRect(c, x, y, w, h, 10); c.fill();
   c.textBaseline = 'middle'; c.textAlign = 'left';
   c.font = '600 11px Fredoka, ui-rounded, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.7)';
-  c.fillText(g.mode === 'tesouro' ? 'Tesouro · ' + mmss(Math.max(0, Math.ceil((g.limit - g.time) / 1000))) + ' · baús ' + g.chests : g.net && g.mt ? (g.mt[0] === 3 ? mmss(g.mt[1]) + ' · Verde ' + fmt(g.mt[2] || 0) + ' × ' + fmt(g.mt[3] || 0) : g.mt[0] === 2 ? 'Zona · restam ' + rows.length : 'Partida · ' + mmss(g.mt[1]) + ' · pontos') : g.net ? 'Sala ' + NET.code + ' · ' + rows.length + ' cobras' : g.royale ? 'Restam ' + rows.length + ' cobras' : 'Ranking · ' + rows.length + ' cobras', x + 9, y + 13);
+  c.fillText(g.mode === 'tesouro' ? 'Tesouro · ' + mmss(Math.max(0, Math.ceil((g.limit - g.time) / 1000))) + ' · baús ' + g.chests : g.net && g.mt ? (g.mt[0] === 3 ? mmss(g.mt[1]) + ' · Verde ' + fmt(g.mt[2] || 0) + ' × ' + fmt(g.mt[3] || 0) : g.mt[0] === 2 ? 'Zona · restam ' + rows.length : 'Partida · ' + mmss(g.mt[1]) + ' · pontos') : g.net ? 'Sala ' + NET.code + ' · ' + rows.length + ' cobras' : g.royale ? 'Restam ' + rows.length + ' cobras' : g.fug ? 'Fase ' + g.fug.n + ' · ' + (rows.length - 1) + (rows.length === 2 ? ' caçadora' : ' caçadoras') : 'Ranking · ' + rows.length + ' cobras', x + 9, y + 13);
   show.forEach(([pos, s], i) => {
     const yy = y + 24 + i * rh + rh / 2, mine = !s.bot;
     if (mine) { c.fillStyle = 'rgba(255,211,77,.2)'; roundRect(c, x + 4, yy - rh / 2 + 1, w - 8, rh - 2, 6); c.fill(); }
@@ -4324,7 +4350,7 @@ function drawLiveRank(g) {
   c.restore();
 }
 function drawMinimap(g) {
-  const wide = FW > FH, k = Math.min((wide ? 110 : 64) / FW, (wide ? 64 : 100) / FH), m = FW * k, mh = FH * k, x = L.bx + L.bw - m - Math.max(10, SA.r + 4), y = L.by + (L.top || 8), cell = L.cell;
+  const wide = FW > FH, k = Math.min((wide ? 110 : 64) / FW, (wide ? 64 : 100) / FH), m = FW * k, mh = FH * k, x = L.bx + L.bw - m - Math.max(10, SA.r + 4) - (g.fug && !g.pwl && LAND && H < 560 ? 72 : 0), y = L.by + (L.top || 8), cell = L.cell; // Fugitivo deitado: os botões de poder ficam no canto, então o mapa chega para o lado
   ctx.fillStyle = 'rgba(0,0,0,.35)'; roundRect(ctx, x, y, m, mh, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
   const vw = L.bw / cell * k, vh = L.bh / cell * k;
@@ -4818,6 +4844,7 @@ function enterGameUI() {
   syncBars();
   document.body.classList.toggle('freegame', !!G.free); document.body.classList.toggle('duelgame', !!G.duel); document.body.classList.toggle('netgame', !!G.net); document.body.classList.toggle('fuggame', !!G.fug); if (G.fug) { $('#pwbar').classList.toggle('lft', stickGeom().cx > W / 2); lastInv = ''; const pc = matchMedia('(hover:hover) and (pointer:fine)').matches; let kn = 0; for (const bt of $$('#pwbar button')) { bt.querySelector('small').textContent = ITEM_INFO[bt.dataset.p].name + (pc ? ' [' + (++kn) + ']' : ''); const cv = bt.querySelector('canvas'), cx = cv.getContext('2d'); cx.clearRect(0, 0, 88, 88); drawOrb(cx, 88, bt.dataset.p); } }
   for (const k in HC) delete HC[k];
+  $('#hscore').classList.remove('low'); if (G.fug) G.pwl = $('#pwbar').classList.contains('lft');
   const m = modeById(G.mode);
   setText('hmode', m.name + ' · ' + SPEEDS[G.speed].name);
   $('#hfx').innerHTML = (m.timer ? '<div class="tbar" id="tbar"><i></i></div><span class="pill" id="tsec"></span>' : '') + '<span class="pill combo" id="hcombo" hidden></span><span id="hpw" style="display:contents"></span>' + ((m.bots && !G.free) || m.duel ? '<span id="harena" style="display:contents"></span>' : '');
@@ -4840,8 +4867,7 @@ function startGame(modeId) {
   else { const gr = chooseGrid(!!m.big); G = createGame(S.mode, S.speed, gr.cols, gr.rows); }
   G.land = LAND;
   enterGameUI();
-  if (G.fug) toast('Fuja! Todas caçam você. Seus poderes ficam nos botões coloridos' + (matchMedia('(hover:hover) and (pointer:fine)').matches ? ': teclas 1, 2 e 3, ou o botão direito do mouse.' : '.'), 'clock');
-  else if (G.map && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Labirinto' ? '. Desvie dos muros de pedra e use os portais.' : G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
+  if (G.map && !G.fug && G.map !== 'Campo aberto' && G.net !== 'client') toast('Mapa: ' + G.map + (G.map === 'Labirinto' ? '. Desvie dos muros de pedra e use os portais.' : G.map === 'Lagoa' ? '. A água deixa a cobra devagar.' : G.map === 'Portais' ? '. Entre num portal e saia no par dele.' : '. Cuidado com as pedras.'), 'star');
   if (G.net) { // a sala já está valendo: nada de esperar o primeiro toque
     G.state = 'play';
     if (G.net === 'client') { G.snakes = [G.snakes[0]]; G.snakes[0].id = NET.myId; G.snakes[0].alive = false; G.snakes[0].pts = []; G.foods = []; }
@@ -4855,21 +4881,26 @@ function showHint(on) {
     $('#hintt').textContent = pc ? (free ? 'Clique ou aperte uma seta para começar' : 'Aperte uma seta para começar') : fix ? 'Use o joystick para começar' : joy ? 'Arraste para começar' : free || S.set.ctrl === 'tap' ? 'Toque para começar' : S.set.ctrl === 'dpad' ? 'Toque numa seta para começar' : 'Deslize para começar';
     $('#hints').textContent = pc ? (free ? 'Mova o mouse para guiar a cobra, ou use as setas. Segure o clique ou a barra de espaço para o turbo.' : 'Vire com as setas ou com W, A, S e D. A barra de espaço pausa.') : free ? (fix ? (S.set.edget ? 'Arraste a bolinha para virar. Na borda, liga o turbo.' : 'Arraste a bolinha para virar. Para acelerar, segure o botão Turbo.') : joy ? (S.set.edget ? 'Arraste o dedo como um joystick para virar. Empurre até o anel de fora para o turbo.' : 'Arraste o dedo como um joystick para virar. Para acelerar, segure o botão Turbo.') : 'A cobra segue o seu dedo. Toque duas vezes e segure para o turbo.') : ctrlNote(S.set.ctrl);
     $('#tut').className = 'tut ' + (pc ? (free ? 'none' : 'dpad') : joy ? 'joy' : free ? 'tap' : S.set.ctrl);
+    if (G && G.fug) { // Fugitivo: o que importa é o objetivo da fase
+      $('#hintt').textContent = 'Fase ' + G.fug.n + ': aguente ' + durTxt(G.fug.t);
+      $('#hints').textContent = 'Todas as cobras caçam você! Seus poderes ficam nos botões coloridos' + (pc ? ' (teclas 1, 2 e 3, ou o botão direito). Clique ou aperte uma seta para começar.' : fix ? '. Use o joystick para começar.' : joy ? '. Arraste para começar.' : '. Toque para começar.'); $('#tut').className = 'tut none';
+    }
     if (G && G.duel) { $('#hintt').textContent = pc ? 'Um no W A S D, outro nas setas' : 'Cada um no seu joystick'; $('#hints').textContent = pc ? 'O Jogador 1 acelera com a barra de espaço e o Jogador 2 com Enter. Quem bater primeiro perde!' : 'A cobra vai para onde você aponta. Empurre até o fim para o turbo. Quem bater primeiro perde!'; $('#tut').className = 'tut none'; }
   }
   $('#hint').classList.toggle('on', on);
   $('#stick').classList.toggle('hintme', on);
   if (on) placeHint();
 }
+const hintSmall = g => g.state === 'ready' && !LAND && H < 720; // tela baixa: antes de começar, a dica fica no lugar do ranking e do mapinha, para não cobrir a cobra
 function placeHint() { // deitado, a dica vai para o lado do tabuleiro com mais espaço, sem cobrir a cobra
   const h = $('#hint');
   if (G && G.duel) { h.style.left = Math.round(L.bx + L.bw / 2) + 'px'; h.style.top = Math.round(L.by + L.bh * 0.27) + 'px'; h.style.maxWidth = Math.round(Math.min(330, L.bw - 20)) + 'px'; return; }
   h.classList.toggle('mini', !!(G && G.free));
   if (G && G.free) { // mapa em tela cheia: dica pequena, longe do ranking, do joystick e da cobra
-    const top = (L.top || 60) + 120;
-    h.style.maxWidth = '300px';
+    const top = (L.top || 60) + (hintSmall(G) ? (G.fug ? -6 : 30) : 120);
+    h.style.maxWidth = Math.min(300, W - 40) + 'px';
     if (LAND) { h.style.left = Math.round(W * 0.72) + 'px'; h.style.top = Math.round(H * 0.5) + 'px'; }
-    else { h.style.left = Math.round(W / 2) + 'px'; h.style.top = Math.round(Math.max(top + 44, H * 0.36)) + 'px'; }
+    else { h.style.left = Math.round(W / 2) + 'px'; h.style.top = Math.round(Math.max(top + 14 + h.offsetHeight / 2, hintSmall(G) ? 0 : H * 0.36)) + 'px'; } // logo abaixo do ranking
     return;
   }
   if (!LAND || !G) { h.style.left = h.style.top = h.style.maxWidth = ''; return; }
@@ -4889,7 +4920,7 @@ function pauseGame() {
   G.pausedFrom = G.state === 'ready' ? 'ready' : 'play';
   G.state = 'paused'; showHint(false); releaseInputs();
   const lk = gameLocked() && wantLand() !== G.land;
-  $('#pinfo').textContent = modeById(G.mode).name + ' · ' + fmt(G.score) + ' pontos' + (lk ? (wantLand() ? '. Para jogar deitado, toque em Reiniciar.' : '. Para jogar em pé, toque em Reiniciar.') : '');
+  $('#pinfo').textContent = modeById(G.mode).name + ' · ' + (G.fug ? 'fase ' + G.fug.n + ' · faltam ' + mmss(Math.ceil(G.timeLeft / 1000)) : fmt(G.score) + ' pontos') + (lk ? (wantLand() ? '. Para jogar deitado, toque em Reiniciar.' : '. Para jogar em pé, toque em Reiniciar.') : '');
   $('#pend').hidden = !G.zen;
   $('#pstick').hidden = !stickOn() || !!G.duel;
   syncQuick(); openModal('mpause');
@@ -4930,6 +4961,8 @@ function confetti(box) {
   w.innerHTML = Array.from({ length: 42 }, (_, i) => `<i style="left:${rnd(2, 98).toFixed(1)}%;background:${CONF[i % CONF.length]};animation-delay:${rnd(0, 0.6).toFixed(2)}s;animation-duration:${rnd(1.5, 2.6).toFixed(2)}s;--r:${rndi(-600, 600)}deg;--x:${rndi(-50, 50)}px"></i>`).join('');
   box.appendChild(w); setTimeout(() => w.remove(), 3600);
 }
+const faltaTxt = s => s === 1 ? 'Faltava só 1 segundo!' : s <= 10 ? 'Faltavam só ' + s + ' segundos!' : 'Faltavam ' + (s < 60 ? s + ' segundos.' : mmss(s) + '.');
+const durTxt = s => s % 60 ? mmss(s) : s === 60 ? '1 minuto' : s / 60 + ' minutos';
 function mmss(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
 function duelOver(g) {
   const lost = g.losers || [], tie = lost.length !== 1, w = tie ? null : g.snakes.find(s => !lost.includes(s.id)), secs = Math.round(g.time / 1000);
@@ -4953,12 +4986,12 @@ function duelOver(g) {
 // ressurreição: antes do fim de jogo, dá para voltar pagando moedas. Fica mais cara a cada vez e vale até 3 vezes por partida
 const REV_COST = [80, 200, 450].map(v => v * COIN_X);
 let revT = 0;
-function canRevive(g) { const n = g.revN || 0; return !g.demo && !g.net && !g.duel && !g.zen && !g.royale && !['tempo', 'fim', 'vitoria', 'duelo'].includes(g.cause) && n < REV_COST.length && S.coins >= REV_COST[n]; }
+function canRevive(g) { const n = g.revN || 0; return !g.demo && !g.net && !g.duel && !g.zen && !g.royale && !['tempo', 'fim', 'vitoria', 'duelo', 'fuga'].includes(g.cause) && n < REV_COST.length && S.coins >= REV_COST[n]; }
 function finishGame(g) {
   if (!canRevive(g)) { onGameOver(g); return; }
   const cost = REV_COST[g.revN || 0]; let left = 8, done = false;
   const end = yes => { if (done) return; done = true; clearInterval(revT); closeModal('mrev'); if (G !== g) return; if (yes) doRevive(g, cost); else onGameOver(g); };
-  $('#rvtext').textContent = 'Volte com o mesmo tamanho e a mesma pontuação, com alguns segundos de proteção. Você tem ' + fmt(S.coins) + ' moedas.';
+  $('#rvtext').textContent = (g.fug ? faltaTxt(Math.max(1, Math.ceil(g.timeLeft / 1000))).replace('Faltava', 'Falta') + ' ' : '') + 'Volte com o mesmo tamanho e a mesma pontuação, com alguns segundos de proteção. Você tem ' + fmt(S.coins) + ' moedas.';
   $('#rvyes').textContent = 'Reviver por ' + fmt(cost) + ' moedas';
   $('#rvno').textContent = 'Encerrar (' + left + ')';
   $('#rvyes').onclick = () => { Snd.click(); end(true); };
@@ -4981,8 +5014,9 @@ function doRevive(g, cost) {
 }
 function onGameOver(g) {
   if (g.duel) { duelOver(g); return; }
-  $('#oagain').lastChild.textContent = 'Jogar de novo';
-  const sc = Math.round(g.score), m = g.mode, secs = Math.round(g.time / 1000), st = S.stats;
+  const fuga = g.cause === 'fuga'; // Fugitivo: aguentou até o fim da fase
+  $('#oagain').lastChild.textContent = fuga ? 'Próxima fase' : g.fug ? 'Tentar de novo' : 'Jogar de novo'; $('#oagain use').setAttribute('href', fuga ? '#i-play' : '#i-restart');
+  const sc = Math.round(g.score), m = g.mode, secs = g.fug ? Math.floor(Math.min(g.deathT, g.limit) / 1000 + 0.001) : Math.round(g.time / 1000), st = S.stats;
   if (g.royale && g.cause === 'vitoria') st.wins = num(st.wins) + 1; st.bosses = num(st.bosses) + (g.bossKills || 0); st.chests = num(st.chests) + (g.chests || 0); if (g.net) st.online = num(st.online) + 1;
   st.games++; st.fruits += g.fruits; st.gems += g.gems; st.powers += g.powers; st.kills += g.kills; st.time += secs;
   st.maxLen = Math.max(st.maxLen, g.maxLen); st.maxScore = Math.max(st.maxScore, sc); st.maxCombo = Math.max(st.maxCombo, g.maxCombo);
@@ -4996,7 +5030,7 @@ function onGameOver(g) {
   const entry = { n: S.nick, s: sc, l: g.maxLen, d: g.speed, t: Date.now() };
   let pos = -1;
   if (sc > 0) { const list = (S.scores[m] || []).concat([entry]).sort((a, b) => b.s - a.s).slice(0, 10); S.scores[m] = list; pos = list.indexOf(entry); }
-  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
+  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2) + (fuga ? g.fug.bonus : 0); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
   addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
@@ -5004,17 +5038,17 @@ function onGameOver(g) {
   checkUnlocks();
   save(); updateCoins();
   if (sc > 0 && !modeById(m).noRank) Cloud.submit(m, entry);
-  const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', pedra: 'Bateu numa pedra', tempo: g.mode === 'tesouro' ? 'Acabaram os 2 minutos' : 'O relógio chegou a zero', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!' }[g.cause] || '';
-  const placeTxt = g.royale && g.place > 1 ? ' · ' + g.place + 'º lugar de ' + g.snakes.length : '';
-  $('#otitle').textContent = g.cause === 'vitoria' ? 'Vitória!' : g.cause === 'tempo' ? 'Tempo esgotado!' : g.cause === 'fim' ? 'Boa partida!' : 'Fim de jogo';
+  const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', pedra: 'Bateu numa pedra', tempo: g.mode === 'tesouro' ? 'Acabaram os 2 minutos' : 'O relógio chegou a zero', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!', fuga: g.fug ? 'Fase ' + g.fug.n + ' completa: você aguentou ' + durTxt(g.fug.t) : '' }[g.cause] || '';
+  const placeTxt = g.fug && !fuga ? '. ' + faltaTxt(Math.max(1, g.fug.t - secs)) : g.royale && g.place > 1 ? ' · ' + g.place + 'º lugar de ' + g.snakes.length : '';
+  $('#otitle').textContent = fuga ? 'Você escapou!' : g.cause === 'vitoria' ? 'Vitória!' : g.cause === 'tempo' ? 'Tempo esgotado!' : g.cause === 'fim' ? 'Boa partida!' : 'Fim de jogo';
   $('#owhy').textContent = why + placeTxt;
   $('#orec').innerHTML = rec && sc > 0 ? '<span class="rec">Novo recorde!</span>' : prev ? `<p class="why">Recorde: ${fmt(prev)}</p>` : '';
   const cells = [['Tamanho', g.maxLen], ['Frutas', g.fruits + g.gems], ['Tempo', mmss(secs)], ['Combo máx.', '×' + g.maxCombo]];
   if (m === 'arena' || g.free) cells[3] = ['Derrotadas', g.kills];
   if (g.mode === 'tesouro') cells[1] = ['Baús', g.chests];
   $('#ostats').innerHTML = cells.map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
-  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${pos >= 0 ? `<small>· ${pos + 1}º no ranking</small>` : ''}`;
-  $('#ocopy').dataset.txt = `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Snake.ON, com uma cobra de tamanho ${g.maxLen}!`;
+  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${fuga ? `<small>· ${g.fug.bonus} pela fase</small>` : pos >= 0 ? `<small>· ${pos + 1}º no ranking</small>` : ''}`;
+  $('#ocopy').dataset.txt = fuga ? `Escapei na fase ${g.fug.n} do Fugitivo do Snake.ON: ${durTxt(g.fug.t)} com todas as cobras atrás de mim!` : g.fug ? `Aguentei ${mmss(secs)} na fase ${g.fug.n} do Fugitivo do Snake.ON, com todas as cobras atrás de mim!` : `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Snake.ON, com uma cobra de tamanho ${g.maxLen}!`;
   const t0 = performance.now(), run = ++overAnim;
   let lastC = 0;
   const step = T => {
@@ -5026,20 +5060,24 @@ function onGameOver(g) {
   };
   requestAnimationFrame(step);
   openModal('mover');
-  if (rec && sc > 0) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
+  if (fuga || (rec && sc > 0)) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
   setTimeout(checkAch, 500);
 }
 function updateHud(dt) {
   const g = G;
   shownScore += (g.score - shownScore) * Math.min(1, dt * 0.012);
   if (Math.abs(g.score - shownScore) < 1) shownScore = g.score;
-  setText('hscore', g.duel ? g.snakes[0].body.length + ' × ' + g.snakes[1].body.length : fmt(shownScore));
+  if (g.fug) { // Fugitivo: o número grande é o tempo que falta, e a barra mostra o quanto já foi
+    const s = Math.ceil(g.timeLeft / 1000), pt = Math.round(clamp(1 - g.timeLeft / g.limit, 0, 1) * 200) / 2;
+    if (HC.fugs !== s) { HC.fugs = s; setText('hscore', mmss(s)); $('#hscore').classList.toggle('low', s <= 10); if (s <= 10 && s > 0 && g.state === 'play') bump('hscore'); }
+    if (HC.fugp !== pt) { HC.fugp = pt; $('#fbar').firstChild.style.width = pt + '%'; }
+  } else setText('hscore', g.duel ? g.snakes[0].body.length + ' × ' + g.snakes[1].body.length : fmt(shownScore));
   setText('hlen', String(g.snakes[0].body.length));
   { const kw = $('#hkillw'), show = !!(g.free && !g.duel && !g.zen); if (kw.hidden === show) kw.hidden = !show; if (show) setText('hkill', String(g.kills || 0)); }
   if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
   if (g.fug) { const iv = g.inv.dash + '' + g.inv.freeze + g.inv.bomb; if (iv !== lastInv) { lastInv = iv; for (const bt of $$('#pwbar button')) { const n = g.inv[bt.dataset.p] || 0; bt.querySelector('i').textContent = n; bt.classList.toggle('off', !n); } } }
-  setText('hmode', g.fug ? 'Fugitivo · ' + mmss(Math.floor(g.time / 1000)) : g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.net === 'client' && NET.down ? 'Online · reconectando...' : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
+  setText('hmode', g.fug ? 'Fase ' + g.fug.n + ' · ' + fmt(shownScore) + ' pts' : g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.net === 'client' && NET.down ? 'Online · reconectando...' : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
   setText('hbest', fmt(Math.max(S.best[g.mode] || 0, Math.round(g.score))));
   const tb = $('#tbar');
   if (tb) {
