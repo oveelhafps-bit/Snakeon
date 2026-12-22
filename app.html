@@ -679,7 +679,7 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
     <div id="netform">
       <label class="nl" for="netnick">Seu nome na sala</label>
       <input class="nin" id="netnick" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Seu nome">
-      <div class="col" style="margin-top:12px">
+      <div class="col sodono" style="margin-top:12px">
         <button class="btn gold" id="nethost"><svg class="i"><use href="#i-play"/></svg>Criar sala</button>
         <button class="btn" id="netsrv"><svg class="i"><use href="#i-home"/></svg>Ligar servidor neste aparelho</button>
         <span class="note" style="margin:0 2px">Servidor: este aparelho hospeda a sala e não joga. O código fica sempre o mesmo e qualquer amigo começa as partidas.</span>
@@ -693,7 +693,7 @@ body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat)
       <div class="col"><button class="btn ghost" id="netcancel">Voltar</button></div>
     </div>
     <div id="netoff" hidden>
-      <p class="why">O modo online só funciona no jogo instalado na Tela de Início (pelo site). Aqui dentro do Claude, a ligação direta entre os celulares é bloqueada.</p>
+      <p class="why">O modo online funciona no site do jogo, oveelhafps-bit.github.io/Snakeon, no jogo instalado e no programa de PC. Aqui dentro do Claude, a ligação direta entre os aparelhos é bloqueada.</p>
       <div class="col"><button class="btn gold" id="netoffok">Entendi</button></div>
     </div>
   </div>
@@ -752,6 +752,7 @@ body.stickon:not(.freegame):not(.duelgame) .stk{opacity:.86}
 .nin:focus{border-color:#ffd34d}
 .nin.code{text-transform:uppercase;letter-spacing:.2em;text-align:center}
 .nrow{display:flex;gap:8px}.nrow .nin{flex:1;min-width:0}.nrow .btn{flex:none;min-height:50px;padding:0 18px}
+#mnet.convite .sodono{display:none}
 .nmsg{min-height:20px;margin:10px 2px;font-size:14px;color:var(--mut)}.nmsg.bad{color:#ffb0b0}
 #mnet .btn:disabled{opacity:.55}
 </style>
@@ -3556,7 +3557,7 @@ function fDanger(g, s, a) {
 // mais perto (casas de 2), outra para medir quanto espaço livre tem num lugar (casas de 1).
 const AI_OFF = [0, -0.3, 0.3, -0.62, 0.62, -0.95, 0.95, -1.35, 1.35, -1.85, 1.85, -2.45, 2.45, Math.PI];
 const AIG = { g: null, t: -1, qw: 0, qh: 0, head: null, next: null, px: null, py: null, own: null, rad: new Float32Array(64), fw: 0, fh: 0, occ: null, stat: null, statFor: null, rocky: false };
-const AIS = { t: 0, c: 0, x: 0, y: 0 }, AIH = { n: 0, x: new Float32Array(64), y: new Float32Array(64), vx: new Float32Array(64), vy: new Float32Array(64), r: new Float32Array(64) }, AIF = { q: null, seen: null, st: 0 };
+const AIS = { t: 0, c: 0, w: 0, x: 0, y: 0 }, AIH = { n: 0, x: new Float32Array(64), y: new Float32Array(64), vx: new Float32Array(64), vy: new Float32Array(64), r: new Float32Array(64) }, AIF = { q: null, seen: null, st: 0 };
 function aiQ(x, y) { return clamp(Math.floor(x / 2) + 1, 0, AIG.qw - 1) + clamp(Math.floor(y / 2) + 1, 0, AIG.qh - 1) * AIG.qw; }
 function aiF(x, y) { return clamp(Math.floor(x), 0, AIG.fw - 1) + clamp(Math.floor(y), 0, AIG.fh - 1) * AIG.fw; }
 function aiBuild(g) {
@@ -3608,8 +3609,9 @@ function aiHeads(g, s, si) {
   AIH.n = n;
 }
 // imagina a cobra virando para a direção a (com o limite de curva dela) e seguindo reto; guarda quando bate e a menor folga
-function aiSim(g, s, si, a, boost, H) {
-  let x = s.x, y = s.y, ang = s.ang, minC = 9, t = 0;
+// com tg (comida e alcance da boca): se o caminho passa pela comida, dali em diante ela vira ao longo da parede, e a parede ao lado não conta como aperto
+function aiSim(g, s, si, a, boost, H, tg) {
+  let x = s.x, y = s.y, ang = s.ang, minC = 9, minS = 9, got = false, t = 0;
   const bo = boost && s.len > 6, v = fSpeedAt(g, s, boost), dt = 0.06, om = 4.4 * (bo ? 0.85 : 1) * dt, z = g.z, zm = g.royale ? 1.2 : 0.4;
   while (t < H - 1e-6) {
     t += dt;
@@ -3617,17 +3619,19 @@ function aiSim(g, s, si, a, boost, H) {
     x += Math.cos(ang) * v * dt; y += Math.sin(ang) * v * dt;
     if (g.wrap) { if (x < 0) x += FW; else if (x >= FW) x -= FW; if (y < 0) y += FH; else if (y >= FH) y -= FH; }
     let c = g.wrap ? 9 : Math.min(x - z[0], y - z[1], z[2] - x, z[3] - y) - zm;
-    if (AIG.rocky && c > 0 && AIG.stat[aiF(x, y)] >= 2) { if (rockAt(g, x, y, 0.32)) c = -1; else if (rockAt(g, x, y, 0.9)) c = Math.min(c, 0.3); }
-    if (c > 0.12) c = Math.min(c, aiClear(x, y, si, 0.9));
+    if (AIG.rocky && c > 0 && AIG.stat[aiF(x, y)] >= 2) { if (rockAt(g, x, y, tg ? 0.5 : 0.32)) c = -1; else if (rockAt(g, x, y, 0.9)) c = Math.min(c, 0.3); }
+    if (tg && !got && (x - tg[0]) ** 2 + (y - tg[1]) ** 2 < tg[2]) { got = true; if (tg[3]) { const h = Math.min(x - z[0], z[2] - x) < Math.min(y - z[1], z[3] - y); a = h ? (Math.sin(ang) >= 0 ? Math.PI / 2 : -Math.PI / 2) : Math.cos(ang) >= 0 ? 0 : Math.PI; } }
+    const cw = got ? c - 0.25 : c; // depois de comer, um pouco mais de folga da parede
+    c = cw > 0.12 ? aiClear(x, y, si, 0.9) : cw;
     for (let k = 0; k < AIH.n && c > 0.12; k++) {
       const ex = AIH.vx[k] * t, ey = AIH.vy[k] * t, px = x - AIH.x[k], py = y - AIH.y[k], L2 = ex * ex + ey * ey;
       const u = L2 > 1e-6 ? clamp((px * ex + py * ey) / L2, 0, 1) : 0, dx = px - ex * u, dy = py - ey * u, cc = Math.sqrt(dx * dx + dy * dy) - AIH.r[k];
       if (cc < c) c = cc;
     }
-    if (c < 0.12) { AIS.t = Math.min(t - dt, H - 0.001); AIS.c = Math.min(minC, c); AIS.x = x; AIS.y = y; return; }
-    if (c < minC) minC = c;
+    if (c < 0.12) { AIS.t = Math.min(t - dt, H - 0.001); AIS.c = AIS.w = Math.min(minC, c, cw); AIS.x = x; AIS.y = y; return; }
+    if (c < minS) minS = c; c = Math.min(c, cw); if (c < minC) minC = c;
   }
-  AIS.t = H; AIS.c = minC; AIS.x = x; AIS.y = y;
+  AIS.t = H; AIS.c = got ? minS : minC; AIS.w = minC; AIS.x = x; AIS.y = y;
 }
 // quanto espaço livre dá para alcançar a partir de um lugar (em casas, até cap): evita se meter num bolsão fechado
 function aiSpace(g, x, y, bit, cap) {
@@ -3652,17 +3656,23 @@ function aiSpace(g, x, y, bit, cap) {
 }
 function aiCrowd(g, s, x, y) { for (const o of g.snakes) if (o !== s && o.alive && (o.x - x) ** 2 + (o.y - y) ** 2 < 25) return true; return false; }
 function fThink(g, s) {
-  let tx, ty, bd = 1e9, rush = false;
+  let tx, ty, bd = 1e9, rush = false, food = null;
+  // mais de uma volta para o mesmo lado sem comer: não está conseguindo; esquece essa comida por uns segundos e vai para outro canto
+  { const d = fang(s.ang - (s.a0 === undefined ? s.ang : s.a0)); s.a0 = s.ang; s.giro = (s.giro || 0) * ((s.giro || 0) * d < 0 ? 0.8 : 0.997) + d; if (s.nao && g.time > s.nao[2]) s.nao = null; if (Math.abs(s.giro) > 7.6) { s.giro = 0; s.wx = undefined; if (s.alvo) s.nao = [s.alvo[0], s.alvo[1], g.time + 5000]; } }
+  // comida dentro do círculo da curva não se alcança virando: sem isto a cobra ficava girando em volta da fruta. Ela vai para outra e volta depois
+  const R = fSpeed(g, s) / (4.4 * (s.boost && s.len > 6 ? 0.85 : 1)), rin = R - 0.7 - (fThick(s) - 1) * 0.37, ca = Math.cos(s.ang), sa = Math.sin(s.ang);
   for (const f of g.foods) {
     if (!isFood(f.t) && f.t !== 'chest') continue;
+    if (s.nao && (f.x - s.nao[0]) ** 2 + (f.y - s.nao[1]) ** 2 < 6) continue;
+    if (rin > 0) { const dx = f.x - s.x, dy = f.y - s.y; if (dx * dx + dy * dy < 4 * R * R) { const k = ca * dy - sa * dx > 0 ? R : -R; if ((dx + sa * k) ** 2 + (dy - ca * k) ** 2 < rin * rin) continue; } }
     if (g.royale && (f.x < g.z[0] + 2 || f.x > g.z[2] - 2 || f.y < g.z[1] + 2 || f.y > g.z[3] - 2)) continue;
     // restos de cobra derrotada valem muito: de longe (até umas 25 casas) o robô larga a fruta e corre para lá
     const d0 = (f.x - s.x) ** 2 + (f.y - s.y) ** 2, d = (f.rest && !g.fit ? d0 * 0.35 - 14 : d0) - (f.t === 'gem' ? 6 : 0) - (f.t === 'pellet' && !f.small ? 2 : 0) - (f.t === 'chest' ? 900 : 0);
-    if (d < bd) { bd = d; tx = f.x; ty = f.y; rush = !!f.rest && d0 > 36; }
+    if (d < bd) { bd = d; tx = f.x; ty = f.y; food = f; rush = !!f.rest && d0 > 36; }
   }
   if (tx === undefined || (bd > 220 && bd > -200)) {
     if (s.wx === undefined || Math.random() < 0.01 || (s.wx - s.x) ** 2 + (s.wy - s.y) ** 2 < 4) { s.wx = rnd(g.z[0] + 4, g.z[2] - 4); s.wy = rnd(g.z[1] + 4, g.z[3] - 4); }
-    tx = s.wx; ty = s.wy;
+    tx = s.wx; ty = s.wy; food = null;
   }
   if (g.royale && (s.x < g.z[0] + 4 || s.x > g.z[2] - 4 || s.y < g.z[1] + 4 || s.y > g.z[3] - 4)) { tx = (g.z[0] + g.z[2]) / 2; ty = (g.z[1] + g.z[3]) / 2; } // perto da borda: volta para o meio
   // malandragem: os mais atrevidos escolhem uma cobra por perto e passam na frente dela para fechar o caminho
@@ -3692,7 +3702,8 @@ function fThink(g, s) {
     hunting = true;
     if (dist > 16 && !g.fug) s.huntUntil = 0;
   }
-  const want = Math.atan2(ty - s.y, tx - s.x);
+  s.alvo = [tx, ty]; const want = Math.atan2(ty - s.y, tx - s.x), perto = food && tx === food.x && ty === food.y && !g.wrap ? Math.min(tx - g.z[0], ty - g.z[1], g.z[2] - tx, g.z[3] - ty) < 3.2 ? 2 : (g.rocks && g.rocks.length) || (g.walls && g.walls.length) ? (rockAt(g, tx, ty, 1.7) ? 1 : 0) : 0 : 0;
+  const tg = perto ? [tx, ty, (0.7 + (fThick(s) - 1) * 0.37) ** 2, perto === 2] : null; // comida encostada na parede ou na pedra pede um caminho próprio
   // cada robô imagina o caminho em várias direções durante quase um segundo, já contando quanto consegue virar, e fica com
   // um que não bate; entre os seguros, prefere o que leva para a comida e deixa mais folga e mais espaço livre
   if (AIG.t !== g.time || AIG.g !== g) aiBuild(g);
@@ -3700,21 +3711,21 @@ function fThink(g, s) {
   const blind = Math.random() < [0.03, 0.01, 0.004][g.speed] * bk.blind; // distração: por um instante só olha bem pertinho
   const H = blind ? 0.36 : (s.boost ? 1 : 0.85) * (bk.look || 1);
   aiHeads(g, s, si);
-  let best = s.ang, bs = -1e9, bo = 0, bT = 0, bC = 0;
+  let best = s.ang, bs = -1e9, bo = 0, bT = 0, bC = 0, bW = 9;
   for (const off of AI_OFF) {
     const a = fang(s.ang + off);
-    aiSim(g, s, si, a, s.boost, H);
+    aiSim(g, s, si, a, s.boost, H, tg);
     let sc;
     if (AIS.t < H) sc = -100 + AIS.t * 40 + Math.max(AIS.c, -1); // todos batem: fica com o que demora mais para bater
     else {
       sc = -Math.abs(fang(a - want)) - Math.abs(off) * 0.05 - (off && s.side && Math.sign(off) !== s.side ? 0.5 : 0);
       if (!blind) { sc += Math.min(AIS.c, 0.8) * 1.6; const sp = aiSpace(g, AIS.x, AIS.y, bit, 36); if (sp < 36) sc -= (36 - sp) * 0.14; }
     }
-    if (sc > bs) { bs = sc; best = a; bo = off; bT = AIS.t; bC = AIS.c; }
+    if (sc > bs) { bs = sc; best = a; bo = off; bT = AIS.t; bC = AIS.c; bW = AIS.w; }
   }
   s.tgt = best; s.side = Math.abs(bo) > 0.3 ? Math.sign(bo) : 0;
-  s.urgent = bT < H || bC < 0.25; // no aperto pensa de novo já no próximo quadro
-  let clear = bT >= H && bC > 0.35;
+  s.urgent = bT < H || bC < 0.25 || (tg && bW < 0.5); // no aperto pensa de novo já no próximo quadro
+  let clear = bT >= H && bC > 0.35 && bW > 0.35;
   if (!s.boost && s.len > 12 && bd < 30 && Math.random() < 0.06 && clear) s.boostUntil = g.time + 700;
   if (rush && !prey && s.len > 7 && clear && Math.abs(fang(best - want)) < 0.6 && !aiCrowd(g, s, tx, ty)) s.boostUntil = g.time + 300; // corre para chegar primeiro nos restos, se lá não tiver bolo de cobras
   if (hunting && !g.fug && s.len > 11 && clear && Math.abs(fang(best - want)) < 0.5) s.boostUntil = g.time + 260; // acelera para fechar a passagem
@@ -3831,6 +3842,7 @@ function fConsume(g, s, f) {
   }
   if (t === 'clock') { if (!s.bot) { g.limit += 5000; g.powers++; ffx('power', { g, f, s }); } return; }
   if (g.fug && !s.bot && g.inv[t] !== undefined) { g.inv[t] = Math.min(2, g.inv[t] + 1); g.powers++; ffx('power', { g, f, s }); return; } // Fugitivo: o poder fica guardado no botão
+  s.giro = 0;
   if (isFood(t)) {
     s.len += (t === 'pellet' ? (f.small ? 0.25 : f.rest ? 0.5 : 0.35) : 1) * fGrow(s);
     s.pulse = 1; (s.lumps || (s.lumps = [])).push({ a: 0 }); if (s.lumps.length > 6) s.lumps.shift();
@@ -4334,11 +4346,13 @@ function netNick() { return (String(S.nick || '').trim() || 'Jogador').slice(0, 
 function netMsg(t, bad) { const e = $('#netmsg'); e.textContent = t || ''; e.classList.toggle('bad', !!bad); }
 function netBusy(on) { NET.busy = on; for (const b of $$('#mnet .btn')) b.disabled = on; }
 function netOk() { return !window.claude && !!window.RTCPeerConnection; }
-function openNet() {
+function openNet(inv) { // inv: veio por convite, então só mostra o que serve para entrar
+  $('#mnet').classList.toggle('convite', !!inv); $('#netjoin').classList.toggle('gold', !!inv); $('#nettitle').textContent = inv ? 'Convite para jogar' : 'Online com amigos';
+  $('#netpwn').textContent = inv ? 'Preencha só se quem convidou passou uma senha.' : 'Ao criar, só entra quem souber a senha. Ao entrar, digite a senha que o dono da sala passou.'; $('#mnet label[for=netcode]').textContent = inv ? 'Código da sala' : 'Entre na sala de um amigo';
   $('#netnick').value = S.nick || '';
   const ok = netOk();
   $('#netform').hidden = !ok; $('#netoff').hidden = ok;
-  netMsg(''); netBusy(false); openModal('mnet');
+  netMsg(''); netBusy(false); openModal('mnet'); if (inv && ok) setTimeout(() => $('#netjoin').focus({ preventScroll: true }), 90);
 }
 function netSaveNick() { const v = $('#netnick').value.trim().slice(0, 12); if (v && v !== S.nick) { S.nick = v; save(); } }
 function netClose() {
@@ -4391,7 +4405,7 @@ function netHost(tries, srv) { // srv: este aparelho só hospeda a sala, sem jog
 // o dono dormiu (celular bloqueado, outro aplicativo) e a sala passou para um amigo, que ficou com o código: em vez de duas salas iguais, ele entra na do amigo
 function netYield() {
   const now = performance.now(); if (NET.srv || [...NET.conns.values()].some(e => now - e.last < 12000)) return;
-  const code = NET.code; netClose(); toMenu(); openNet(); $('#netcode').value = code; toast('A sala seguiu com um amigo. Voltando para ela...', 'clock'); netJoin();
+  const code = NET.code; netClose(); toMenu(); openNet(true); $('#netcode').value = code; toast('A sala seguiu com um amigo. Voltando para ela...', 'clock'); netJoin();
 }
 // servidor: a cobra deste aparelho fica de fora para sempre; a tela só assiste
 function netSrvSetup(g) {
@@ -4735,7 +4749,7 @@ function netEmo(i) {
 function netLink() { return (location.protocol === 'https:' && !/claude/.test(location.hostname) ? location.origin + location.pathname : PAY_SITE) + '#sala-' + NET.code; }
 function netFromLink() { // convite: o endereço termina em #sala-CÓDIGO
   const m = /^#sala-([A-Za-z0-9]{5})$/.exec(location.hash || ''); if (!m || !netOk()) return false;
-  S.mode = 'online'; openNet(); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
+  S.mode = 'online'; openNet(true); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
   return true;
 }
