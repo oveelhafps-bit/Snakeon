@@ -755,7 +755,7 @@ body.land #mskin .nl{margin-top:4px!important}
 .sws{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
 .sws button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;min-width:0}
 .sws button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #ffd34d}
-.rng{width:100%;height:32px;accent-color:#ffd34d}
+.rng,.row.col .rng{width:100%;height:32px;margin:0;padding:0;border:0;background:none;accent-color:#ffd34d}
 .items .tn{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;color:#3a2a00;font-size:18px;font-weight:700;display:grid;place-items:center}
 .so-pc{display:none}
 @media (hover:hover) and (pointer:fine){.so-pc{display:block}.so-cel{display:none}}
@@ -2162,12 +2162,13 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   const n = P.n, cell = lay.cell, w = cell * 0.74, ow = cell * 0.13, A = P.a, total = A[n - 1];
   const X = v => lay.bx + (v + ox + 0.5) * cell, Y = v => lay.by + (v + oy + 0.5) * cell;
   const ga = c.globalAlpha, dead = !!opt.dead, from = opt.from || 0;
-  const len = Math.max(s.body.length - 1, 1);
+  const len = opt.len || Math.max(s.body.length - 1, 1), full = opt.full || total; // len: medida das cores; full: corpo inteiro, quando só um pedaço está sendo desenhado
   if (main && !from) { s.hx = X(P.x[0]); s.hy = Y(P.y[0]); }
   if (sk.square) {
     const sz = cell * 0.86;
     for (let k = s.body.length - 1; k >= 0; k--) {
       if (k < from) break;
+      if (k > total + 1) continue;
       pathPoint(P, Math.min(k, total), TMP);
       const x = X(TMP[0]), y = Y(TMP[1]);
       c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(x - sz / 2 + cell * 0.05, y - sz / 2 + cell * 0.1, sz, sz);
@@ -2182,7 +2183,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     return;
   }
   // o rabo afina nas últimas casas
-  const tl = Math.min(1.5, Math.max(0.35, (total - from) * 0.4)), t0 = total - tl;
+  const tl = opt.cut ? 1e-6 : Math.min(1.5, Math.max(0.35, (total - from) * 0.4)), t0 = total - tl; // cut: o corpo continua do outro lado da borda, então não afina
   const tf = a => a <= t0 ? 1 : 1 - 0.55 * Math.min(1, (a - t0) / tl);
   const PC = 8;
   const corner = i => { if (i <= 0 || i >= n - 1) return false; const ax = P.x[i] - P.x[i - 1], ay = P.y[i] - P.y[i - 1], bx = P.x[i + 1] - P.x[i], by = P.y[i + 1] - P.y[i]; return Math.abs(ax * by - ay * bx) > 1e-4; };
@@ -2220,9 +2221,9 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     c.lineCap = 'round';
   };
   const lumpCol = a => sk.body.length === 1 && !sk.rainbow ? sk.body[0] : skinColor(sk, a / len, a, T);
-  const lumps = (s.lumps || []).filter(lp => lp.a >= from + 0.3 && lp.a <= total).map(lp => {
-    pathPoint(P, lp.a, TMP);
-    return { a: lp.a, x: X(TMP[0]), y: Y(TMP[1]), r: w * 0.5 * (1 + 0.3 * Math.min(1, lp.a / 0.9)) * tf(lp.a) };
+  const lk = opt.k || 1, lumps = (s.lumps || []).map(lp => lp.a / lk).filter(a => a >= from + 0.3 && a <= total).map(a => { // cobra gorda mede o corpo em casas maiores
+    pathPoint(P, a, TMP);
+    return { a, x: X(TMP[0]), y: Y(TMP[1]), r: w * 0.5 * (1 + 0.3 * Math.min(1, a / 0.9)) * tf(a) };
   });
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.globalAlpha = ga * 0.17; body(w + ow, '#000', cell * 0.05, cell * 0.14, true); c.globalAlpha = ga;
@@ -2280,7 +2281,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   body(w * 0.5, 'rgba(0,0,0,.13)', w * 0.11, w * 0.15, true);
   body(w * 0.26, 'rgba(255,255,255,.3)', -w * 0.13, -w * 0.17, true);
   if (sk.shine) {
-    const ctr = ((T * 0.012) % (total + 6)) - 3;
+    const ctr = ((T * 0.012) % (full + 6)) - 3;
     if (ctr + 0.6 > from && ctr - 0.6 < total) { c.strokeStyle = 'rgba(255,255,240,.6)'; c.lineWidth = w * 0.5 * tf(ctr); c.beginPath(); subPath(c, P, Math.max(from, ctr - 0.6), Math.min(total, ctr + 0.6), X, Y); c.stroke(); }
   }
   if (opt.white) { c.globalAlpha = ga * opt.white; body(w + ow, '#fff', 0, 0, true); c.globalAlpha = ga; }
@@ -2399,7 +2400,7 @@ function emitTrail(g, dt) {
   if (!t.cols.length || !p.alive) return;
   trailT += dt; if (trailT < 55) return; trailT = 0;
   let x, y; const cell = L.cell;
-  if (g.free) { const n = p.pts.length; if (n < 2) return; x = p.pts[n - 2] * cell; y = p.pts[n - 1] * cell; }
+  if (g.free) { const q = p.old && p.old.pts.length > 1 ? p.old.pts : p.pts, n = q.length; if (n < 2) return; x = q[n - 2] * cell; y = q[n - 1] * cell; } // atravessando a borda ou o portal, o rabo ainda está do outro lado
   else { const c = p.body[p.body.length - 1]; [x, y] = cellXY(g, c); }
   const fire = !!t.up, bub = false;
   part({ x: x + rnd(-0.22, 0.22) * cell, y: y + rnd(-0.22, 0.22) * cell, vx: rnd(-0.012, 0.012), vy: fire || bub ? rnd(-0.03, -0.012) : rnd(-0.012, 0.012), life: rnd(520, 900), max: 900, r: cell * rnd(0.07, 0.13), col: t.cols[trailN++ % t.cols.length], g: 0, k: 'trail', tid: t.id });
@@ -3539,7 +3540,7 @@ function fMove(g, s, sec) {
     s.len = Math.max(6, s.len - 0.9 * sec); // turbo gasta tamanho: 0,9 por segundo, e é isso que cai no chão
     if (!s.bot && Math.round(s.len) < l0) bump('hlen');
     s.dropT += sec;
-    if (s.dropT > 0.28 && g.foods.length < 400 && g.net !== 'client' && !g.rep) { s.dropT = 0; const n = s.pts.length; fAddFood(g, 'pellet', { x: s.pts[n - 2] + rnd(-0.2, 0.2), y: s.pts[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
+    if (s.dropT > 0.28 && g.foods.length < 400 && g.net !== 'client' && !g.rep) { s.dropT = 0; const q = s.old && s.old.pts.length > 1 ? s.old.pts : s.pts, n = q.length; fAddFood(g, 'pellet', { x: q[n - 2] + rnd(-0.2, 0.2), y: q[n - 1] + rnd(-0.2, 0.2), ttl: 9000, col: skinById(s.skin).body[0], small: true }); }
   }
   const need = (Math.ceil(s.len / FSEG) + 2) * 2;
   if (s.pts.length > need) s.pts.length = need;
@@ -3748,8 +3749,10 @@ function fPortals(g) {
     for (let i = 0; i < P.length; i++) {
       const a = P[i], dx = s.x - a[0], dy = s.y - a[1]; if (dx * dx + dy * dy > 0.9) continue;
       const b = P[i ^ 1]; ffx('tp', { g, s, a, b }); a[3] = b[3] = g.time;
-      s.old = { pts: s.pts.slice() };
-      s.x = b[0] + Math.cos(s.ang) * 0.9; s.y = b[1] + Math.sin(s.ang) * 0.9; s.pts = [s.x, s.y, b[0], b[1]]; s.tpT = g.time + 1200; s.ghost = Math.max(s.ghost || 0, 500); fSync(s);
+      const q = [], hx = s.pts[0], hy = s.pts[1], hd = Math.hypot(a[0] - hx, a[1] - hy), cs = Math.cos(s.ang), sn = Math.sin(s.ang);
+      for (let t = hd; t > 0.05; t -= FSEG) q.push(hx + (a[0] - hx) * t / hd, hy + (a[1] - hy) * t / hd);
+      s.old = { pts: q.concat(s.pts, s.old ? s.old.pts : []) }; // o corpo que ficou para trás entra pelo meio do portal; se ainda havia resto de outra travessia, ele continua valendo
+      s.x = b[0] + cs * 0.9; s.y = b[1] + sn * 0.9; s.pts = []; for (let t = 0.8; t > -0.05; t -= FSEG) s.pts.push(b[0] + cs * t, b[1] + sn * t); s.tpT = g.time + 1200; s.ghost = Math.max(s.ghost || 0, 500); fSync(s);
       if (!s.bot) { g.cam.x = s.x; g.cam.y = s.y; g.tpAt = g.time; }
       break;
     }
@@ -3773,8 +3776,9 @@ function fWrap(g) {
     if (nx < 0) nx += FW; else if (nx > FW) nx -= FW;
     if (ny < 0) ny += FH; else if (ny > FH) ny -= FH;
     if (nx === s.x && ny === s.y) continue;
-    s.old = { pts: s.pts.slice() };
-    s.x = nx; s.y = ny; s.pts = [nx, ny, nx - Math.cos(s.ang) * 0.05, ny - Math.sin(s.ang) * 0.05]; fSync(s);
+    const ax = s.pts[0] + nx - s.x, ay = s.pts[1] + ny - s.y; // o último ponto do corpo, visto do outro lado
+    s.old = { pts: s.old ? s.pts.concat(s.old.pts) : s.pts.slice() };
+    s.x = nx; s.y = ny; s.pts = [ax, ay]; fSync(s);
   }
 }
 function fCollide(g) {
@@ -3902,7 +3906,7 @@ function replayStart(g) {
   if (g.net || g.fit || g.duel || REDUCED || S.set.eco || !g.rec || g.rec.length < 8 || ['tempo', 'fim', 'vitoria'].includes(g.cause)) return false;
   const me = fSnake(g.snakes[0].id, false, 'Você', g.snakes[0].skin); me.alive = false; me.pts = [];
   const R = { free: true, mode: g.mode, speed: g.speed, royale: g.royale, net: null, rep: true, time: g.rec[0].t, state: 'play', cols: FW, rows: FH,
-    z: g.z.slice(), rocks: g.rocks, walls: g.walls, lakes: g.lakes, ports: [], fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
+    z: g.z.slice(), rocks: g.rocks, walls: g.walls, lakes: g.lakes, ports: (g.ports || []).map(k => k.slice(0, 3)), fx: { slow: 0, magnet: 0, ghost: 0, double: 0, shield: 0, freeze: 0 }, snakes: [me], foods: [], cam: { x: g.cam.x, y: g.cam.y }, uid: 1e6, maxLen: 0, rec: [], recT: 0 };
   g.replay = { g: R, i: 0, end: g.rec[g.rec.length - 1].t + 900 }; g.state = 'replay';
   netApply(g.rec[0].m, R); g.replay.i = 1; R.cam.x = R.snakes[0].x; R.cam.y = R.snakes[0].y;
   return true;
@@ -3922,7 +3926,7 @@ function fUpkeep(g, sec) {
   for (let i = g.foods.length - 1; i >= 0; i--) { const f = g.foods[i]; if (f.ttl && g.time - f.born > f.ttl) g.foods.splice(i, 1); }
   let fr = 0, pw = 0;
   for (const f of g.foods) { if (f.t === 'fruit') fr++; else if (!isFood(f.t) && f.t !== 'clock' && f.t !== 'chest') pw++; }
-  if (g.limit) g.timeLeft = Math.max(0, g.limit - g.time);
+  if (g.limit) { const b = g.timeLeft; g.timeLeft = Math.max(0, g.limit - g.time); if (g.timeLeft > 0 && g.timeLeft < 5500 && Math.ceil(g.timeLeft / 1000) !== Math.ceil(b / 1000)) Snd.tick(); } // últimos 5 segundos: tique-taque
   if (g.fug) {
     g.fugT += sec * 1000; if (g.fugT >= 1000) { g.fugT -= 1000; if (g.snakes[0].alive) addScore(g, 10); } // cada segundo vivo vale pontos
     if (g.time >= g.nextHunter && g.snakes.length < 11) { // de tempos em tempos entra mais uma caçadora
@@ -4115,6 +4119,29 @@ function buildFreePath(s) {
   P.n = n;
   return P;
 }
+// cobra gorda: o mesmo caminho, medido em casas maiores
+function thicken(P, k) { if (k > 1.02) for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } else BL.cell /= k; return P; }
+// sem bordas: a ponta cortada passa um pouco da borda (o que sobra fica fora da tela), para o corte não aparecer
+function reach(P, first) { const i = first ? 0 : P.n - 1, j = first ? 1 : P.n - 2; if (j < 0 || P.n < 2) return; const dx = P.x[i] - P.x[j], dy = P.y[i] - P.y[j], m = Math.hypot(dx, dy); if (m < 1e-4) return; P.x[i] += dx / m * 0.8; P.y[i] += dy / m * 0.8; P.a[i] += first ? -0.8 : 0.8; }
+// o resto do corpo ainda entrando no portal ou saindo pela borda: mesma skin, continuando a medida do corpo da frente
+function drawRest(g, s, k, T, opt) {
+  const q = s.old.pts, P = PATH, C0 = BL.cell; let acc = 0, px = s.x, py = s.y;
+  for (let i = 0; i < s.pts.length; i += 2) { acc += Math.hypot(s.pts[i] - px, s.pts[i + 1] - py); px = s.pts[i]; py = s.pts[i + 1]; }
+  if (P.x.length < q.length / 2 + 3) { const m = q.length + 6; P.x = new Float32Array(m); P.y = new Float32Array(m); P.a = new Float32Array(m); }
+  for (let i = 0; i + 1 < q.length && acc < s.len;) {
+    let n = 0, fim = false; px = q[i]; py = q[i + 1];
+    for (; i + 1 < q.length; i += 2) {
+      let x = q[i], y = q[i + 1]; const d = Math.hypot(x - px, y - py); if (d > 1.5) break; // salto: começa outro pedaço
+      if (acc + d >= s.len) { const f = d > 0 ? (s.len - acc) / d : 0; x = px + (x - px) * f; y = py + (y - py) * f; acc = s.len; fim = true; } else acc += d;
+      P.x[n] = x - 0.5; P.y[n] = y - 0.5; P.a[n] = acc; n++; px = x; py = y; if (fim) break;
+    }
+    P.n = n; if (n < 2) { if (fim) break; continue; }
+    const last = fim || i + 1 >= q.length; BL.cell = C0; thicken(P, k); if (g.wrap) { reach(P, true); if (!last) reach(P, false); }
+    drawSnakeAt(ctx, g, s, skinById(s.skin), P, BL, 0, 0, T, { from: Math.max(P.a[0], 0.001), len: opt.len, full: opt.full, k: opt.k, cut: !last }, false);
+    if (fim) break;
+  }
+  BL.cell = C0;
+}
 function renderFree(g, T, dt) {
   const th = themeById(S.theme), cell = L.cell;
   buildSprites(cell);
@@ -4189,22 +4216,17 @@ function renderFree(g, T, dt) {
       opt.dead = true; opt.white = 1 - (g.time - g.deathT) / 260;
     }
     ctx.globalAlpha = intro * snakeAlpha(g, s, T);
-    const P = buildFreePath(s);
-    const k = fThick(s);
-    if (k > 1.02 && P.n > 1) { for (let i = 0; i < P.n; i++) { P.x[i] = (P.x[i] + 0.5) / k - 0.5; P.y[i] = (P.y[i] + 0.5) / k - 0.5; P.a[i] /= k; } BL.cell = lay.cell * k; BL.bx = lay.bx; BL.by = lay.by; drawSnakeAt(ctx, g, s, skinById(s.skin), P, BL, 0, 0, T, opt, true); continue; }
-    if (P.n > 1) drawSnakeAt(ctx, g, s, skinById(s.skin), P, lay, 0, 0, T, opt, true);
-    ctx.globalAlpha = intro;
-  }
-  for (const s of g.snakes) if (s.alive && s.old && s.old.pts.length >= 4) { // o resto do corpo ainda entrando no portal
-    const p = s.old.pts, sk = skinById(s.skin), w = cell * 0.74 * fThick(s);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = intro * snakeAlpha(g, s, T);
-    for (const [col, lw] of [[sk.out, w + cell * 0.14], [sk.body[sk.body.length - 1], w]]) {
-      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(ox + p[0] * cell, oy + p[1] * cell);
-      for (let i = 4; i < p.length; i += 4) ctx.lineTo(ox + p[i] * cell, oy + p[i + 1] * cell);
-      ctx.lineTo(ox + p[p.length - 2] * cell, oy + p[p.length - 1] * cell); ctx.stroke();
+    const k = fThick(s); BL.cell = lay.cell * k; BL.bx = lay.bx; BL.by = lay.by;
+    opt.len = Math.max(1, s.body.length - 1) / k; opt.full = s.len / k; opt.k = k > 1.02 ? k : 1;
+    if (s.alive && s.old && s.old.pts.length >= 4) { drawRest(g, s, k, T, opt); opt.cut = true; } // o corpo continua do outro lado: a parte da frente não afina
+    const P = thicken(buildFreePath(s), k), sk = skinById(s.skin); if (opt.cut && g.wrap) reach(P, false);
+    if (P.n > 1) drawSnakeAt(ctx, g, s, sk, P, BL, 0, 0, T, opt, true);
+    if (g.wrap && s.alive && !sk.square) { // cabeça passando pela borda: aparece dos dois lados
+      const mx = s.x < 1 ? FW : s.x > FW - 1 ? -FW : 0, my = s.y < 1 ? FH : s.y > FH - 1 ? -FH : 0;
+      for (const [ax, ay] of [mx && [mx, 0], my && [0, my], mx && my && [mx, my]].filter(Boolean)) drawHead(ctx, s, sk, ox + (s.x + ax) * cell, oy + (s.y + ay) * cell, BL.cell, T, false);
     }
-    ctx.globalAlpha = intro;
   }
+  ctx.globalAlpha = intro;
   if (g.ports) g.ports.forEach((k, i) => { // redemoinho por cima: a cobra parece entrar e sair de dentro dele
     if (k[0] + 3 < vx0 || k[0] - 3 > vx1 || k[1] + 3 < vy0 || k[1] - 3 > vy1) return;
     const rx = ox + k[0] * cell, ry = oy + k[1] * cell, col = i < 2 ? '#c38bff' : '#ffb14d', used = clamp(1 - (g.time - (k[3] || -9999)) / 600, 0, 1), R = cell * (1.15 + 0.25 * used), sp = T / (340 - 180 * used);
@@ -4313,7 +4335,7 @@ function drawMinimap(g) {
 /* ---------- online com amigos ----------
    Uma pessoa cria a sala e o jogo dela comanda a partida; os amigos entram com o código.
    A ligação é direta entre os aparelhos (WebRTC, pela biblioteca PeerJS). */
-const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', pgT: 0, stT: 0, pw: '', ban: new Set(), bad: new Map() };
+const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', down: 0, pid: '', pgT: 0, stT: 0, pw: '', ban: new Set(), bad: new Map() };
 const NET_MAX = 8, NET_PRE = 'snakeon-sala-';
 const EMO = ['😂', '😡', '👏', '😱'];
 const r2 = v => Math.round(v * 100) / 100;
@@ -4340,10 +4362,23 @@ function netClose() {
   const p = NET.peer;
   if (NET.role === 'host') netAll({ t: 'bye' });
   const p2 = NET.peer2;
-  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false; NET.srv = false; NET.hsrv = false;
+  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false; NET.down = 0; NET.srv = false; NET.hsrv = false;
   setTimeout(() => { try { p && p.destroy(); } catch (e) { } try { p2 && p2.destroy(); } catch (e) { } }, 150);
 }
 function netFail(msg) { netClose(); netBusy(false); netMsg(msg, true); }
+// o servidor de encontros (que apresenta um aparelho ao outro) cai sozinho de vez em quando e sempre que a rede troca: volta a ele com calma, e só quando há internet
+function netKeep(peer) {
+  let n = 0;
+  peer.on('open', () => { n = 0; });
+  peer.on('disconnected', () => {
+    const again = () => {
+      if ((NET.peer !== peer && NET.peer2 !== peer) || peer.destroyed || !peer.disconnected) return;
+      if (navigator.onLine === false) { setTimeout(again, 2000); return; }
+      try { peer.reconnect(); } catch (e) { }
+    };
+    setTimeout(again, Math.min(20000, 1000 * Math.pow(1.7, n++)));
+  });
+}
 const NET_ERR = { 'peer-unavailable': 'Não achei essa sala. Confira o código.', network: 'Sem conexão com a internet.', 'browser-incompatible': 'Este navegador não permite jogar online.' };
 
 /* ----- quem cria a sala ----- */
@@ -4354,20 +4389,26 @@ function netHost(tries, srv) { // srv: este aparelho só hospeda a sala, sem jog
     for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
     if (srv && !tries && /^[A-Z0-9]{5}$/.test(S.srvCode || '')) code = S.srvCode; // o servidor volta sempre com o mesmo código
     const peer = new Peer(NET_PRE + code); NET.peer = peer;
+    netKeep(peer);
     peer.on('open', () => {
+      if (NET.peer !== peer || NET.role === 'host') return; // só voltou ao servidor de encontros depois de uma queda: a sala continua como estava
       NET.role = 'host'; NET.code = code; NET.srv = !!srv; netBusy(false); closeModal('mnet'); startGame('online');
       if (srv) { if (!tries || !S.srvCode) { S.srvCode = code; save(); } netSrvSetup(G); toast('Servidor ligado. Código da sala: ' + code, 'check'); openRoom(); }
       else toast('Sala ' + code + ' criada. Passe o código para os amigos!', 'check');
     });
     peer.on('connection', c => netAccept(c));
-    peer.on('disconnected', () => { try { if (NET.peer === peer) peer.reconnect(); } catch (e) { } });
     peer.on('error', e => {
       if (NET.peer !== peer) return;
+      if (NET.role === 'host') { if (e && e.type === 'unavailable-id') netYield(); return; } // sala já aberta: erros de um amigo não derrubam a sala
       if (e && e.type === 'unavailable-id' && (tries || 0) < 4) { try { peer.destroy(); } catch (x) { } netHost((tries || 0) + 1, srv); return; }
-      if (NET.role === 'host') return; // sala já aberta: erros de um amigo não derrubam a sala
       netFail(NET_ERR[e && e.type] || 'Não consegui criar a sala. Tente de novo.');
     });
   }).catch(() => netFail('Não consegui carregar o modo online. Confira a internet.'));
+}
+// o dono dormiu (celular bloqueado, outro aplicativo) e a sala passou para um amigo, que ficou com o código: em vez de duas salas iguais, ele entra na do amigo
+function netYield() {
+  const now = performance.now(); if (NET.srv || [...NET.conns.values()].some(e => now - e.last < 12000)) return;
+  const code = NET.code; netClose(); toMenu(); openNet(); $('#netcode').value = code; toast('A sala seguiu com um amigo. Voltando para ela...', 'clock'); netJoin();
 }
 // servidor: a cobra deste aparelho fica de fora para sempre; a tela só assiste
 function netSrvSetup(g) {
@@ -4385,8 +4426,13 @@ function netAccept(c) {
     const now = performance.now(); if (now - t0 > 1000) { t0 = now; n = 0; }
     if (++n > 80) { if (n > 400) { NET.ban.add(c.peer); netDrop(c.peer); try { c.close(); } catch (x) { } } return; }
     let e = NET.conns.get(c.peer);
+    const rid = String(m.rid || '').slice(0, 12), hello = id => { try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [], lakes: g.lakes || [], ports: (g.ports || []).map(k => k.slice(0, 3)) }); } catch (x) { } };
+    if (e && e.c !== c) { // o amigo voltou por uma ligação nova antes de a antiga cair: fica só a nova
+      if (m.t !== 'hi') return;
+      if (e.rid === rid) { const o = e.c; e.c = c; e.last = now; try { o.close(); } catch (x) { } hello(e.id); return; }
+      netDrop(c.peer); e = null;
+    }
     if (m.t === 'hi' && !e) {
-      const rid = String(m.rid || '').slice(0, 12);
       if (NET.ban.has(rid)) { try { c.send({ t: 'kick' }); } catch (x) { } return; }
       if (NET.pw && String(m.pw || '') !== NET.pw) { // senha errada: avisa; depois de 5 tentativas, bloqueia
         const k = (NET.bad.get(c.peer) || 0) + 1; NET.bad.set(c.peer, k); if (k >= 5) NET.ban.add(c.peer);
@@ -4394,7 +4440,7 @@ function netAccept(c) {
       }
       for (const [pid, o] of NET.conns) if (rid && o.rid === rid) { // voltou depois de uma queda: fica com a mesma cobra e os mesmos pontos
         NET.conns.delete(pid); const s0 = g.snakes.find(x => x.id === o.id);
-        if (s0) { s0.net = c.peer; NET.conns.set(c.peer, { c, id: o.id, last: performance.now(), rid }); try { c.send({ t: 'ok', id: o.id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [] }); } catch (x) { } return; }
+        if (s0) { s0.net = c.peer; NET.conns.set(c.peer, { c, id: o.id, last: now, rid }); try { o.c.close(); } catch (x) { } hello(o.id); return; }
       }
       if (netHumans(g) >= NET_MAX - 1) { try { c.send({ t: 'full' }); } catch (x) { } return; }
       const id = 1 + Math.max(...g.snakes.map(o => o.id)), nm = String(m.nick || 'Amigo').replace(/[<>&"']/g, '').slice(0, 12) || 'Amigo';
@@ -4404,8 +4450,7 @@ function netAccept(c) {
       const spare = g.snakes.findIndex(o => o.bot && !o.net && !o.boss); // um robô sai para o amigo entrar
       if (spare > 0 && g.snakes.length >= 9) g.snakes.splice(spare, 1);
       g.snakes.push(s); fRespawn(g, s, true);
-      NET.conns.set(c.peer, e = { c, id, last: performance.now(), rid });
-      try { c.send({ t: 'ok', id, fw: FW, fh: FH, speed: g.speed, code: NET.code, rocks: g.rocks || [], lakes: g.lakes || [], ports: g.ports || [] }); } catch (x) { }
+      NET.conns.set(c.peer, e = { c, id, last: now, rid }); hello(id);
       toast(nm + ' entrou na sala', 'check'); Snd.spawn && Snd.spawn();
     } else if (m.t === 'pg' && e) {
       try { c.send({ t: 'pg', n: m.n }); } catch (x) { }
@@ -4419,7 +4464,7 @@ function netAccept(c) {
       if (s && typeof m.a === 'number' && isFinite(m.a)) { s.tgt = fang(m.a); s.nb = !!m.b; }
     }
   });
-  const gone = () => netDrop(c.peer);
+  const gone = () => { const e = NET.conns.get(c.peer); if (e && e.c === c) netDrop(c.peer); }; // só a ligação em uso conta: a antiga pode cair depois
   c.on('close', gone); c.on('error', gone);
 }
 function netDrop(pid) {
@@ -4429,14 +4474,16 @@ function netDrop(pid) {
   const i = g.snakes.findIndex(o => o.id === e.id);
   if (i > 0) { const s = g.snakes[i]; toast(s.name + ' saiu da sala', 'clock'); if (s.alive) { s.killer = -1; fKill(g, s); } g.snakes.splice(g.snakes.indexOf(s), 1); }
 }
+const netThin = p => { const o = []; for (let i = 0; i + 1 < p.length; i += 4) o.push(r2(p[i]), r2(p[i + 1])); return o; }; // o corpo vai com metade dos pontos...
+const netFat = p => { const o = []; for (let i = 0; i + 1 < p.length; i += 2) { o.push(p[i], p[i + 1]); if (i + 3 < p.length && (p[i] - p[i + 2]) ** 2 + (p[i + 1] - p[i + 3]) ** 2 < 1) o.push((p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); } return o; }; // ...e os do meio são refeitos em quem recebe
 function netSnap(g, me) {
   const sn = [], f = [];
   for (const s of g.snakes) {
     if (NET.srv && s === g.snakes[0]) continue; // o servidor não tem cobra
     const near = s.alive && (s === me || (me.x > s.bb[0] - 24 && me.x < s.bb[1] + 24 && me.y > s.bb[2] - 24 && me.y < s.bb[3] + 24));
-    let pts = 0;
-    if (near) { pts = []; const p = s.pts; for (let i = 0; i < p.length; i += 4) pts.push(r2(p[i]), r2(p[i + 1])); }
-    sn.push([s.id, s === g.snakes[0] ? netNick() : s.name, s.skin, s.alive ? 1 : 0, r2(s.x), r2(s.y), r2(s.ang), r2(s.tgt), r2(s.len), s.boost ? 1 : 0, s.ghost > 0 ? 1 : 0, pts, Math.round(s.sc || 0), s.emo && g.time < (s.emoT || 0) ? s.emo : 0, s.team || 0]);
+    const row = [s.id, s === g.snakes[0] ? netNick() : s.name, s.skin, s.alive ? 1 : 0, r2(s.x), r2(s.y), r2(s.ang), r2(s.tgt), r2(s.len), s.boost ? 1 : 0, s.ghost > 0 ? 1 : 0, near ? netThin(s.pts) : 0, Math.round(s.sc || 0), s.emo && g.time < (s.emoT || 0) ? s.emo : 0, s.team || 0];
+    if (near && s.old && s.old.pts.length > 4) row.push(netThin(s.old.pts)); // resto do corpo do outro lado do portal
+    sn.push(row);
   }
   for (const o of g.foods) if (Math.abs(o.x - me.x) < 23 && Math.abs(o.y - me.y) < 23) f.push([o.id, o.t, r2(o.x), r2(o.y), o.v == null ? null : o.v, o.col || 0, (o.small ? 1 : 0) | (o.rest ? 2 : 0)]);
   return { t: 's', q: ++NET.seq, me: [Math.round(me.sc || 0), me.k || 0, 0], sn, f, mt: g.mt || 0, z: g.royale ? g.z.map(r2) : 0 };
@@ -4464,7 +4511,11 @@ function netJoin() {
     const peer = new Peer(); NET.peer = peer;
     const to = setTimeout(() => { if (NET.peer === peer && NET.role !== 'client') netFail('A sala não respondeu. Confira o código e se quem criou está com o jogo aberto.'); }, 12000);
     peer.on('connection', c => { if (NET.role === 'host') netAccept(c); });
-    peer.on('open', () => {
+    netKeep(peer);
+    peer.on('open', id => {
+      if (NET.peer !== peer) return;
+      if (id) NET.pid = String(id);
+      if (NET.role) { if (NET.role === 'client' && !NET.conn) netLink2(peer, NET.host, 0); return; } // voltou ao servidor de encontros: agora dá para procurar a sala de novo
       NET.host = NET_PRE + code; NET.code = code;
       netLink2(peer, NET.host, to);
     });
@@ -4472,16 +4523,18 @@ function netJoin() {
   }).catch(() => netFail('Não consegui carregar o modo online. Confira a internet.'));
 }
 function netLink2(peer, hostId, to) {
-      const c = peer.connect(hostId, { serialization: 'json' }); NET.conn = c;
+      const c = peer.disconnected ? null : peer.connect(hostId, { serialization: 'json' }); if (!c) return; // sem o servidor de encontros não dá para ligar: quando ele voltar, o 'open' tenta de novo
+      NET.conn = c;
+      const out = msg => { clearTimeout(to); NET.tries = 9; if (G && G.net === 'client') { netLeave(); toast(msg[1], 'x'); } else netFail(msg[0]); };
       c.on('open', () => { try { c.send({ t: 'hi', nick: netNick(), skin: S.skin === 'custom' ? 'jardim' : S.skin, rid: NET.rid, pw: NET.pw, sc: G && G.net ? G.score : 0 }); } catch (e) { } });
       c.on('data', m => {
         if (NET.peer !== peer || NET.conn !== c || !m || typeof m !== 'object') return;
-        if (m.t === 'full') { clearTimeout(to); netFail('A sala está cheia.'); }
-        else if (m.t === 'no') { clearTimeout(to); if (G && G.net === 'client') { netLeave(); toast('A senha da sala mudou.', 'x'); } else netFail('Senha da sala errada. Peça a senha para quem criou.'); }
-        else if (m.t === 'kick') { clearTimeout(to); NET.tries = 9; if (G && G.net === 'client') { netLeave(); toast('Você foi removido da sala.', 'x'); } else netFail('Você foi removido dessa sala.'); }
+        if (m.t === 'full') out(['A sala está cheia.', 'A sala encheu enquanto você voltava.']);
+        else if (m.t === 'no') out(['Senha da sala errada. Peça a senha para quem criou.', 'A senha da sala mudou.']);
+        else if (m.t === 'kick') out(['Você foi removido dessa sala.', 'Você foi removido da sala.']);
         else if (m.t === 'ok') {
-          clearTimeout(to); NET.myId = m.id; NET.lastSnap = performance.now(); NET.tries = 0; NET.host = hostId; NET.lastQ = 0; NET.ping = 0; NET.path = '';
-          if (NET.role === 'client' && G && G.net === 'client') { G.snakes[0].id = m.id; G.rocks = m.rocks || []; if (NET.back) { NET.back = false; toast('Conexão de volta!', 'check'); } }
+          clearTimeout(to); NET.myId = m.id; NET.lastSnap = performance.now(); NET.tries = 0; NET.down = 0; NET.host = hostId; NET.lastQ = 0; NET.ping = 0; NET.path = '';
+          if (NET.role === 'client' && G && G.net === 'client') { G.snakes[0].id = m.id; G.nk = undefined; netMap(G, m); if (NET.back) { NET.back = false; toast('Conexão de volta!', 'check'); } }
           else { NET.role = 'client'; netBusy(false); closeModal('mnet'); netStartClient(m); }
         }
         else if (m.t === 'room') { NET.succ = String(m.succ || ''); NET.hsrv = !!m.srv; }
@@ -4497,34 +4550,48 @@ function netLink2(peer, hostId, to) {
 // a ligação caiu: tenta voltar duas vezes; se o dono saiu de vez, o primeiro amigo vira o dono e os outros vão para ele
 function netRecover(peer, c) {
   if (NET.peer !== peer || NET.conn !== c || NET.role !== 'client') return;
-  NET.conn = null;
-  if (NET.tries < 2) { NET.tries++; NET.back = true; toast('Conexão caiu. Tentando voltar...', 'clock'); NET.lastSnap = performance.now(); setTimeout(() => { if (NET.peer === peer && NET.role === 'client' && !NET.conn) netLink2(peer, NET.host, 0); }, 1500); return; }
-  if (NET.succ && NET.succ === peer.id) { netTakeOver(peer); return; }
-  if (NET.succ && NET.succ !== NET.host) { NET.host = NET.succ; NET.tries = 0; NET.back = true; NET.lastSnap = performance.now(); toast('O dono saiu. Indo para a sala nova...', 'clock'); setTimeout(() => { if (NET.peer === peer && NET.role === 'client' && !NET.conn) netLink2(peer, NET.host, 0); }, 1800); return; }
+  const now = performance.now(), again = ms => { NET.lastSnap = now; setTimeout(() => { if (NET.peer === peer && NET.role === 'client' && !NET.conn) netLink2(peer, NET.host, 0); }, ms); };
+  NET.conn = null; if (!NET.down) NET.down = now;
+  const eu = navigator.onLine === false || !!peer.disconnected; // quem caiu fui eu, não o dono: não vale como tentativa, e a sala não passa para mim
+  if (eu || NET.tries < (NET.hsrv ? 4 : 2)) { // servidor num PC costuma voltar: espera mais por ele
+    if (!eu) NET.tries++;
+    if (!NET.back) toast('Conexão caiu. Tentando voltar...', 'clock'); NET.back = true;
+    again(eu ? 2500 : NET.tries * 1500); return;
+  }
+  if (NET.succ && NET.succ === NET.pid) { netTakeOver(peer); return; }
+  if (NET.succ && NET.succ !== NET.host) { NET.host = NET.succ; NET.tries = 0; NET.back = true; toast('O dono saiu. Indo para a sala nova...', 'clock'); again(1800); return; }
   netLostRoom('A sala foi fechada.');
 }
 function netTakeOver(peer) {
   const sc = G ? G.score : 0, code = NET.code;
-  NET.role = 'host'; NET.conns.clear(); NET.succ = ''; NET.tries = 0; NET.back = false;
-  startGame('online'); if (G) { G.score = sc; G.snakes[0].sc = sc; }
+  NET.role = 'host'; NET.conns.clear(); NET.succ = ''; NET.tries = 0; NET.back = false; NET.down = 0; NET.hsrv = false;
+  netGame(G ? G.speed : S.speed); if (G) { G.score = sc; G.snakes[0].sc = sc; }
   toast('O dono saiu. Agora a sala ' + code + ' é sua!', 'crown');
   let n = 0; const claim = () => { // tenta ficar com o código antigo, para novos amigos ainda conseguirem entrar
-    if (NET.peer !== peer || NET.role !== 'host' || NET.peer2 || n++ > 5) return;
-    try { const p2 = new Peer(NET_PRE + code); p2.on('open', () => { if (NET.peer === peer && NET.role === 'host') NET.peer2 = p2; else p2.destroy(); }); p2.on('connection', x => netAccept(x)); p2.on('error', () => { try { p2.destroy(); } catch (e) { } if (NET.peer2 === p2) NET.peer2 = null; setTimeout(claim, 6000); }); } catch (e) { }
+    if (NET.peer !== peer || NET.role !== 'host' || NET.peer2 || n++ > 20) return;
+    try {
+      const p2 = new Peer(NET_PRE + code); let fim = false; netKeep(p2);
+      p2.on('open', () => { if (NET.peer === peer && NET.role === 'host') { NET.peer2 = p2; fim = true; } else p2.destroy(); });
+      p2.on('connection', x => netAccept(x));
+      p2.on('error', () => { if (fim) return; fim = true; try { p2.destroy(); } catch (e) { } setTimeout(claim, 6000); }); // código ainda preso no aparelho do antigo dono: tenta mais tarde. Depois de aberto, uma queda não derruba quem já entrou
+    } catch (e) { }
   };
   setTimeout(claim, 4000);
 }
+function netGame(speed) { const sp = S.speed; S.speed = speed; startGame('online'); S.speed = sp; save(); } // a velocidade é a da sala; a escolhida no menu continua a mesma
+function netMap(g, m) { // o mapa é o de quem comanda a sala
+  const lado = (v, d) => { v = Math.round(num(v)); return v >= 20 && v <= 240 ? v : d; }, lista = (a, n) => (Array.isArray(a) ? a : []).filter(k => Array.isArray(k) && k.length >= n).slice(0, 60);
+  FW = lado(m.fw, FW); FH = lado(m.fh, FH); g.cols = FW; g.rows = FH; g.z = [0, 0, FW, FH]; g.rocks = lista(m.rocks, 3); g.lakes = lista(m.lakes, 3); g.ports = lista(m.ports, 2).map(k => k.slice(0, 3)); g.speed = clamp(m.speed | 0, 0, 2);
+}
 function netStartClient(m) {
-  S.speed = clamp(m.speed | 0, 0, 2);
-  startGame('online');
-  const g = G; FW = m.fw; FH = m.fh; g.cols = FW; g.rows = FH; g.z = [0, 0, FW, FH]; g.rocks = m.rocks || []; g.lakes = m.lakes || []; g.ports = m.ports || [];
+  netGame(clamp(m.speed | 0, 0, 2)); netMap(G, m);
   toast('Você entrou na sala ' + NET.code, 'check');
 }
 function netLostRoom(msg) { if (NET.lost) return; NET.lost = true; toast(msg, 'clock'); netLeave(); }
 function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de quadro do online
   const g = rg || G, rep = !!rg, myId = rep ? rg.snakes[0].id : NET.myId; if (!g || (!rep && g.net !== 'client')) return;
   if (!rep) NET.lastSnap = performance.now();
-  const old = new Map(g.snakes.map(s => [s.id, s])), list = [], me0 = g.snakes[0];
+  const old = new Map(g.snakes.map(s => [s.id, s])), list = [], me0 = g.snakes[0], out = [];
   for (const a of m.sn) {
     const mine = a[0] === myId;
     let s = mine ? me0 : old.get(a[0]);
@@ -4535,18 +4602,21 @@ function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de qua
     s.x = a[4]; s.y = a[5]; s.ang = a[6]; s.len = a[8]; s.ghost = a[10] ? 500 : 0; s.sc = a[12] || 0;
     if (a[13]) { s.emo = a[13]; s.emoT = g.time + 400; }
     const p = a[11];
-    if (p && p.length >= 4) { // o corpo vem com metade dos pontos: os do meio são refeitos aqui
-      const out = [];
-      for (let i = 0; i < p.length; i += 2) { out.push(p[i], p[i + 1]); if (i + 3 < p.length) out.push((p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); }
-      s.pts = out;
-    } else if (!p) s.pts = [s.x, s.y, s.x - Math.cos(s.ang) * FSEG, s.y - Math.sin(s.ang) * FSEG];
+    if (p && p.length >= 4) s.pts = netFat(p);
+    else if (!p) s.pts = [s.x, s.y, s.x - Math.cos(s.ang) * FSEG, s.y - Math.sin(s.ang) * FSEG];
     if (was && s.alive && had && p) { // em vez de pular para o lugar certo, a cobra desliza até ele
       const ex = hx0 + (s.ox || 0) - s.x, ey = hy0 + (s.oy || 0) - s.y;
-      if (ex * ex + ey * ey < 9) { s.ox = ex; s.oy = ey; } else { s.ox = s.oy = 0; }
+      if (ex * ex + ey * ey < 9) { s.ox = ex; s.oy = ey; }
+      else { // salto: passou por um portal (com brilho e som) ou ficou muito para trás
+        s.ox = s.oy = 0; const b = (g.ports || []).findIndex(k => (k[0] - s.x) ** 2 + (k[1] - s.y) ** 2 < 9), B = g.ports && g.ports[b], A = B && g.ports[b ^ 1];
+        if (A) { A[3] = B[3] = g.time; ffx('tp', { g, s, a: A, b: B }); if (mine) g.tpAt = g.time; }
+        if (mine) { g.cam.x = s.x; g.cam.y = s.y; }
+      }
     } else { s.ox = s.oy = 0; }
+    s.old = p && Array.isArray(a[15]) && a[15].length >= 4 ? { pts: netFat(a[15]) } : null; // o resto do corpo ainda do outro lado do portal
     s.team = a[14] || 0;
     fSync(s);
-    if (was && !s.alive) { ffx('burst', { g, s }); if (mine && rep) { FL.t = 0.6; g.hitAt = [s.x, s.y]; } if (mine && !rep) { Snd.die && Snd.die(); Hap.buzz(80); releaseInputs(); } }
+    if (was && !s.alive) { ffx('burst', { g, s }); if (mine && rep) { FL.t = 0.6; g.hitAt = [s.x, s.y]; } if (mine && !rep) { Snd.die && Snd.die(); Hap.buzz(80); releaseInputs(); toast(m.z ? 'Você bateu. Agora é torcer até o fim da partida.' : 'Você bateu. Voltando em 3 segundos...', 'clock'); } else if (!mine) out.push(s); }
     if (mine) {
       if (!was && s.alive) { s.tgt = s.ang; g.cam.x = s.x; g.cam.y = s.y; }
       if (s.alive && s.len > l0 + 0.2) { s.pulse = 1; if (!rep) Snd.eat && Snd.eat(1); }
@@ -4564,7 +4634,10 @@ function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de qua
   }
   g.foods = nf;
   if (rep) { if (m.z) g.z = m.z; return; }
-  g.score = m.me[0]; g.kills = m.me[1];
+  if (g.nk !== undefined && m.me[1] > g.nk && me0.alive) { // derrotei alguém: o aviso aparece aqui também, e não só para o dono da sala
+    const v = out.sort((a, b) => (a.x - me0.x) ** 2 + (a.y - me0.y) ** 2 - (b.x - me0.x) ** 2 - (b.y - me0.y) ** 2)[0]; g.kills = m.me[1]; ffx('kill', { g, s: v || { x: me0.x, y: me0.y - 1, name: 'uma cobra' }, pts: 100 });
+  }
+  g.score = m.me[0]; g.kills = g.nk = m.me[1];
   g.mt = m.mt || null; g.royale = !!m.z; g.z = m.z || [0, 0, FW, FH]; g.teams = !!(g.mt && g.mt[0] === 3);
 }
 // a ligação é direta entre os aparelhos ou passa por um retransmissor? (no 5G costuma passar)
@@ -4584,15 +4657,16 @@ function netPath(c) {
 function netClientUpdate(g, dt) {
   g.time += dt;
   const sec = Math.min(dt, 40) / 1000;
-  const kk = Math.exp(-dt / 110);
-  for (const s of g.snakes) if (s.alive && s.pts.length >= 2) { fMove(g, s, sec); if (s.ox || s.oy) { s.ox *= kk; s.oy *= kk; if (Math.abs(s.ox) + Math.abs(s.oy) < 0.01) s.ox = s.oy = 0; } } // entre um aviso e outro da sala, as cobras seguem em frente
+  const kk = Math.exp(-dt / 110), now = performance.now(), live = NET.conn && now - NET.lastSnap < 1200; // sem notícias da sala por mais de um segundo, tudo para, em vez de atravessar paredes
+  for (const s of g.snakes) if (live && s.alive && s.pts.length >= 2) { fMove(g, s, sec); if (s.ox || s.oy) { s.ox *= kk; s.oy *= kk; if (Math.abs(s.ox) + Math.abs(s.oy) < 0.01) s.ox = s.oy = 0; } } // entre um aviso e outro da sala, as cobras seguem em frente
   const p = g.snakes[0], k = Math.min(1, dt * 0.007);
   g.cam.x += (p.x - g.cam.x) * k; g.cam.y += (p.y - g.cam.y) * k;
   NET.sendT += dt;
   NET.pgT += dt; if (NET.pgT > 1500) { NET.pgT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'pg', n: performance.now(), p: Math.round(NET.ping), w: NET.path }); } catch (e) { } }
   NET.stT += dt; if (NET.stT > 4000) { NET.stT = 0; netPath(NET.conn).then(v => { if (v) NET.path = v; }); }
   if (NET.sendT >= 33) { NET.sendT = 0; try { NET.conn && NET.conn.open && NET.conn.send({ t: 'in', a: r2(p.tgt), b: p.boost ? 1 : 0 }); } catch (e) { } }
-  if (performance.now() - NET.lastSnap > 7000) { if (NET.conn) { const c = NET.conn; try { c.close(); } catch (e) { } netRecover(NET.peer, c); } else if (performance.now() - NET.lastSnap > 16000) netLostRoom('A sala parou de responder.'); }
+  if (NET.conn) { if (now - NET.lastSnap > 7000) { const c = NET.conn; try { c.close(); } catch (e) { } netRecover(NET.peer, c); } }
+  else if (NET.down && now - NET.down > 60000) netLostRoom('A sala parou de responder.');
 }
 /* ----- sala aberta ----- */
 function openRoom() {
@@ -4793,7 +4867,8 @@ function placeHint() { // deitado, a dica vai para o lado do tabuleiro com mais 
   h.style.left = Math.round(left ? (L.bx + hx) / 2 : (hx + L.bx + L.bw) / 2) + 'px';
   h.style.top = Math.round(L.by + L.bh / 2) + 'px';
 }
-function beginPlay() { G.state = 'play'; showHint(false); }
+function beginPlay() { G.state = 'play'; showHint(false); unfocus(); }
+function unfocus() { const a = document.activeElement; if (a && a !== document.body && a.blur && !/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); } // o último botão clicado não pode responder ao espaço ou ao Enter no meio da partida
 function pauseGame() {
   if (G && G.net) { if (G.state === 'play' && !$('#mroom').classList.contains('on')) openRoom(); return; } // online não pausa: abre o aviso da sala
   if (!G || !['play', 'countdown', 'ready'].includes(G.state)) return;
@@ -4806,7 +4881,7 @@ function pauseGame() {
   syncQuick(); openModal('mpause');
 }
 function resumeGame() {
-  closeModal('mpause');
+  closeModal('mpause'); closeModal('mask'); unfocus();
   if (!G || G.state !== 'paused') return;
   if (G.pausedFrom === 'ready') { G.state = 'ready'; showHint(true); return; }
   G.state = 'countdown'; G.cd = 1500;
@@ -4915,7 +4990,7 @@ function onGameOver(g) {
   checkUnlocks();
   save(); updateCoins();
   if (sc > 0 && !modeById(m).noRank) Cloud.submit(m, entry);
-  const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', pedra: 'Bateu numa pedra', tempo: g.limit ? 'Acabaram os 2 minutos' : 'Acabaram os 60 segundos', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!' }[g.cause] || '';
+  const why = { parede: 'Bateu na parede', muro: 'Bateu no muro', rabo: 'Mordeu o próprio rabo', cobra: g.killerName ? 'Bateu na ' + g.killerName : 'Bateu em outra cobra', pedra: 'Bateu numa pedra', tempo: g.mode === 'tesouro' ? 'Acabaram os 2 minutos' : 'O relógio chegou a zero', fim: g.net ? 'Você saiu da sala' : 'Partida zen encerrada', zona: 'A zona te pegou', vitoria: 'Você foi a última cobra viva!' }[g.cause] || '';
   const placeTxt = g.royale && g.place > 1 ? ' · ' + g.place + 'º lugar de ' + g.snakes.length : '';
   $('#otitle').textContent = g.cause === 'vitoria' ? 'Vitória!' : g.cause === 'tempo' ? 'Tempo esgotado!' : g.cause === 'fim' ? 'Boa partida!' : 'Fim de jogo';
   $('#owhy').textContent = why + placeTxt;
@@ -4950,7 +5025,7 @@ function updateHud(dt) {
   if (g.free && !g.duel) { const tb = Math.round(clamp((g.snakes[0].len - 6) / 24, 0, 1) * 20); if (tb !== lastTb) { lastTb = tb; const bt = $('#bturbo'); bt.style.setProperty('--tb', String(tb / 20)); bt.classList.toggle('empty', tb === 0 && g.snakes[0].len <= 6); } } // medidor do turbo
   const md = modeById(g.mode);
   if (g.fug) { const iv = g.inv.dash + '' + g.inv.freeze + g.inv.bomb; if (iv !== lastInv) { lastInv = iv; for (const bt of $$('#pwbar button')) { const n = g.inv[bt.dataset.p] || 0; bt.querySelector('i').textContent = n; bt.classList.toggle('off', !n); } } }
-  setText('hmode', g.fug ? 'Fugitivo · ' + mmss(Math.floor(g.time / 1000)) : g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
+  setText('hmode', g.fug ? 'Fugitivo · ' + mmss(Math.floor(g.time / 1000)) : g.net === 'host' && NET.srv ? 'Servidor · sala ' + NET.code : g.net === 'client' && NET.down ? 'Online · reconectando...' : g.duel ? 'Duelo · rodadas ' + DUEL[0] + ' × ' + DUEL[1] : md.speedUp && (g.level || 1) > 1 ? md.name + ' · Nível ' + g.level : md.name + ' · ' + SPEEDS[g.speed].name);
   setText('hbest', fmt(Math.max(S.best[g.mode] || 0, Math.round(g.score))));
   const tb = $('#tbar');
   if (tb) {
@@ -5014,6 +5089,7 @@ function releaseInputs() { MB = false; JOY = null; SW = null; TB = false; KD.cle
 addEventListener('pointerdown', e => {
   Snd.init();
   if (G && G.state === 'replay' && !e.target.closest('button,.modal.on')) { replayEnd(G); return; }
+  if (e.pointerType === 'mouse' && e.button !== 0) return; // botão direito e do meio não guiam nem ligam o turbo
   if (e.pointerType === 'mouse' && G && G.free && !G.duel && playing() && !e.target.closest('button,.modal.on,.scr.on,#dpad,#gbar,.stk,#react')) { // PC: clique segurado é o turbo
     const Q = lp(e); freeStart(); MB = true; followAim(Q.x, Q.y); freeBoost(); return;
   }
@@ -5282,9 +5358,10 @@ addEventListener('keydown', e => {
   Snd.init();
   if (JE) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeStickEditor(); } return; }
   if (G) {
-    if (G.free && (e.key in KEYS || e.key === ' ' || e.key === 'Shift' || (G.duel && e.key === 'Enter' && playing()))) {
-      e.preventDefault(); KD.add(keyName(e.key));
-      if (playing()) { freeStart(); freeKeys(); }
+    if (e.key === 'Escape') { const t = ['mask', 'mhelp', 'mpod', 'mroom'].find(id => $('#' + id).classList.contains('on')); if (t) { e.preventDefault(); closeModal(t); return; } } // fecha primeiro o aviso que está por cima
+    if (G.free && playing() && (e.key in KEYS || e.key === ' ' || e.key === 'Shift' || (G.duel && e.key === 'Enter'))) {
+      if ($('.modal.on')) return; // com um aviso aberto, o teclado é dele
+      e.preventDefault(); KD.add(keyName(e.key)); freeStart(); freeKeys();
       return;
     }
     if (e.key in KEYS && playing()) { e.preventDefault(); inputDir(KEYS[e.key], G.duel && e.key.startsWith('Arrow') ? 1 : 0); return; }
@@ -5300,6 +5377,7 @@ addEventListener('keydown', e => {
     else if (e.key === 'Enter' && document.activeElement === document.body) startGame(S.mode);
   } else if (e.key === 'Escape') showScreen('menu');
 });
+addEventListener('blur', () => { if (G && (MB || KD.size)) releaseInputs(); }); // trocou de janela com uma tecla ou o clique segurado: solta tudo
 addEventListener('keyup', e => { KD.delete(keyName(e.key)); if (G && G.free) freeKeys(); });
 $('#bpause').onclick = () => { Snd.click(); pauseGame(); };
 $('#bquit').onclick = () => { // X: sai da partida, depois de confirmar
@@ -5373,7 +5451,11 @@ $('#bfull').onclick = () => {
 };
 $('#pwbar').addEventListener('pointerdown', e => { const bt = e.target.closest('button'); if (!bt || !G) return; e.preventDefault(); Snd.init(); freeStart(); if (!fUse(G, bt.dataset.p)) Hap.buzz(6); });
 addEventListener('keydown', e => { if (G && G.fug && !e.repeat) { const k = { 1: 'dash', 2: 'freeze', 3: 'bomb', q: 'dash', e: 'freeze', r: 'bomb', Q: 'dash', E: 'freeze', R: 'bomb' }[e.key]; if (k) fUse(G, k); } });
-addEventListener('contextmenu', e => { if (G && G.fug && G.state === 'play') { e.preventDefault(); for (const k of ['dash', 'freeze', 'bomb']) if (fUse(G, k)) break; } }); // PC: botão direito usa o primeiro poder que tiver
+addEventListener('contextmenu', e => { // jogando, o menu do botão direito (ou do toque demorado no celular) não aparece
+  if (!G || !document.body.classList.contains('playing') || (e.target.closest && e.target.closest('input,textarea'))) return;
+  e.preventDefault();
+  if (MOUSE && G.fug && G.state === 'play') for (const k of ['dash', 'freeze', 'bomb']) if (fUse(G, k)) break; // PC: botão direito usa o primeiro poder que tiver. No toque não: segurar o joystick parado gastaria o poder
+});
 if (NAT) addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); $('#bfull').click(); } }); // no aplicativo, F11 também troca
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFullBtn(); onResize(); });
 function flipOrient() { // botão do menu: deita ou põe em pé, voltando para Automática quando ela já dá o formato pedido

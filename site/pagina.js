@@ -34,12 +34,13 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   const n = P.n, cell = lay.cell, w = cell * 0.74, ow = cell * 0.13, A = P.a, total = A[n - 1];
   const X = v => lay.bx + (v + ox + 0.5) * cell, Y = v => lay.by + (v + oy + 0.5) * cell;
   const ga = c.globalAlpha, dead = !!opt.dead, from = opt.from || 0;
-  const len = Math.max(s.body.length - 1, 1);
+  const len = opt.len || Math.max(s.body.length - 1, 1), full = opt.full || total; // len: medida das cores; full: corpo inteiro, quando só um pedaço está sendo desenhado
   if (main && !from) { s.hx = X(P.x[0]); s.hy = Y(P.y[0]); }
   if (sk.square) {
     const sz = cell * 0.86;
     for (let k = s.body.length - 1; k >= 0; k--) {
       if (k < from) break;
+      if (k > total + 1) continue;
       pathPoint(P, Math.min(k, total), TMP);
       const x = X(TMP[0]), y = Y(TMP[1]);
       c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(x - sz / 2 + cell * 0.05, y - sz / 2 + cell * 0.1, sz, sz);
@@ -54,7 +55,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     return;
   }
   // o rabo afina nas últimas casas
-  const tl = Math.min(1.5, Math.max(0.35, (total - from) * 0.4)), t0 = total - tl;
+  const tl = opt.cut ? 1e-6 : Math.min(1.5, Math.max(0.35, (total - from) * 0.4)), t0 = total - tl; // cut: o corpo continua do outro lado da borda, então não afina
   const tf = a => a <= t0 ? 1 : 1 - 0.55 * Math.min(1, (a - t0) / tl);
   const PC = 8;
   const corner = i => { if (i <= 0 || i >= n - 1) return false; const ax = P.x[i] - P.x[i - 1], ay = P.y[i] - P.y[i - 1], bx = P.x[i + 1] - P.x[i], by = P.y[i + 1] - P.y[i]; return Math.abs(ax * by - ay * bx) > 1e-4; };
@@ -92,9 +93,9 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     c.lineCap = 'round';
   };
   const lumpCol = a => sk.body.length === 1 && !sk.rainbow ? sk.body[0] : skinColor(sk, a / len, a, T);
-  const lumps = (s.lumps || []).filter(lp => lp.a >= from + 0.3 && lp.a <= total).map(lp => {
-    pathPoint(P, lp.a, TMP);
-    return { a: lp.a, x: X(TMP[0]), y: Y(TMP[1]), r: w * 0.5 * (1 + 0.3 * Math.min(1, lp.a / 0.9)) * tf(lp.a) };
+  const lk = opt.k || 1, lumps = (s.lumps || []).map(lp => lp.a / lk).filter(a => a >= from + 0.3 && a <= total).map(a => { // cobra gorda mede o corpo em casas maiores
+    pathPoint(P, a, TMP);
+    return { a, x: X(TMP[0]), y: Y(TMP[1]), r: w * 0.5 * (1 + 0.3 * Math.min(1, a / 0.9)) * tf(a) };
   });
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.globalAlpha = ga * 0.17; body(w + ow, '#000', cell * 0.05, cell * 0.14, true); c.globalAlpha = ga;
@@ -152,7 +153,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   body(w * 0.5, 'rgba(0,0,0,.13)', w * 0.11, w * 0.15, true);
   body(w * 0.26, 'rgba(255,255,255,.3)', -w * 0.13, -w * 0.17, true);
   if (sk.shine) {
-    const ctr = ((T * 0.012) % (total + 6)) - 3;
+    const ctr = ((T * 0.012) % (full + 6)) - 3;
     if (ctr + 0.6 > from && ctr - 0.6 < total) { c.strokeStyle = 'rgba(255,255,240,.6)'; c.lineWidth = w * 0.5 * tf(ctr); c.beginPath(); subPath(c, P, Math.max(from, ctr - 0.6), Math.min(total, ctr + 0.6), X, Y); c.stroke(); }
   }
   if (opt.white) { c.globalAlpha = ga * opt.white; body(w + ow, '#fff', 0, 0, true); c.globalAlpha = ga; }
