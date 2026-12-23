@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Snake.ON</title>
 <meta name="claude:search" content="Snake.ON, jogo da cobrinha: deslize o dedo para guiar a cobra, comer frutas e crescer sem bater. Tem doze modos (clássico, livre 360° com joystick, turbo e chefão, zona que fecha, caça ao tesouro, online com amigos por código de sala, sem bordas, labirinto, contra o tempo, arena contra cobras robôs, duelo para dois jogadores no mesmo aparelho e zen), mais de trinta skins, treze cenários, rastros, poderes, combos, moedas, conquistas, missões diárias, ranking controles para uma mão só e tela em pé ou deitada (com o celular de lado ou girando a tela no próprio jogo).">
+<meta name="author" content="oveelhagod">
 <meta name="theme-color" content="#0f3b2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +96,7 @@ body.onehand:not(.land) .backbar{display:block}
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
 <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4.5v4h4"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></symbol>
+<symbol id="i-fone" viewBox="0 0 24 24"><path d="M6.4 4.2h2.7l1.6 4.1-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.1 1.6v2.7a2.1 2.1 0 0 1-2.2 2.1A15.6 15.6 0 0 1 4.3 6.4a2.1 2.1 0 0 1 2.1-2.2z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
@@ -115,7 +117,7 @@ body.onehand:not(.land) .backbar{display:block}
 </svg>
 
 <style>
-#menu{--cw:var(--sw,100vw);align-items:center;gap:10px;background:linear-gradient(rgba(6,30,19,.5),rgba(6,30,19,.18) 30%,rgba(6,30,19,.2) 62%,rgba(6,30,19,.72))}
+#menu{--cw:var(--sw,100vw);align-items:center;gap:10px;padding-bottom:calc(var(--sab) + 7px);background:linear-gradient(rgba(6,30,19,.5),rgba(6,30,19,.18) 30%,rgba(6,30,19,.2) 62%,rgba(6,30,19,.72))}
 .top{display:flex;align-items:center;gap:8px;width:100%;max-width:560px}
 .top .sp{flex:1}
 .logo{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:auto}
@@ -137,7 +139,14 @@ body.onehand:not(.land) .backbar{display:block}
 #speed{width:min(100%,360px)}
 .play{width:min(100%,360px);min-height:66px;font-size:28px;border-radius:22px}
 .play svg{width:30px;height:30px}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:560px;margin-top:auto}
+.mbot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:560px;margin-top:auto}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.cred{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin:0;font-size:13px;line-height:18px;color:#d9ead0;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.cred b{font-weight:600;color:#fff}
+.cred a{position:relative;display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:600;text-decoration:none}
+.cred a::after{content:"";position:absolute;inset:-5px -8px -3px}
+.cred svg.i{width:14px;height:14px;stroke-width:2.4}
+body.tiny .cred{font-size:12.5px;gap:0 7px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:18px;background:rgba(0,0,0,.34);font-size:13px;font-weight:600;min-width:0;letter-spacing:-.2px}
 .tile svg.i{width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
 .tile.dot::after{content:"";position:absolute;top:7px;right:calc(50% - 24px);width:13px;height:13px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
@@ -148,13 +157,23 @@ body.short:not(.land) .mode p{min-height:0}
 body.short:not(.land) .play{min-height:58px}
 body.short:not(.land) .tile{padding:7px 2px}
 body.tiny:not(.land) .logo h1 span,body.tiny:not(.land) .mode p{display:none}
+/* tela bem baixa (celular pequeno com as barras do navegador): encolhe a logo e o desenho do modo para os atalhos e o crédito caberem */
+@media (max-height:545px){
+body:not(.land) #menu{gap:7px}
+body:not(.land) .logo h1{font-size:34px}
+body.short:not(.land) #mascot{width:48px;height:48px}
+body:not(.land) .mode canvas{aspect-ratio:19/6;object-fit:cover}
+body.short:not(.land) .modes{padding-top:4px;padding-bottom:6px}
+body.short:not(.land) .play{min-height:50px}
+}
+@media (max-height:490px){body:not(.land) .cred{display:none}}
 /* deitado: duas colunas, logo e atalhos à esquerda, modos e Jogar à direita */
-body.land #menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:20px;row-gap:8px;align-items:center;justify-items:center;--cw:calc((var(--sw,100vw) - 52px) * .53)}
+body.land #menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:20px;row-gap:8px;align-items:center;justify-items:center;padding-bottom:calc(var(--sab) + 14px);--cw:calc((var(--sw,100vw) - 52px) * .53)}
 body.land #menu .top{grid-area:1/1/2/2;max-width:none}
 body.land #menu .logo{grid-area:2/1/3/2;margin:0}
 body.land #menu .logo h1{font-size:clamp(34px,calc(var(--sw,100vw) * .062),58px)}
 body.land #mascot{width:78px;height:78px}
-body.land #menu .tiles{grid-area:3/1/5/2;margin:0;align-self:end;gap:8px}
+body.land #menu .mbot{grid-area:3/1/5/2;margin:0;align-self:end}
 body.land .tile{padding:8px 2px 7px;font-size:13px}
 body.land #menu .car{grid-area:1/2/3/3;align-self:center}
 body.land #speed{grid-area:3/2/4/3}
@@ -186,13 +205,14 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
   </div>
   <div class="seg" id="speed" role="group" aria-label="Velocidade"><button data-v="0">Lenta ×1</button><button data-v="1">Normal ×2</button><button data-v="2">Rápida ×3</button></div>
   <button class="btn gold play" id="bplay"><svg class="i"><use href="#i-play"/></svg>Jogar</button>
-  <nav class="tiles" aria-label="Seções">
+  <div class="mbot"><nav class="tiles" aria-label="Seções">
     <button class="tile" data-go="skins"><svg class="i"><use href="#c-palette"/></svg>Visual</button>
     <button class="tile" data-go="shop"><svg class="i"><use href="#c-bag"/></svg>Loja</button>
     <button class="tile" data-go="rank"><svg class="i"><use href="#c-trophy"/></svg>Ranking</button>
     <button class="tile" data-go="ach"><svg class="i"><use href="#c-star"/></svg>Conquistas</button>
     <button class="tile" data-go="set"><svg class="i"><use href="#c-gear"/></svg>Ajustes</button>
   </nav>
+  <p class="cred"><span>Desenvolvido por <b>oveelhagod</b></span><a href="https://wa.me/5511982808208" target="_blank" rel="noopener" aria-label="Falar no WhatsApp: (11) 98280-8208"><svg class="i"><use href="#i-fone"/></svg>(11) 98280-8208</a></p></div>
 </section>
 
 <style>
@@ -433,6 +453,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <button class="btn ghost" id="bhelp2" style="width:100%;margin-top:4px"><svg class="i"><use href="#i-help"/></svg>Como jogar</button>
     <p class="note" id="cloudnote">Seu progresso fica salvo neste aparelho.</p>
     <button class="btn ghost danger" id="breset"><svg class="i"><use href="#i-trash"/></svg>Apagar progresso</button>
+    <div class="row col" style="margin-top:14px"><span class="lb">Desenvolvido por oveelhagod</span><a class="btn ghost" href="https://wa.me/5511982808208" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg class="i"><use href="#i-fone"/></svg>WhatsApp (11) 98280-8208</a></div>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
 </section>
