@@ -182,11 +182,13 @@ body.land #speed{grid-area:3/2/4/3}
 body.land .play{grid-area:4/2/5/3;min-height:56px;font-size:25px}
 body.land .mode{width:min(calc(var(--cw) * .66),270px)}
 body.land .modes{padding:4px calc(50% - min(calc(var(--cw) * .33),135px)) 8px}
-body.land .car .nav.l{left:4px}body.land .car .nav.r{right:max(4px,var(--sar))}
+body.land{--mh:min(calc((var(--sw,100vw) - 52px) * .53 * .33),135px)}body.land:not(.lowh){--mh:min(calc((var(--sw,100vw) - 52px) * .53 * .33),170px)}body.wide.land:not(.lowh){--mh:calc(210px*var(--z) + 8px)}
+body.land .car .nav.l{left:calc(50% - var(--mh) - 46px)}body.land .car .nav.r{right:calc(50% - var(--mh) - 46px)} /* as setas ficam coladas no cartão, uma de cada lado */
 body.land .modes{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
-body.land.lowh .mode p{font-size:13px;line-height:1.25;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.land.lowh .mode p{font-size:13px;line-height:1.25;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.land.lowm .mode p{font-size:14px;line-height:1.3;-webkit-line-clamp:4}
 body.land.lowh .mode{gap:4px}body.land.lowh .mode b{font-size:19px;line-height:1.2}
 body.land.lowb .mode p{display:none}
+body.curta #menu .lvl{display:none}body.curta2 .tile{font-size:11px}body.curta2 #speed button{font-size:14px;padding:0 4px}
 /* tela larga e alta (PC, tablet): modo, velocidade e Jogar juntos no meio, e tudo maior */
 body.land:not(.lowh) #menu{grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto;row-gap:14px}
 body.land:not(.lowh) #menu .top{grid-area:1/1/2/3}
@@ -1876,8 +1878,8 @@ function resize() {
   rs.setProperty('--st', ROTA ? 'rotate(' + ROTA + 'deg)' : 'translateZ(0)');
   bc.toggle('land', LAND); bc.toggle('rot', !!ROTA); bc.toggle('r90', ROTA === 90); bc.toggle('rm90', ROTA === -90);
   bc.toggle('framed', !ROTA && (W < VW - 2 || H < VH - 2));
-  bc.toggle('short', H < 700); bc.toggle('tiny', H < 600); bc.toggle('lowh', H < 440); bc.toggle('lowb', H < 380); bc.toggle('wide', LAND && W >= 1000 && H >= 600);
-  UZ = LAND && W >= 1000 && H >= 600 ? clamp(Math.min(W / 1366, H / 768), 1, 1.6) : 1; rs.setProperty('--z', UZ.toFixed(3)); rs.setProperty('--shz', (H / UZ).toFixed(1) + 'px'); rs.setProperty('--swz', (W / UZ).toFixed(1) + 'px'); if (UZ === 1 && Math.min(W, H) >= 600) UZ = 1.2; // telas grandes: ranking, mapinha e menu crescem junto
+  bc.toggle('short', H < 700); bc.toggle('tiny', H < 600); const larga = LAND && W >= 1000 && H >= 600; bc.toggle('wide', larga); bc.toggle('lowh', H < 440 || (LAND && !larga && H < 640)); bc.toggle('lowm', LAND && !larga && H >= 440 && H < 640); bc.toggle('lowb', H < 380); bc.toggle('curta', LAND && W < 740); bc.toggle('curta2', LAND && W < 620); // celular deitado (até os maiores, com 440 de altura) usa o menu compacto
+  const mz = !larga ? 1 : H < 730 ? H / 730 : clamp(Math.min(W / 1366, H / 768), 1, 1.6); UZ = Math.max(1, mz); rs.setProperty('--z', mz.toFixed(3)); rs.setProperty('--shz', (H / mz).toFixed(1) + 'px'); rs.setProperty('--swz', (W / mz).toFixed(1) + 'px'); // janela baixa no notebook: o menu encolhe para caber if (UZ === 1 && Math.min(W, H) >= 600) UZ = 1.2; // telas grandes: ranking, mapinha e menu crescem junto
   DPR = Math.min(window.devicePixelRatio || 1, S.set.eco ? 1.5 : [3, 2, 1.5][PERFQ]);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   bgc.width = Math.round(VW * DPR); bgc.height = Math.round(VH * DPR);
@@ -2191,7 +2193,7 @@ function pronto(tipo, k, cell, mw, mh, f) { // devolve o desenho guardado, ou fa
 function liso(c, v) { const n = v.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let p = m(v[n - 1], v[0]); c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 0; i < n; i++) { p = m(v[i], v[(i + 1) % n]); c.quadraticCurveTo(v[i][0], v[i][1], p[0], p[1]); } c.closePath(); }
 function tufo(c, x, y, s, col, rd) { c.strokeStyle = col; c.lineWidth = Math.max(1, s * 0.16); c.lineCap = 'round'; c.beginPath(); for (let i = -2; i <= 2; i++) { c.moveTo(x + i * s * 0.16, y); c.quadraticCurveTo(x + i * s * 0.2, y - s * 0.5, x + i * s * 0.36, y - s * (0.75 + rd() * 0.4)); } c.stroke(); }
 function desenhaPedra(c, th, rd, R, cell) {
-  const id = th.id, esc = shade(th.wall, -0.42), base = shade(th.wall, -0.1), lit = th.lit, lw = Math.max(1.6, cell * 0.085), n = 9 + (rd() * 3 | 0), v = [], g0 = rd() * 6.28;
+  const id = th.id, esc = shade(th.wall, -0.42), lit = th.lit, lw = Math.max(1.6, cell * 0.085), n = 9 + (rd() * 3 | 0), v = [], g0 = rd() * 6.28;
   for (let i = 0; i < n; i++) { const a = g0 + (i + (rd() - 0.5) * 0.45) / n * 6.283, r = R * (1.03 + rd() * 0.11); v.push([Math.cos(a) * r, Math.sin(a) * r]); }
   c.fillStyle = 'rgba(0,0,0,.24)'; c.save(); c.translate(R * 0.1, R * 0.2); liso(c, v); c.fill(); c.restore();
   c.save(); liso(c, v); const gr = c.createLinearGradient(-R * 0.6, -R, R * 0.6, R); gr.addColorStop(0, shade(th.wall, 0.08)); gr.addColorStop(1, shade(th.wall, -0.3)); c.fillStyle = gr; c.fill(); c.clip();
@@ -2980,7 +2982,7 @@ function drawFreePreview(cvs, id) { // cada modo 360° tem a sua cena
   };
   const wave = (y0, amp, k, ph) => x => y0 + amp * Math.sin(x * k + (ph || 0));
   const rivals = ['coral', 'oceano', 'tigre', 'galaxia', 'abelha'].filter(k => k !== S.skin);
-  const fruit = (x, y, v) => ({ x, y, t: 'fruit', v, born: -1e5, ttl: 0, ph: v }), item = (x, y, t) => ({ x, y, t, born: -1e5, ttl: 0, ph: 1 }), dot = (x, y, i) => ({ x, y, t: 'pellet', born: -1e5, ttl: 0, ph: i, col: i % 2 ? '#ff7a8a' : '#5fd4ff' });
+  const fruit = (x, y, v) => ({ x, y, t: 'fruit', v, born: -1e5, ttl: 0, ph: v }), dot = (x, y, i) => ({ x, y, t: 'pellet', born: -1e5, ttl: 0, ph: i, col: i % 2 ? '#ff7a8a' : '#5fd4ff' });
   const portal = (x, y, col) => { const px = x * cell, py = y * cell, r = cell * 1.05; const gr = c.createRadialGradient(px, py, r * 0.4, px, py, r * 1.9); gr.addColorStop(0, col + 'aa'); gr.addColorStop(1, col + '00'); c.fillStyle = gr; c.beginPath(); c.arc(px, py, r * 1.9, 0, 6.283); c.fill(); c.fillStyle = '#140a28'; c.beginPath(); c.arc(px, py, r, 0, 6.283); c.fill(); c.strokeStyle = col; c.lineCap = 'round'; for (let q = 0; q < 3; q++) { c.lineWidth = Math.max(2, cell * (0.2 - q * 0.04)); c.beginPath(); c.arc(px, py, r * (1 - q * 0.27), q * 2.1 + 0.6, q * 2.1 + 2.4); c.stroke(); } };
   const wall = (x, y, ww, hh) => { const rx = x * cell, ry = y * cell, rw = ww * cell, rh = hh * cell; c.fillStyle = 'rgba(0,0,0,.24)'; roundRect(c, rx + 2, ry + 3, rw, rh, 4); c.fill(); c.fillStyle = '#7d848f'; roundRect(c, rx, ry, rw, rh, 4); c.fill(); c.fillStyle = '#a4abb5'; roundRect(c, rx + 2, ry + 1.5, rw - 4, rh - 6, 3); c.fill(); c.strokeStyle = '#4c525c'; c.lineWidth = 2; roundRect(c, rx, ry, rw, rh, 4); c.stroke(); };
   const tag = (t, x, y, bg) => { c.font = '700 13px Fredoka, ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(t).width + 14; c.fillStyle = bg || 'rgba(0,0,0,.5)'; roundRect(c, x - tw / 2, y - 10, tw, 20, 10); c.fill(); c.fillStyle = '#fff'; c.fillText(t, x, y + 1); };
@@ -3264,7 +3266,7 @@ function coinBuy(k, id, price) {
   if (S.coins < price) { toast(faltam(price - S.coins) + '. Jogue para ganhar mais!', 'lock'); Snd.click(); return; }
   ask('Comprar ' + o.name + '?', `Custa ${fmt(price)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
     if (S.coins < price || hasIt(x)) return;
-    S.coins -= price; giveIt(x); save(); Snd.buy(); toast((k === 'sk' ? 'Skin ' : 'Cenário ') + o.name + ' é seu!', 'palette'); checkAch();
+    S.coins -= price; giveIt(x); save(); Snd.buy(); toast((k === 'sk' ? 'Skin ' + o.name + ' é sua!' : 'Cenário ' + o.name + ' é seu!'), 'palette'); checkAch();
     if (screen === 'shop') renderShop(); else renderVisual();
   });
 }
@@ -3950,7 +3952,6 @@ function fThink(g, s) {
   if (g.royale && (s.x < g.z[0] + 4 || s.x > g.z[2] - 4 || s.y < g.z[1] + 4 || s.y > g.z[3] - 4)) { tx = (g.z[0] + g.z[2]) / 2; ty = (g.z[1] + g.z[3]) / 2; } // perto da borda: volta para o meio
   // malandragem: os mais atrevidos escolhem uma cobra por perto e passam na frente dela para fechar o caminho
   const bk = BOTK[S.set.bots] || BOTK.normal, mean = [0.5, 1, 1.5][g.speed] * (s.agg || 0) * bk.mean * (g.net || g.royale ? 1 : 0.35 + 0.95 * clamp((g.maxLen - 5) / 45, 0, 1)); // começam calmos e esquentam conforme você cresce
-  const tight = g.fit || !!(g.walls && g.walls.length);
   if (s.boss) { // o chefão persegue quem joga e, de tempos em tempos, dá uma investida
     const P = g.snakes[0];
     if (P.alive && (P.x - s.x) ** 2 + (P.y - s.y) ** 2 < 900) { s.prey = P.id; s.huntUntil = g.time + 500; }
@@ -4101,7 +4102,7 @@ function fKill(g, s) {
     s.respawn = g.royale ? 1e15 : g.time + 3000; s.outT = g.time; g.combo = 1; releaseInputs(); Hap.buzz(80);
     const k = g.snakes.find(o => o.id === s.killer);
     if (k && k !== s) { k.sc = (k.sc || 0) + 100; k.k = (k.k || 0) + 1; }
-    toast((k && k !== s ? 'Você bateu na ' + k.name + '. ' : s.dies === 'zona' ? 'A zona te pegou. ' : 'Você bateu. ') + (g.royale ? 'Agora é torcer até o fim da partida.' : 'Voltando em 3 segundos...'), 'clock');
+    toast((k && k !== s ? 'Você bateu ' + (k.net ? 'em ' : 'na ') + k.name + '. ' : s.dies === 'zona' ? 'A zona te pegou. ' : 'Você bateu. ') + (g.royale ? 'Agora é torcer até o fim da partida.' : 'Voltando em 3 segundos...'), 'clock');
   } else if (g.duel) { // Duelo: quem bate perde; os dois no mesmo instante, empate
     g.losers.push(s.id); s.why = s.dies; g.hit = { x: s.x, y: s.y }; endGame(g, 'duelo');
   } else {
