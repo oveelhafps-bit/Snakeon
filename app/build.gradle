@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' }
+
+// a chave de envio fica fora do projeto: o caminho e a senha vêm do arquivo apontado por SNAKEON_CHAVE
+def chave = new Properties()
+def arqChave = System.getenv('SNAKEON_CHAVE')
+if (arqChave && file(arqChave).exists()) file(arqChave).withInputStream { chave.load(it) }
+
+android {
+    namespace 'com.oveelhagod.snakeon'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.oveelhagod.snakeon'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'boolean', 'TESTE', 'false'
+        buildConfigField 'String', 'NOVA', '"https://oveelhafps-bit.github.io/Snakeon/app.html"' // de onde vem a versão nova do jogo
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        envio {
+            if (chave.arquivo) { storeFile file(chave.arquivo); storePassword chave.senha; keyAlias chave.nome; keyPassword chave.senha }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (chave.arquivo) signingConfig signingConfigs.envio
+        }
+        // igual ao de verdade, mas deixa inspecionar a página por dentro: serve só para testar
+        inspecao {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+            buildConfigField 'boolean', 'TESTE', 'true'
+            buildConfigField 'String', 'NOVA', '"http://10.0.2.2:8123/Snakeon/app.html"' // servidor no computador de quem testa
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'woff2' }
+    lint { abortOnError true; checkReleaseBuilds true; warningsAsErrors false }
+}
+
+dependencies {
+    implementation 'com.android.billingclient:billing:9.2.1'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22') // a biblioteca do Google traz duas versões do Kotlin; isto alinha
+}

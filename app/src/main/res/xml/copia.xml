@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- o progresso entra na cópia de segurança da conta Google; a cópia do jogo baixada do site, não -->
+<full-backup-content><exclude domain="file" path="jogo.html" /></full-backup-content>
