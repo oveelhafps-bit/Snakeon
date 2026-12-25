@@ -6,4 +6,6 @@ Jogo da cobrinha para celular e PC, com doze modos e partidas online com os amig
 - Jogar direto: https://oveelhafps-bit.github.io/Snakeon/jogar/
 - Instalador para Windows: `baixar/Snake.ON-Instalador.exe`
 
-`app.html` é a versão que o programa de Windows busca ao abrir para se atualizar sozinho.
+`app.html` é a versão que o programa de Windows e o aplicativo Android buscam para se atualizar sozinhos.
+
+Política de privacidade: https://oveelhafps-bit.github.io/Snakeon/privacidade/

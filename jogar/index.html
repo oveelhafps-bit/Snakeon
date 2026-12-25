@@ -113,6 +113,7 @@ body.onehand:not(.land) .backbar{display:block}
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
 <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4.5v4h4"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6.2" cy="12" r="2.7"/><circle cx="17.4" cy="5.6" r="2.7"/><circle cx="17.4" cy="18.4" r="2.7"/><path d="M8.6 10.6l6.4-3.6M8.6 13.4l6.4 3.6"/></symbol>
 <symbol id="i-fone" viewBox="0 0 24 24"><path d="M6.4 4.2h2.7l1.6 4.1-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.1 1.6v2.7a2.1 2.1 0 0 1-2.2 2.1A15.6 15.6 0 0 1 4.3 6.4a2.1 2.1 0 0 1 2.1-2.2z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
@@ -299,13 +300,14 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}.tags span{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.13)}
 .how{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:26px;background:var(--card);font-size:14.5px;color:var(--mut)}.how b{color:var(--ink)}
 #mitem canvas{width:100%;height:190px;display:block;border-radius:24px;margin-bottom:10px}
+.semvenda [data-venda]{display:none!important}
 </style>
 <section class="scr sub" id="shop" aria-label="Loja">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Loja</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
-  <div class="stabs" id="stabs" role="group" aria-label="Seções da loja"><button data-s="hot">Destaques</button><button data-s="sk">Skins</button><button data-s="tr">Efeitos</button><button data-s="th">Cenários</button></div>
+  <div class="stabs" id="stabs" role="group" aria-label="Seções da loja"><button data-s="hot">Destaques</button><button data-s="sk">Skins</button><button data-s="tr" data-venda>Efeitos</button><button data-s="th">Cenários</button></div>
   <div class="pane shopc">
     <div class="stab" data-s="hot">
-      <div class="hero" id="hero"></div>
+      <div class="hero" id="hero" data-venda></div>
       <div class="two2"><div>
         <div class="sech"><h3>Ofertas do dia <small id="offtime"></small></h3><p>Três itens com desconto em moedas. Trocam à meia-noite.</p></div>
         <div class="offers" id="offers"></div>
@@ -316,11 +318,11 @@ body.land:not(.lowh) #mascot{width:96px;height:96px}
       <div class="sech"><h3>Como funciona</h3></div>
       <div class="how">
         <span><b>Moedas:</b> você ganha jogando, cumprindo missões e subindo de nível. Compram skins comuns, cenários e o baú.</span>
-        <span><b>Itens premium:</b> skins raras, épicas e lendárias e os efeitos são pagos em reais. <span id="premst"></span></span>
+        <span data-venda><b>Itens premium:</b> skins raras, épicas e lendárias e os efeitos são pagos em reais. <span id="premst"></span></span>
         <span><b>Só visual:</b> nenhum item deixa a cobra mais forte ou mais rápida.</span>
-        <span><b>Trocou de aparelho?</b> Use o código do pedido para trazer sua compra de volta.</span>
+        <span data-venda id="payhow"><b>Trocou de aparelho?</b> Use o código do pedido para trazer sua compra de volta.</span>
       </div>
-      <button class="btn ghost" id="payrest">Restaurar compra</button>
+      <button class="btn ghost" id="payrest" data-venda>Restaurar compra</button>
     </div>
     <div class="stab" data-s="sk">
       <div id="premsk" class="stab on"></div>
@@ -470,7 +472,8 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <button class="btn ghost" id="bhelp2" style="width:100%;margin-top:4px"><svg class="i"><use href="#i-help"/></svg>Como jogar</button>
     <p class="note" id="cloudnote">Seu progresso fica salvo neste aparelho.</p>
     <button class="btn ghost danger" id="breset"><svg class="i"><use href="#i-trash"/></svg>Apagar progresso</button>
-    <div class="row col" style="margin-top:14px"><span class="lb">Desenvolvido por oveelhagod</span><a class="btn ghost" href="https://wa.me/5511982808208" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg class="i"><use href="#i-fone"/></svg>WhatsApp (11) 98280-8208</a></div>
+    <div class="row col" style="margin-top:14px"><span class="lb">Desenvolvido por oveelhagod</span><a class="btn ghost" href="https://wa.me/5511982808208" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg class="i"><use href="#i-fone"/></svg>WhatsApp (11) 98280-8208</a>
+      <a class="btn ghost" href="https://oveelhafps-bit.github.io/Snakeon/privacidade/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Política de privacidade</a></div>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
 </section>
@@ -682,6 +685,7 @@ body.land .items{max-height:calc(var(--sh,100vh) - 190px)}
 body.land .qs{margin-top:10px}
 body.playing .toast{padding:7px 12px;font-size:14px}
 body.playing #toasts,body.playing #dpad.on~#toasts{bottom:auto;top:calc(var(--sat) + 104px);width:min(calc(var(--sw,100vw) * .8),330px)}
+body.short:not(.land).playing:has(#hint.on) #toasts{top:calc(var(--sat) + 80px)}
 body.playing.land #toasts,body.playing.land #dpad.on~#toasts{top:calc(var(--sat) + 62px)}
 body.playing:has(.modal.on) #toasts{top:calc(var(--sat) + 8px)}
 .toast svg.i{color:#d48b00}
@@ -907,6 +911,9 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // cima, direita, baixo, esquer
 const OPP = d => (d + 2) % 4;
 const DANG = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// aplicativo Android: ponte com o celular (girar a tela, botão Voltar, compartilhar, compras pelo Google Play). No navegador e no PC ela não existe
+const APP = window.SnakeApp && typeof window.SnakeApp.pronto === 'function' ? window.SnakeApp : null;
+const appDo = (f, ...a) => { try { if (APP && typeof APP[f] === 'function') return APP[f](...a); } catch (e) { } };
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms))]);
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 function mixRgb(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
@@ -1252,6 +1259,12 @@ for (const o of [...SKINS, ...THEMES]) o.custo = o.price * COIN_X;
 const isPremium = (k, o) => k === 'sk' ? o.price > 100 && !o.lock && !o.custom : k === 'tr' ? o.price > 0 && !o.ch : false;
 const brlCents = (k, o) => k === 'sk' ? (o.price <= 200 ? 490 : o.price <= 300 ? 790 : 1290) : (o.price <= 100 ? 390 : o.price <= 200 ? 490 : o.price <= 300 ? 590 : 690);
 const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+// no aplicativo Android, item digital só pode ser vendido pelo Google Play: cada item pago é um produto cadastrado lá (skin_ouro, efeito_neve...).
+// PLAY.list recebe do celular os produtos que existem e o preço de cada um; o que não está à venda nem aparece na loja
+const PLAY = { list: {} };
+const playId = (k, o) => (k === 'sk' ? 'skin_' : 'efeito_') + o.id;
+const onSale = (k, o) => !APP || !!PLAY.list[playId(k, o)];
+const payPrice = (k, o) => APP ? String(PLAY.list[playId(k, o)] || '') : brl(brlCents(k, o));
 const TRAILS = [
   { id: 'none', name: 'Sem rastro', price: 0, cols: [] },
   { id: 'brilho', name: 'Brilho', price: 120, cols: ['#ffffff', '#fff3a6', '#ffe066'] },
@@ -1784,7 +1797,7 @@ function layout() {
 // Automática segue o formato da tela; Em pé e Deitada valem mesmo com o celular virado ou com a rotação travada.
 // Numa partida em grade já começada, o formato fica preso até ela acabar (o tabuleiro foi feito para ele).
 function autoLand() { return VW > VH * 1.2; }
-function wantLand() { const o = S.set.orient; return o === 'land' ? true : o === 'port' ? false : autoLand(); }
+function wantLand() { const o = APP ? 'auto' : S.set.orient; return o === 'land' ? true : o === 'port' ? false : autoLand(); }
 function readyState(g) { return g.state === 'ready' || (g.state === 'paused' && g.pausedFrom === 'ready'); }
 function gameLocked() { return !!(G && !G.free && typeof G.land === 'boolean' && !readyState(G)); }
 function devRot() { // desfaz o giro do sistema quando o celular está de lado e a pessoa quer o jogo em pé
@@ -2959,7 +2972,7 @@ function renderVisual() {
   for (const b of $$('#vtabs button')) b.setAttribute('aria-pressed', b.dataset.t === vtab);
   const inUse = '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Em uso</span>';
   $('#vgrid').innerHTML = vtab === 'trails'
-    ? TRAILS.map(t => {
+    ? TRAILS.filter(t => shown('tr', t)).map(t => {
       const own = S.trails.includes(t.id), eq = S.trail === t.id;
       const act = eq ? inUse : own ? `<button class="btn" data-tuse="${t.id}">Usar</button>`
         : t.ch ? `<span class="lk">${esc(chTxt(t))}</span>`
@@ -2967,7 +2980,7 @@ function renderVisual() {
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-tr="${t.id}" aria-hidden="true"></canvas><span class="nm">${esc(t.name)}</span>${act}</div>`;
     }).join('')
     : vtab === 'skins'
-    ? SKINS.map(sk => {
+    ? SKINS.filter(sk => shown('sk', sk)).map(sk => {
       const own = S.owned.includes(sk.id), eq = S.skin === sk.id;
       const edit = sk.custom ? '<button class="btn ghost" data-skedit="1" style="margin-top:6px">Editar</button>' : '';
       const act = (eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
@@ -2996,7 +3009,8 @@ function giveIt(x) {
   else if (x.k === 'tr') { if (!S.trails.includes(x.o.id)) S.trails.push(x.o.id); S.trail = x.o.id; }
   else { if (!S.themes.includes(x.o.id)) S.themes.push(x.o.id); S.theme = x.o.id; boardKey = ''; drawHouse(); }
 }
-function payBtn(k, o) { return `<button class="btn pay" data-pay="${k}:${o.id}">${brl(brlCents(k, o))}</button>`; }
+function payBtn(k, o) { return `<button class="btn pay" data-pay="${k}:${o.id}">${esc(payPrice(k, o))}</button>`; }
+const shown = (k, o) => !isPremium(k, o) || onSale(k, o) || hasIt({ k, o }); // no aplicativo, item pago sem produto no Google Play não aparece
 function coinPool() { // o que dá para ganhar com moedas e ainda não é seu: skins comuns e cenários
   return SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k) && !S.owned.includes(k.id)).map(o => ({ k: 'sk', o }))
     .concat(THEMES.filter(t => t.price > 0 && !S.themes.includes(t.id)).map(o => ({ k: 'th', o })));
@@ -3041,16 +3055,17 @@ function shopTab(t) {
 }
 function renderShop() {
   updateCoins(); buildSprites(L.cell);
-  const prem = SKINS.filter(k => isPremium('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
-  $('#premst').textContent = PAY_URL ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
+  const prem = SKINS.filter(k => isPremium('sk', k) && shown('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
+  $('#premst').textContent = APP ? 'A cobrança é feita pelo Google Play.' : PAY_URL ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
+  const semVenda = APP && !Object.keys(PLAY.list).length; document.body.classList.toggle('semvenda', !!semVenda); if (semVenda && stabNow === 'tr') stabNow = 'hot';
   const RT = { 3: ['Lendárias', 'As mais chamativas do jogo, com luz ou brilho próprio.'], 2: ['Épicas', 'Metais, estrelas e pixels.'], 1: ['Raras', 'Cores fortes e estampas especiais.'] };
-  $('#premsk').innerHTML = [3, 2, 1].map(r => `<div class="sech"><h3>${RT[r][0]}</h3><p>${RT[r][1]}</p></div><div class="grid${r > 2 ? ' lgrid' : ''}">${prem.filter(x => rarOf(x.o.price) === r).map(x => shopCard(x, 'pay')).join('')}</div>`).join('');
-  $('#premtr').innerHTML = TRAILS.filter(t => isPremium('tr', t)).sort((a, b) => b.price - a.price).map(o => shopCard({ k: 'tr', o }, 'pay')).join('');
+  $('#premsk').innerHTML = [3, 2, 1].filter(r => prem.some(x => rarOf(x.o.price) === r)).map(r => `<div class="sech"><h3>${RT[r][0]}</h3><p>${RT[r][1]}</p></div><div class="grid${r > 2 ? ' lgrid' : ''}">${prem.filter(x => rarOf(x.o.price) === r).map(x => shopCard(x, 'pay')).join('')}</div>`).join('');
+  $('#premtr').innerHTML = TRAILS.filter(t => isPremium('tr', t) && shown('tr', t)).sort((a, b) => b.price - a.price).map(o => shopCard({ k: 'tr', o }, 'pay')).join('');
   $('#offers').innerHTML = todayOffers().map(x => shopCard(x, x.price, `<span class="old"><s>${fmt(x.o.custo)}</s> <b>−${Math.round(x.off * 100)}%</b></span>`)).join('');
   const now = new Date(), left = (24 - now.getHours()) * 60 - now.getMinutes();
   $('#offtime').textContent = 'novas em ' + Math.floor(left / 60) + 'h' + String(left % 60).padStart(2, '0');
-  const leg = prem.filter(x => rarOf(x.o.price) >= 2), mine = leg.filter(x => !hasIt(x)), hl = mine.length ? mine : leg, h = hl[Math.floor(Date.now() / 864e5) % hl.length]; // destaque muda a cada dia
-  $('#hero').innerHTML = `<canvas data-sk="${h.o.id}" aria-hidden="true"></canvas><div class="tx">${rarTag(h.o.price)}<b class="t">${esc(h.o.name)}</b><p>${esc(descOf(h))}</p>${shopAct(h, 'pay')}</div>`;
+  const leg0 = prem.filter(x => rarOf(x.o.price) >= 2), leg = leg0.length ? leg0 : prem, mine = leg.filter(x => !hasIt(x)), hl = mine.length ? mine : leg, h = hl[Math.floor(Date.now() / 864e5) % hl.length]; // destaque muda a cada dia
+  $('#hero').innerHTML = !h ? '' : `<canvas data-sk="${h.o.id}" aria-hidden="true"></canvas><div class="tx">${rarTag(h.o.price)}<b class="t">${esc(h.o.name)}</b><p>${esc(descOf(h))}</p>${shopAct(h, 'pay')}</div>`;
   const pool = coinPool(), cb = $('#chestbuy');
   cb.innerHTML = pool.length ? `<i class="coin s"></i>${CHEST_PRICE}` : 'Você já tem tudo!'; cb.disabled = !pool.length; cb.toggleAttribute('data-short', S.coins < CHEST_PRICE);
   $('#shopth').innerHTML = THEMES.filter(t => t.price > 0).map(o => shopCard({ k: 'th', o }, o.custo)).join('');
@@ -3094,6 +3109,7 @@ const payOk = () => !!PAY_URL && location.protocol === 'https:' && !/claude/.tes
 function info(t, x) { ask(t, x, 'Entendi', () => { }); }
 function payStart(code) {
   const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o)) return;
+  if (APP) { if (onSale(k, o)) { Snd.click(); appDo('comprar', playId(k, o)); } return; } // o Google Play mostra o preço e pede a confirmação
   const price = brl(brlCents(k, o)); Snd.click();
   if (!PAY_URL) { info('Loja em preparação', `${o.name} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
   if (!payOk()) { info('Compre pelo site', `Compras com dinheiro só pelo site do jogo: ${PAY_SITE}. Depois use "Restaurar compra" aqui com o código do pedido.`); return; }
@@ -3104,6 +3120,23 @@ function payStart(code) {
       S.pend = d.pedido; S.pendT = Date.now(); save(); location.href = d.url;
     } catch (e) { toast('Não deu para abrir o pagamento agora. Tente de novo.', 'x'); }
   });
+}
+/* recados do Google Play (aplicativo Android) */
+const playItem = id => { const m = /^(skin|efeito)_([a-z0-9]+)$/.exec(String(id)); if (!m) return null; const k = m[1] === 'skin' ? 'sk' : 'tr', o = (k === 'sk' ? SKINS : TRAILS).find(x => x.id === m[2]); return o && isPremium(k, o) ? { k, o } : null; };
+const playAll = () => SKINS.filter(o => isPremium('sk', o)).map(o => playId('sk', o)).concat(TRAILS.filter(o => isPremium('tr', o)).map(o => playId('tr', o)));
+function playMsg(e) {
+  if (!e || typeof e !== 'object') return;
+  const redo = () => { if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); };
+  if (e.t === 'produtos') { const l = {}; for (const id in e.lista || {}) if (playItem(id)) l[id] = e.lista[id]; PLAY.list = l; redo(); }
+  else if (e.t === 'seu') { // novo: acabou de comprar. Senão é compra antiga voltando com a conta Google (aparelho novo, jogo reinstalado)
+    let n = 0, ult = null;
+    for (const id of e.ids || []) { const x = playItem(id); if (!x || hasIt(x)) continue; n++; ult = x; if (e.novo) giveIt(x); else (x.k === 'sk' ? S.owned : S.trails).push(x.o.id); }
+    if (n) { save(); checkAch(); redo(); }
+    if (e.novo && ult) showPrize(ult, 'Compra confirmada! Já está em uso. Ela fica na sua conta Google e volta sozinha se você trocar de aparelho.', 'Obrigado!');
+    else if (e.pedido) toast(n ? 'Compras restauradas!' : (e.ids || []).length ? 'Suas compras já estão aqui.' : 'Nenhuma compra nesta conta Google.', 'check');
+  }
+  else if (e.t === 'pendente') toast('Pagamento em análise. O item chega assim que o Google Play confirmar.', 'clock');
+  else if (e.t === 'erro') toast(e.net ? 'Sem conexão com o Google Play. Tente de novo.' : 'Não deu para comprar agora. Tente de novo.', 'x');
 }
 async function payCheck(code, quiet) {
   code = String(code || '').trim().toLowerCase();
@@ -3265,14 +3298,14 @@ function renderSettings() {
   for (const b of $$('#joyfix button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!S.set.joyfix);
   $('#joyfixnote').textContent = S.set.joyfix ? 'O joystick fica parado no canto esquerdo da tela; é só arrastar a bolinha. Em Mudar lugar e tamanho, dá para colocá-lo onde quiser.' : 'O joystick aparece onde você encostar o dedo.';
   $('#bjedit').hidden = !S.set.joyfix;
-  $('#osidebox').hidden = S.set.orient !== 'land';
+  $('#osidebox').hidden = !!APP || S.set.orient !== 'land';
   for (const [id, key] of [['sens', 'sens'], ['fctl', 'fctl'], ['hand', 'hand'], ['orient', 'orient'], ['oside', 'oside'], ['jsens', 'jsens'], ['bots', 'bots']]) for (const b of $$('#' + id + ' button')) b.setAttribute('aria-pressed', b.dataset.v === S.set[key]);
   $('#t-onehand').setAttribute('aria-pressed', !!S.set.onehand);
   $('#t-bigboard').setAttribute('aria-pressed', !!S.set.bigboard);
   $('#t-qturn').setAttribute('aria-pressed', !!S.set.qturn); $('#t-edget').setAttribute('aria-pressed', !!S.set.edget); $('#t-eco').setAttribute('aria-pressed', !!S.set.eco); $('#t-cb').setAttribute('aria-pressed', !!S.set.cb);
   $('#vsfx').value = Math.round(S.set.vsfx * 100); $('#vmus').value = Math.round(S.set.vmus * 100);
   $('#fctlnote').textContent = S.set.fctl === 'follow' ? 'A cobra vai na direção do seu dedo. Toque duas vezes e segure para o turbo.' : 'Arraste para virar. Empurre até o anel de fora para o turbo.';
-  $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.';
+  $('#cloudnote').textContent = Cloud.ready && Cloud.loaded && Cloud.canWrite ? 'Seu progresso fica salvo na sua conta e neste aparelho.' : 'Seu progresso fica salvo neste aparelho.' + (APP ? ' Versão do aplicativo: ' + (appDo('versao') || '1') + '.' : '');
 }
 function syncQuick() { for (const k of ['sfx', 'music', 'vib']) $('#q-' + k).setAttribute('aria-pressed', !!S.set[k]); }
 // código de progresso: o salvamento inteiro (menos os ajustes do aparelho), comprimido quando o navegador sabe
@@ -3341,7 +3374,7 @@ function buildUI() {
   $('#stabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Snd.click(); shopTab(b.dataset.s); $('#shop .pane').scrollTop = 0; } });
   $('#mitem').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeModal('mitem'); if (b.dataset.pay) payStart(b.dataset.pay); else if (b.dataset.sbuy) shopBuy(b.dataset.sbuy); else { Snd.click(); if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); giveIt({ k, o: byKind(k, id) }); save(); renderShop(); toast('Em uso!', 'check'); } } });
   $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay],button[data-look]'); if (!b) return; if (b.dataset.look) { Snd.click(); openItem(b.dataset.look); return; } if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
-  $('#payrest').addEventListener('click', () => { Snd.click(); $('#rscode').value = ''; openModal('mrest'); });
+  $('#payrest').addEventListener('click', () => { Snd.click(); if (APP) { appDo('restaurar'); return; } $('#rscode').value = ''; openModal('mrest'); });
   $('#rsok').addEventListener('click', async () => { Snd.click(); const ok = await payCheck($('#rscode').value); if (ok) closeModal('mrest'); });
   $('#chestbuy').addEventListener('click', openChest);
   for (const b of $$('#vtabs button')) b.addEventListener('click', () => { vtab = b.dataset.t; Snd.click(); renderVisual(); });
@@ -3358,7 +3391,7 @@ function buildUI() {
   $('#t-qturn').addEventListener('click', () => toggleSet('qturn'));
   $('#prcopy').addEventListener('click', async () => {
     Snd.click(); const code = await progCode();
-    try { await navigator.clipboard.writeText(code); toast('Código copiado! Cole no outro aparelho em Ajustes, Trazer código.', 'check'); }
+    try { if (!appDo('copiar', code)) await navigator.clipboard.writeText(code); toast('Código copiado! Cole no outro aparelho em Ajustes, Trazer código.', 'check'); }
     catch (e) { $('#prcode').value = code; $('#prmsg').textContent = 'Não deu para copiar sozinho: selecione o texto acima e copie.'; openModal('mprog'); }
   });
   $('#prpaste').addEventListener('click', () => { Snd.click(); $('#prcode').value = ''; $('#prmsg').textContent = ''; openModal('mprog'); });
@@ -4406,7 +4439,14 @@ function netLib() {
     s.onload = () => res(); s.onerror = () => { NET.lib = null; rej(new Error('lib')); }; document.head.appendChild(s);
   }));
 }
-function netNick() { return (String(S.nick || '').trim() || 'Jogador').slice(0, 12); }
+// apelidos que os outros veem: sem sinais do HTML e sem palavrão (a lista fica embaralhada para o código não ter palavrões soltos)
+const NOME_RUIM = (r => [new RegExp(r('pnenyu|ohprgn|ohprgvau|cbeen|chgnev|chgvaun|cebfgvghg|zreqn|obfgn|sbqn|sbqre|sbqvq|sbqnfr|cvebpn|kbkbgn|krerpn|chaurg|obdhrg|rfghce|anmvf|uvgyre|crqbsvy|neebzonq|intnohaq|phmnb|phmvau|phmhq|ivnqvau|obvbyn|onvgbyn|genirpb|ergneqnq|fvevevp|fhvpvq|shpx|ovgpu|avttre|avttn|juber|snttbg|cbea|cravf|intvan')), new RegExp('(^|[^a-z])(' + r('ph|chgn|chgnf|chgb|ivnqb|ivnqbf|sqc|ifs|cdc|igap|gzap|xey|pey|kbgn|inqvn|frkb|frk|fuvg|phag|encr|fyhg|nany') + ')([^a-z]|$)')])(t => t.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)));
+function nomeLimpo(v, vazio) {
+  const n = String(v == null ? '' : v).replace(/[<>&"']/g, '').trim().slice(0, 12), T = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
+  const a = n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(.)\1{2,}/g, '$1$1'), b = a.replace(/[013457@$!]/g, c => T[c]), so = b.replace(/[^a-z]/g, '');
+  return n && ![a, b, so].some(t => NOME_RUIM[0].test(t)) && ![a, b].some(t => NOME_RUIM[1].test(t)) ? n : vazio || 'Jogador';
+}
+function netNick() { return nomeLimpo(S.nick); }
 function netMsg(t, bad) { const e = $('#netmsg'); e.textContent = t || ''; e.classList.toggle('bad', !!bad); }
 function netBusy(on) { NET.busy = on; for (const b of $$('#mnet .btn')) b.disabled = on; }
 function netOk() { return !window.claude && !!window.RTCPeerConnection; }
@@ -4418,7 +4458,7 @@ function openNet(inv) { // inv: veio por convite, então só mostra o que serve 
   $('#netform').hidden = !ok; $('#netoff').hidden = ok;
   netMsg(''); netBusy(false); openModal('mnet'); if (inv && ok) setTimeout(() => $('#netjoin').focus({ preventScroll: true }), 90);
 }
-function netSaveNick() { const v = $('#netnick').value.trim().slice(0, 12); if (v && v !== S.nick) { S.nick = v; save(); } }
+function netSaveNick() { const v = $('#netnick').value.trim().slice(0, 12); if (v && v !== S.nick) { S.nick = v; save(); } if (v && nomeLimpo(v) === 'Jogador' && v !== 'Jogador') toast('Para os outros, seu apelido aparece como Jogador.', 'x'); }
 function netClose() {
   const p = NET.peer;
   if (NET.role === 'host') netAll({ t: 'bye' });
@@ -4504,7 +4544,7 @@ function netAccept(c) {
         if (s0) { s0.net = c.peer; NET.conns.set(c.peer, { c, id: o.id, last: now, rid }); try { o.c.close(); } catch (x) { } hello(o.id); return; }
       }
       if (netHumans(g) >= NET_MAX - 1) { try { c.send({ t: 'full' }); } catch (x) { } return; }
-      const id = 1 + Math.max(...g.snakes.map(o => o.id)), nm = String(m.nick || 'Amigo').replace(/[<>&"']/g, '').slice(0, 12) || 'Amigo';
+      const id = 1 + Math.max(...g.snakes.map(o => o.id)), nm = nomeLimpo(m.nick, 'Amigo');
       const s = fSnake(id, true, nm, SKINS.some(k => k.id === m.skin) ? m.skin : 'coral');
       s.net = c.peer; s.agg = 0; s.sc = Math.max(0, Math.min(1e6, m.sc | 0)); s.k = 0; s.nb = false;
       if (g.teams) { const n1 = g.snakes.filter(o => o.team === 1).length, n2 = g.snakes.filter(o => o.team === 2).length; s.team = n1 <= n2 ? 1 : 2; s.skin0 = s.skin; s.skin = TEAM_SKIN[s.team]; }
@@ -4656,10 +4696,10 @@ function netApply(m, rg) { // rg: jogo do replay, que usa o mesmo formato de qua
   for (const a of m.sn) {
     const mine = a[0] === myId;
     let s = mine ? me0 : old.get(a[0]);
-    if (!s || (mine !== (s === me0))) { s = fSnake(a[0], true, a[1], a[2]); fPlace(s, a[4], a[5], a[6], 2); }
+    if (!s || (mine !== (s === me0))) { s = fSnake(a[0], true, rep ? a[1] : nomeLimpo(a[1]), a[2]); fPlace(s, a[4], a[5], a[6], 2); }
     const was = s.alive, l0 = s.len, hx0 = s.x, hy0 = s.y, had = s.pts.length > 4;
     s.id = a[0]; s.skin = SKINS.some(k => k.id === a[2]) ? a[2] : 'coral'; s.alive = !!a[3];
-    if (!mine) { s.name = String(a[1]).slice(0, 12); s.tgt = a[7]; s.boost = !!a[9]; } else if (rep) { s.tgt = a[7]; s.boost = !!a[9]; }
+    if (!mine) { if (a[1] !== s.nm0) { s.nm0 = a[1]; s.name = rep ? String(a[1]).slice(0, 12) : nomeLimpo(a[1]); } s.tgt = a[7]; s.boost = !!a[9]; } else if (rep) { s.tgt = a[7]; s.boost = !!a[9]; }
     s.x = a[4]; s.y = a[5]; s.ang = a[6]; s.len = a[8]; s.ghost = a[10] ? 500 : 0; s.sc = a[12] || 0;
     if (a[13]) { s.emo = a[13]; s.emoT = g.time + 400; }
     const p = a[11];
@@ -4795,7 +4835,7 @@ function netMatchTick(g) {
 function netPodium(rows, kind, team) {
   const g = G; if (!g || !g.net) return;
   const myId = kind === 3 ? -team : g.snakes[0].id, pos = rows.findIndex(r => r[2] === myId) + 1, prize = kind === 3 ? (pos === 1 ? 40 : 0) : [0, 60, 40, 20][pos] || 0;
-  $('#podlist').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod p${i + 1}${r[2] === myId ? ' me' : ''}"><b>${i + 1}º</b><span>${esc(String(r[0]))}</span><i>${kind === 2 ? (i === 0 ? 'Venceu' : '') : fmt(r[1]) + ' pts'}</i></div>`).join('');
+  $('#podlist').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod p${i + 1}${r[2] === myId ? ' me' : ''}"><b>${i + 1}º</b><span>${esc(kind === 3 ? String(r[0]) : nomeLimpo(r[0]))}</span><i>${kind === 2 ? (i === 0 ? 'Venceu' : '') : fmt(r[1]) + ' pts'}</i></div>`).join('');
   $('#podme').textContent = kind === 3 ? (pos === 1 ? 'Seu time venceu!' : 'Seu time perdeu. Na próxima!') + (prize ? ` Prêmio: ${prize} moedas.` : '') : pos ? `Você ficou em ${pos}º de ${rows.length}.` + (prize ? ` Prêmio: ${prize} moedas.` : '') : '';
   if (prize) { S.coins += prize; }
   if (pos === 1) { S.stats.podium = num(S.stats.podium) + 1; checkUnlocks(); }
@@ -4810,7 +4850,7 @@ function netEmo(i) {
   if (g.net === 'client') { try { NET.conn && NET.conn.send({ t: 'emo', e: i }); } catch (e) { } }
 }
 // convite: no site usa o próprio endereço; no programa de PC (127.0.0.1) e dentro do Claude, manda sempre para o jogo no site
-function netLink() { return (location.protocol === 'https:' && !/claude/.test(location.hostname) ? location.origin + location.pathname : PAY_SITE) + '#sala-' + NET.code; }
+function netLink() { return (!APP && location.protocol === 'https:' && !/claude/.test(location.hostname) ? location.origin + location.pathname : PAY_SITE) + '#sala-' + NET.code; }
 function netFromLink() { // convite: o endereço termina em #sala-CÓDIGO
   const m = /^#sala-([A-Za-z0-9]{5})$/.exec(location.hash || ''); if (!m || !netOk()) return false;
   S.mode = 'online'; openNet(true); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
@@ -4834,7 +4874,7 @@ function buildNet() {
   $('#netcode').addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(); });
   $('#roomback').onclick = () => { Snd.click(); closeModal('mroom'); };
   $('#roomleave').onclick = () => { Snd.click(); netLeave(); };
-  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Snake.ON! Toque no link: ' + netLink() + ' (código ' + NET.code + ')'; try { navigator.clipboard.writeText(t).then(() => toast('Convite copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
+  $('#roomcopy').onclick = () => { Snd.click(); const t = 'Entre na minha sala do Snake.ON! Toque no link: ' + netLink() + ' (código ' + NET.code + ')'; if (APP) { appDo('compartilhar', t); return; } try { navigator.clipboard.writeText(t).then(() => toast('Convite copiado!', 'check'), () => toast('Código: ' + NET.code, 'check')); } catch (e) { toast('Código: ' + NET.code, 'check'); } };
 }
 
 /* ---------- fluxo da partida ---------- */
@@ -5471,6 +5511,7 @@ $('#oagain').onclick = () => {
 };
 $('#omenu').onclick = () => { Snd.click(); toMenu(); };
 $('#ocopy').onclick = async () => {
+  if (APP) { Snd.click(); appDo('compartilhar', ($('#ocopy').dataset.txt || '') + ' ' + PAY_SITE.replace(/jogar\/$/, '')); return; }
   try { await navigator.clipboard.writeText($('#ocopy').dataset.txt || ''); toast('Resultado copiado!', 'copy'); }
   catch (e) { toast('Não deu para copiar aqui.', 'copy'); }
 };
@@ -5504,7 +5545,7 @@ const FS = NAT ? {
   ok: () => true,
   enter() { return Promise.resolve().then(() => NAT.enter()).then(() => { NAT.on = true; return true; }, () => false); },
   exit() { return Promise.resolve().then(() => NAT.exit()).then(() => { NAT.on = false; }, () => { }); }
-} : {
+} : APP ? { el: () => null, ok: () => false, enter: () => Promise.resolve(false), exit: () => Promise.resolve() } : { // no aplicativo Android já é sempre tela cheia
   el: () => document.fullscreenElement || document.webkitFullscreenElement || null,
   ok: () => { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); },
   enter() { const d = document.documentElement; try { const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen(); return Promise.resolve(p).then(() => true, () => false); } catch (e) { return Promise.resolve(false); } },
@@ -5688,7 +5729,41 @@ function frame(T) {
     if (G) updateHud(dt);
     if (!G && screen === 'menu') drawMascot(T, dt);
   } catch (err) { console.error(err); }
+  if (APP) appSync();
   requestAnimationFrame(frame);
+}
+/* ---------- aplicativo Android ---------- */
+let appT = '', appOn = null;
+function appSync() { // avisa o celular do formato da tela e de quando há partida (tela acesa e borda livre do gesto de voltar)
+  const t = gameLocked() ? (G.land ? 'land' : 'port') : S.set.orient, on = !!(G && ['ready', 'countdown', 'play', 'dying', 'replay'].includes(G.state));
+  if (t !== appT) { appT = t; appDo('tela', t); }
+  if (on !== appOn) { appOn = on; appDo('jogando', on); }
+}
+// botão Voltar: fecha o que está por cima, pausa ou pergunta se quer sair. No menu, sem nada aberto, devolve false e o aplicativo vai para o fundo
+function goBack() {
+  if (JE) { closeStickEditor(); return true; }
+  const on = id => $('#' + id).classList.contains('on');
+  if (on('mask')) { closeModal('mask'); return true; }
+  if (on('mnet')) { $($('#netoff').hidden ? '#netcancel' : '#netoffok').click(); return true; }
+  if (on('mrev')) { $('#rvno').click(); return true; }
+  const m = $$('.modal.on').map(x => x.id).filter(id => id !== 'mpause' && id !== 'mover').pop();
+  if (m) { closeModal(m); return true; }
+  if (G) {
+    if (G.state === 'over') toMenu(); else if (G.state === 'replay') replayEnd(G); else if (G.state === 'paused' || G.net) $('#bquit').click(); else pauseGame();
+    return true;
+  }
+  if (screen !== 'menu') { showScreen('menu'); return true; }
+  return false;
+}
+function appStart() {
+  if (!APP) return;
+  document.body.classList.add('app');
+  window.__voltar = goBack; window.__loja = playMsg;
+  window.__margens = (t, r, b, l) => { const s = document.documentElement.style; s.setProperty('--sat', t + 'px'); s.setProperty('--sar', r + 'px'); s.setProperty('--sab', b + 'px'); s.setProperty('--sal', l + 'px'); onResize(); }; // recorte da câmera
+  const m = String(appDo('margens') || '').split(',').map(Number); if (m.length === 4 && m.every(isFinite)) window.__margens(...m);
+  for (const [q, t] of [['#ocopy', 'Enviar'], ['#roomcopy', 'Convidar']]) { const b = $(q); b.lastChild.textContent = t; b.querySelector('use').setAttribute('href', '#i-share'); }
+  $('#payrest').textContent = 'Restaurar compras'; $('#payhow').innerHTML = '<b>Trocou de aparelho?</b> Suas compras voltam sozinhas com a mesma conta Google.';
+  setTimeout(() => appDo('loja', JSON.stringify(playAll())), 1200);
 }
 // o site abre o jogo já num modo: jogar/?modo=fugitivo
 function modeFromLink() {
@@ -5708,7 +5783,7 @@ function boot(data) {
   loadLocal(); fixSave(); applyPrefs();
   S.mode = 'livre'; // o menu sempre abre no Livre 360°; na mesma sessão, fica no último modo jogado
   buildUI(); syncQuick();
-  resize();
+  appStart(); resize();
   startDemo(); layout();
   showScreen('menu');
   setTimeout(() => netFromLink() || modeFromLink(), 300); // abriu por um link de convite, ou o site mandou direto para um modo?
@@ -5724,6 +5799,7 @@ function boot(data) {
   requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sprKey = ''; if (!G && screen === 'menu') renderMenu(); });
   Cloud.init();
+  if (APP) requestAnimationFrame(() => requestAnimationFrame(() => appDo('pronto'))); // desenhou: o aplicativo sabe que esta versão abre
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => (G && !G.net && ['play', 'paused', 'countdown', 'ready'].includes(G.state) ? { g: serializeGame(G) } : {})); } catch (e) { }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
