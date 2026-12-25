@@ -20,9 +20,9 @@ def zap(i, txt):
     return f'<div class="zap"><p class="v" id="{i}">{E(txt)}</p><div class="bt"><button type="button" data-c="{i}">Copiar</button><a data-z="{i}" href="https://wa.me/" target="_blank" rel="noopener">Abrir no WhatsApp</a></div></div>'
 
 ALT = [('Ícone', 'Cobrinha verde em forma de S com uma maçã na ponta da cauda, sobre fundo xadrez verde.'), ('Imagem de destaque', 'Nome Snake.ON entre duas cobras coloridas e frutas, num gramado xadrez.'),
- ('1-livre', 'Partida no modo Livre 360°: três cobras coloridas num gramado, joystick e ranking da partida.'), ('2-fugitivo', 'Modo Fugitivo: cobra azul foge de três caçadoras à noite, com o relógio marcando 1:05.'),
- ('3-online', 'Partida online com Léo, Duda e Rafa, com reações e o código da sala no alto.'), ('4-tesouro', 'Caça ao tesouro na praia: duas cobras disputam um baú.'),
- ('5-zona', 'Zona que fecha no fundo do mar: várias cobras grandes e o aviso de que restam 15.'), ('6-duelo', 'Duelo no mesmo celular, com um joystick em cima e outro embaixo.'),
+ ('1-livre', 'Partida no modo Livre 360°: cobras coloridas num gramado com pedras, joystick e ranking da partida.'), ('2-fugitivo', 'Modo Fugitivo: cobra azul foge de duas caçadoras à noite, entre pedras, com o relógio marcando 1:08.'),
+ ('3-online', 'Partida online com Léo, Duda e Rafa, com reações e o código da sala.'), ('4-tesouro', 'Caça ao tesouro na praia: duas cobras disputam um baú.'),
+ ('5-zona', 'Zona que fecha no fundo do mar: várias cobras grandes e o aviso de que restam 9.'), ('6-duelo', 'Duelo no mesmo celular, com um joystick em cima e outro embaixo.'),
  ('7-minha-cobra', 'Tela para criar a própria cobra, com cores para cabeça, rabo e contorno.'), ('8-classico', 'Modo clássico: cobra de quatro direções num fundo verde que lembra os celulares antigos.')]
 for k, v in ALT: assert len(v) <= 140, (k, len(v))
 
@@ -59,7 +59,7 @@ PASSOS = [
 <details class="extra"><summary>Descrições das imagens para quem não enxerga (opcional)</summary>{qa([(k, cp(v, 'descrição de ' + k)) for k, v in ALT])}</details>
 {fonte('9866151', 'tamanhos e regras das imagens')}'''),
  ('Veja o jogo num celular de verdade', '10 minutos, em Testar e lançar, Teste interno', f'''
-{ol(['Crie uma versão nova e aceite a assinatura do Google, que já vem marcada.', 'Envie o arquivo <b>snakeon-1.0.0.aab</b>.', 'Cole as notas da versão, que estão aqui embaixo.', 'Em Testadores, crie a lista <b>Amigos</b> com o Gmail de cada um.', 'Copie o link do teste, mande para um amigo só e peça para ele instalar.'])}
+{ol(['Crie uma versão nova e aceite a assinatura do Google, que já vem marcada.', 'Envie o arquivo <b>snakeon.aab</b>.', 'Cole as notas da versão, que estão aqui embaixo.', 'Em Testadores, crie a lista <b>Amigos</b> com o Gmail de cada um.', 'Copie o link do teste, mande para um amigo só e peça para ele instalar.'])}
 {campo('Notas da versão', NOTAS, True)}
 <p>Peça para ele conferir quatro coisas: o jogo abre, o som toca, o joystick responde e vocês dois conseguem jogar na mesma sala, ele no Android e você no iPhone. Se algo falhar, me mande o print.</p>
 <p>Esse teste não espera revisão, mas o primeiro link pode levar algumas horas para funcionar. Ele não conta para os 14 dias.</p>'''),
@@ -151,8 +151,8 @@ HTML = f'''<!DOCTYPE html>
 {CORPO}
 <main class="w">
 <h2>Arquivos que você vai usar</h2>
-<p>Os três estão na nossa conversa. No PC, entre em claude.ai com a sua conta e baixe de lá.</p>
-<ul class="arq"><li><b>snakeon-1.0.0.aab</b><span>O aplicativo. Entra no passo 7.</span></li><li><b>Snake.ON-imagens-play-store.zip</b><span>Ícone, banner e fotos. Entra no passo 6.</span></li><li><b>Snake.ON-chave-guardar.zip</b><span>A chave que prova que o aplicativo é seu. Não entra em passo nenhum: guarde em dois lugares seguros e não mande para ninguém.</span></li></ul>
+<p>Os três estão na nossa conversa. No PC, entre em claude.ai com a sua conta e baixe de lá. Se houver mais de um com o mesmo nome, use o mais novo.</p>
+<ul class="arq"><li><b>snakeon.aab</b><span>O aplicativo. Entra no passo 7.</span></li><li><b>Snake.ON-imagens-play-store.zip</b><span>Ícone, banner e fotos. Entra no passo 6.</span></li><li><b>Snake.ON-chave-guardar.zip</b><span>A chave que prova que o aplicativo é seu. Não entra em passo nenhum: guarde em dois lugares seguros e não mande para ninguém.</span></li></ul>
 <h2>Os dez passos</h2>
 <ol class="passos">{lis}</ol>
 <h2>Quando quiser vender skins</h2>

@@ -65,6 +65,7 @@ public final class MainActivity extends Activity {
 
     private FrameLayout raiz;
     private WebView web;
+    private View capa; // o ícone fica na tela até o jogo aparecer
     private Loja loja;
     private SharedPreferences guarda;
     private boolean pronto, procurou, jogando;
@@ -115,9 +116,21 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new Cliente(qualVersao()));
         web.addJavascriptInterface(new Ponte(), "SnakeApp");
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        capa = new View(this);
+        capa.setBackgroundResource(R.drawable.abertura);
+        capa.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        raiz.addView(capa, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        raiz.postDelayed(this::tiraCapa, 60000); // aconteça o que acontecer, ela não fica para sempre
         web.requestFocus();
         web.loadUrl(PAGINA);
         if (versaoWebView() < WEBVIEW_MINIMO) avisaWebView(false);
+    }
+
+    private void tiraCapa() {
+        View v = capa;
+        if (v == null) return;
+        capa = null;
+        v.animate().alpha(0f).setDuration(240).withEndAction(() -> { raiz.removeView(v); getWindow().setBackgroundDrawableResource(R.color.verde); }).start();
     }
 
     /* ---------- tela ---------- */
@@ -316,6 +329,9 @@ public final class MainActivity extends Activity {
             return null;
         }
 
+        @Override
+        public void onPageFinished(WebView v, String url) { raiz.postDelayed(MainActivity.this::tiraCapa, 12000); } // abriu e não avisou que está pronta: mostra mesmo assim
+
         private WebResourceResponse manda(String tipo, byte[] d) {
             Map<String, String> h = new HashMap<>();
             h.put("Access-Control-Allow-Origin", "*");
@@ -345,6 +361,7 @@ public final class MainActivity extends Activity {
                 pronto = true;
                 guarda.edit().putBoolean("abrindo", false).apply();
                 js("window.__margens&&__margens(" + margens + ")");
+                tiraCapa();
                 procuraNova();
             });
         }

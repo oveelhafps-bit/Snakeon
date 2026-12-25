@@ -1,9 +1,9 @@
 // junta as fotos do jogo com a frase de cada uma: 8 imagens de 1080 x 1920 para celular. Uma cobra só passa por trás de todas, da última para a primeira
-const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs'), D = '/home/claude/site/out/site/', FOTO = '/tmp/cap/';
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs'), D = '/home/claude/site/out/site/', FOTO = process.env.FOTO || '/tmp/cap2/';
 const u = (f, t) => `data:${t};base64,` + fs.readFileSync(f).toString('base64'), SAI = process.argv[2] || '/home/claude/play/loja/celular/';
 const L = [ // foto, cenário do fundo, frase em duas linhas
-  ['livre_14_2', 'jardim', 'Vire para', 'todo lado'], ['fug_18_3', 'noite', 'Fuja até o', 'relógio zerar'], ['onl_17_0', 'doce', 'Online com', 'os amigos'], ['bau_34_2', 'praia', 'Chegue antes', 'ao baú'],
-  ['zon_28_3', 'mar', 'A última', 'viva vence'], ['due_17_2', 'jardim', 'Duas pessoas,', 'um celular'], ['vis_criar', 'gelo', 'Monte a', 'sua cobra'], ['cl2_2_0', 'lcd', 'O clássico', 'está aqui']];
+  ['liv_16_2', 'jardim', 'Vire para', 'todo lado'], ['fug_12_2', 'noite', 'Fuja até o', 'relógio zerar'], ['onl_11_0', 'doce', 'Online com', 'os amigos'], ['bau_41_1', 'praia', 'Chegue antes', 'ao baú'],
+  ['zo3_24_0', 'mar', 'A última', 'viva vence'], ['due_12_2', 'jardim', 'Duas pessoas,', 'um celular'], ['vis_criar', 'gelo', 'Monte a', 'sua cobra'], ['cl2_14_2', 'lcd', 'O clássico', 'está aqui']];
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), p = await b.newPage(); p.on('pageerror', e => console.log('erro', e.message));
   await p.route(/fonts\./, r => r.abort()); await p.goto('file:///home/claude/cobra/dist/test.html'); await p.waitForTimeout(500);
@@ -33,5 +33,5 @@ const L = [ // foto, cenário do fundo, frase em duas linhas
   await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(900); fs.mkdirSync(SAI, { recursive: true });
   const N = ['1-livre', '2-fugitivo', '3-online', '4-tesouro', '5-zona', '6-duelo', '7-minha-cobra', '8-classico'];
   for (let i = 0; i < 8; i++) await q.screenshot({ path: `${SAI}${N[i]}.png`, clip: { x: i * 1080, y: 0, width: 1080, height: 1920 } });
-  await q.screenshot({ path: '/tmp/cap/tudo.jpg', type: 'jpeg', quality: 80 }); await b.close();
+  await q.screenshot({ path: '/tmp/cap2/tudo.jpg', type: 'jpeg', quality: 80 }); await b.close();
 })();

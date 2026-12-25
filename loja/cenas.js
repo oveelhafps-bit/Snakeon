@@ -16,7 +16,7 @@ const fonte = fs.readFileSync('/home/claude/site/out/site/fredoka.woff2');
   }, SEED);
   await p.goto('file:///home/claude/cobra/dist/test.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
   await p.addStyleTag({ content: '#toasts{display:none!important}' });
-  const info = await p.evaluate(([MODO, TEMA, SKIN, AQ]) => {
+  const info = await p.evaluate(([MODO, TEMA, SKIN, AQ, ZACC]) => {
     const T = __T, S = T.S(); S.theme = TEMA; if (!S.owned.includes(SKIN)) S.owned.push(SKIN); S.skin = SKIN; S.set.sfx = S.set.music = false; S.coins = 640; S.stats.fug = 2; S.best[MODO] = 4210; S.speed = 1; S.tut = true;
     for (let i = 0; i < 4; i++) __step(33);
     T.startGame(MODO); const g = T.G(); g.state = 'play'; if (g.intro !== undefined) g.intro = 1; document.querySelector('#hint').classList.remove('on'); const s = g.snakes[0];
@@ -41,12 +41,12 @@ const fonte = fs.readFileSync('/home/claude/site/out/site/fredoka.woff2');
       return 'play';
     };
     window.__perto = () => { const g = T.G(), s = g.snakes[0]; if (!g.free) return 0; const mx = innerWidth / 2 / T.L.cell, my = innerHeight / 2 / T.L.cell; let n = 0; for (const o of g.snakes) if (o !== s && o.alive) { let v = false; for (let i = 0; i < o.pts.length; i += 6) if (Math.abs(o.pts[i] - s.x) < mx * 0.9 && Math.abs(o.pts[i + 1] - s.y) < my * 0.8) { v = true; break; } if (v) n++; } return n; };
-    let r = 'play'; for (let i = 0; i < AQ && r === 'play'; i++) { r = __pilot(); __step(33.333); }
+    let r = 'play'; for (let i = 0; i < AQ && r === 'play'; i++) { r = __pilot(); __step(33.333); if (g.royale && ZACC) g.zt0 = (g.zt0 || 0) - ZACC; } // ZACC: adianta o relógio da zona, para a borda aparecer na foto
     if (MODO === 'tesouro' && r === 'play') { // o baú aparece perto, para a foto mostrar do que o modo trata
       const f = g.foods.find(f => f.t === 'chest'); if (f) for (const [d, da] of [[6, -0.5], [6, 0.5], [5, -0.9], [5, 0.9], [6, 0]]) { const x = s.x + Math.cos(s.ang + da) * d, y = s.y + Math.sin(s.ang + da) * d; if (x < 3 || y < 3 || x > g.cols - 3 || y > g.rows - 3 || Math.abs(x - s.x) > 4.2 || g.rocks.some(k => Math.hypot(k[0] - x, k[1] - y) < k[2] + 1.5) || g.lakes.some(k => Math.hypot(k[0] - x, k[1] - y) < k[2] + 0.5)) continue; f.x = x; f.y = y; break; }
     }
     return { r, len: Math.round(s.len || 0), perto: __perto(), t: Math.round(g.time / 1000) };
-  }, [MODO, TEMA, SKIN, AQ]);
+  }, [MODO, TEMA, SKIN, AQ, +process.env.ZACC || 0]);
   console.log(MODO, SEED, JSON.stringify(info)); await p.waitForTimeout(900); // o menu termina de sumir
   for (let i = 0; i < N; i++) {
     const r = await p.evaluate(k => { let r = 'play'; for (let i = 0; i < k && r === 'play'; i++) { r = __pilot(); __step(33.333); } const g = __T.G(); return [r, __perto(), g ? Math.round(g.snakes[0].len || 0) : 0, g ? Math.round(g.score) : 0]; }, PASSO || 20);

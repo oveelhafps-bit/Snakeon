@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- igual à abertura do Android 12 em diante: o ícone no meio do verde -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/verde" />
+    <item android:width="160dp" android:height="160dp" android:drawable="@mipmap/ic_launcher" android:gravity="center" />
+</layer-list>
