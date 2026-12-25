@@ -188,7 +188,7 @@ body.land .modes{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,
 body.land.lowh .mode p{font-size:13px;line-height:1.25;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.land.lowm .mode p{font-size:14px;line-height:1.3;-webkit-line-clamp:4}
 body.land.lowh .mode{gap:4px}body.land.lowh .mode b{font-size:19px;line-height:1.2}
 body.land.lowb .mode p{display:none}
-body.curta #menu .lvl{display:none}body.curta2 .tile{font-size:11px}body.curta2 #speed button{font-size:14px;padding:0 4px}
+body.curta #menu .lvl{display:none}body.curta .tile{font-size:11.5px}body.curta2 .tile,body.fina .tile{font-size:11px;letter-spacing:-.3px}body.curta2 .tiles{gap:4px}body.curta2 .tile{font-size:10.5px}body.fina #speed button{font-size:14px;padding:0 2px;white-space:nowrap}#menu .top>*{flex-shrink:0}body.curta2 #speed button{font-size:14px;padding:0 4px}
 /* tela larga e alta (PC, tablet): modo, velocidade e Jogar juntos no meio, e tudo maior */
 body.land:not(.lowh) #menu{grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto;row-gap:14px}
 body.land:not(.lowh) #menu .top{grid-area:1/1/2/3}
@@ -633,7 +633,7 @@ body.land #dpad [data-d="2"]{grid-area:3/2}
 #hint.mini{padding:12px 16px}body.duelgame #hint{padding:10px 14px;gap:5px}
 #hint.mini .tut{display:none}
 #hint.mini b{font-size:19px}
-body.lowb #hint.mini{padding:10px 14px;gap:6px}body.lowb #hint.mini b{font-size:17px}body.lowb #hint small{font-size:13.5px}body.lowb #hintm{font-size:13px}body.lowb #hint .tut{display:none}
+body.lowb #hint.mini{padding:10px 14px;gap:6px}body.lowb #hint.mini b{font-size:17px}body.lowb #hint small{font-size:13.5px}body.lowb #hintm{font-size:13px}body.lowb.fuggame #hintm{display:none}body.lowb #hint .tut{display:none}
 @media (max-width:340px),(max-height:340px){#hintm,body.duelgame #hints{display:none}#hint.mini b{font-size:17px}#hint small{font-size:13.5px}#hint{padding:10px 14px;gap:6px}}
 /* jogando, só o aviso mais novo aparece */
 body.playing .toast:not(:last-child){display:none}
@@ -1878,7 +1878,7 @@ function resize() {
   rs.setProperty('--st', ROTA ? 'rotate(' + ROTA + 'deg)' : 'translateZ(0)');
   bc.toggle('land', LAND); bc.toggle('rot', !!ROTA); bc.toggle('r90', ROTA === 90); bc.toggle('rm90', ROTA === -90);
   bc.toggle('framed', !ROTA && (W < VW - 2 || H < VH - 2));
-  bc.toggle('short', H < 700); bc.toggle('tiny', H < 600); const larga = LAND && W >= 1000 && H >= 600; bc.toggle('wide', larga); bc.toggle('lowh', H < 440 || (LAND && !larga && H < 640)); bc.toggle('lowm', LAND && !larga && H >= 440 && H < 640); bc.toggle('lowb', H < 380); bc.toggle('curta', LAND && W < 740); bc.toggle('curta2', LAND && W < 620); // celular deitado (até os maiores, com 440 de altura) usa o menu compacto
+  bc.toggle('short', H < 700); bc.toggle('tiny', H < (LAND ? 600 : W < 340 ? 690 : 636)); bc.toggle('fina', !LAND && W < 372); const larga = LAND && W >= 1000 && H >= 600; bc.toggle('wide', larga); bc.toggle('lowh', H < 440 || (LAND && !larga && H < 640)); bc.toggle('lowm', LAND && !larga && H >= 440 && H < 640); bc.toggle('lowb', H < 380); bc.toggle('curta', LAND && W < 740); bc.toggle('curta2', LAND && W < 620); // celular deitado (até os maiores, com 440 de altura) usa o menu compacto
   const mz = !larga ? 1 : H < 730 ? H / 730 : clamp(Math.min(W / 1366, H / 768), 1, 1.6); UZ = Math.max(1, mz); rs.setProperty('--z', mz.toFixed(3)); rs.setProperty('--shz', (H / mz).toFixed(1) + 'px'); rs.setProperty('--swz', (W / mz).toFixed(1) + 'px'); // janela baixa no notebook: o menu encolhe para caber if (UZ === 1 && Math.min(W, H) >= 600) UZ = 1.2; // telas grandes: ranking, mapinha e menu crescem junto
   DPR = Math.min(window.devicePixelRatio || 1, S.set.eco ? 1.5 : [3, 2, 1.5][PERFQ]);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
@@ -1895,6 +1895,7 @@ function resize() {
     else if (G.state === 'play' || G.state === 'countdown') pauseGame();
   }
   if (G && $('#hint').classList.contains('on')) placeHint();
+  if (!G) cabeTopo();
 }
 
 function drawHouse() {
@@ -2914,7 +2915,8 @@ function showScreen(id) {
 /* nível: cada partida dá experiência; subir de nível dá moedas */
 function lvlInfo(xp) { let l = 1, need = 120; xp = Math.max(0, xp | 0); while (xp >= need) { xp -= need; l++; need = Math.round(120 * Math.pow(l, 1.25)); } return { l, cur: xp, need }; }
 function addXp(n) { const a = lvlInfo(S.xp).l; S.xp = (S.xp | 0) + Math.max(0, Math.round(n)); const b = lvlInfo(S.xp).l; let coins = 0; for (let l = a + 1; l <= b; l++) coins += 30 + l * 5; if (coins) { S.coins += coins; setTimeout(() => { toast(`Nível ${b}! +${coins} moedas`, 'crown'); Snd.ach(); }, 900); } return coins; }
-function updateCoins() { const lv = lvlInfo(S.xp); $('#mlvn').textContent = 'Nv. ' + lv.l; $('#mlvb').style.width = Math.round(lv.cur / lv.need * 100) + '%'; $('#mcoins').textContent = fmt(S.coins); for (const e of $$('.ccount')) e.textContent = fmt(S.coins); }
+function cabeTopo() { const t = $('#menu .top'), n = t && t.querySelector('.lvl'); if (!n) return; n.hidden = false; n.hidden = t.scrollWidth > t.clientWidth + 1; } // muitas moedas numa tela estreita: o nível dá lugar a elas
+function updateCoins() { const lv = lvlInfo(S.xp); $('#mlvn').textContent = 'Nv. ' + lv.l; $('#mlvb').style.width = Math.round(lv.cur / lv.need * 100) + '%'; $('#mcoins').textContent = fmt(S.coins); for (const e of $$('.ccount')) e.textContent = fmt(S.coins); if (screen === 'menu') cabeTopo(); }
 function toast(msg, icon) {
   const box = $('#toasts'), el = document.createElement('div');
   el.className = 'toast';
@@ -4556,7 +4558,7 @@ function renderFree(g, T, dt) {
       if (me.y < 3.5 && sa < -0.2) mark(me.x, FH, 1 - me.y / 3.5); else if (me.y > FH - 3.5 && sa > 0.2) mark(me.x, 0, 1 - (FH - me.y) / 3.5);
     }
   }
-  if (!g.fit && !hintSmall(g)) { if (!(g.state === 'ready' && LAND && H < 440)) drawMinimap(g); drawLiveRank(g); } // deitado em tela baixa, o cartão de começo ocupa o canto do mapinha
+  if (!g.fit && !hintSmall(g)) { if (!(g.state === 'ready' && LAND && (H < 440 || (H < 640 && stickOn() && SK.cx > W / 2)))) drawMinimap(g); drawLiveRank(g); } // deitado em tela baixa, o cartão de começo ocupa o canto do mapinha
   ctx.restore();
   ctx.restore();
 }
@@ -5126,7 +5128,7 @@ function startGame(modeId) {
   }
   showHint(true);
 }
-const MAPA = { Labirinto: 'Labirinto: desvie dos muros e use os portais', Lagoa: 'Lagoa: a água deixa a cobra devagar', Portais: 'Portais: entre num e saia no par dele', Pedreira: 'Pedreira: cuidado com as pedras' };
+const MAPA = { Labirinto: 'Labirinto: cuidado com os muros', Lagoa: 'Lagoa: a água deixa a cobra lenta', Portais: 'Portais: saia no da mesma cor', Pedreira: 'Pedreira: cuidado com as pedras' };
 function showHint(on) {
   if (on) {
     $('#hintm').textContent = G && G.free && MAPA[G.map] || ''; // o mapa sorteado aparece aqui, e não num recado por cima do ranking
@@ -5152,9 +5154,10 @@ function placeHint() { // deitado, a dica vai para o lado do tabuleiro com mais 
   if (G && G.free && G.fit) { h.style.maxWidth = Math.round(Math.min(300, L.bw - 24)) + 'px'; h.style.left = Math.round(L.bx + L.bw / 2) + 'px'; h.style.top = Math.round(L.by + Math.max(L.bh * (LAND ? 0.24 : 0.3), h.offsetHeight / 2 + 10)) + 'px'; return; } // Arena: o tabuleiro inteiro aparece, e a dica fica na parte de cima dele
   if (G && G.free) { // mapa em tela cheia: dica pequena, longe do ranking, do joystick e da cobra
     const top = (L.top || 60) + (hintSmall(G) ? (G.fug ? -6 : 30) : (24 + 19 * Math.min(5, G.snakes.length)) * UZ + 3);
-    h.style.maxWidth = Math.min(300, LAND ? W / 2 - 50 : W - 40) + 'px';
+    const pod = LAND && G.fug && H < 640 && !$('#pwbar').classList.contains('lft') ? 66 : 0, naDir = LAND && stickOn() && SK.cx > W / 2; // pod: lugar dos botões de poder; naDir: joystick na direita, a dica fica por cima dele
+    h.style.maxWidth = Math.min(300, LAND ? W / 2 - 50 - (pod ? SA.r + pod : 0) : W - 40) + 'px';
     const hh = h.offsetHeight / 2, hw = h.offsetWidth / 2;
-    if (LAND) { h.style.left = Math.round(Math.min(Math.max(W * 0.72, W / 2 + 34 + hw), W - SA.r - 12 - hw)) + 'px'; h.style.top = Math.round(Math.max(H * 0.5, Math.min(SA.t + (H < 340 ? 58 : 106) + hh, H - 8 - hh))) + 'px'; } // sobra lugar em cima para um recado
+    if (LAND) { h.style.left = Math.round(Math.min(Math.max(W * 0.72, W / 2 + 34 + hw), W - SA.r - 12 - hw - pod)) + 'px'; h.style.top = Math.round(naDir ? SA.t + 58 + hh : Math.max(H * 0.5, Math.min(SA.t + (H < 340 ? 58 : 106) + hh, H - 8 - hh))) + 'px'; } // sobra lugar em cima para um recado
     else { h.style.left = Math.round(W / 2) + 'px'; h.style.top = Math.round(hintSmall(G) ? Math.min(top + 14 + hh, Math.max((L.top || 60) + 6 + hh, H * 0.5 - 30 - hh)) : Math.min(Math.max(top + 14 + hh, H * 0.36), H * 0.5 - 28 - hh)) + 'px'; } // logo abaixo do ranking, sem encostar na cobra
     return;
   }
