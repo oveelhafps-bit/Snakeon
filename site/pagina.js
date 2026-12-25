@@ -60,7 +60,7 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
   const PC = 8;
   const corner = i => { if (i <= 0 || i >= n - 1) return false; const ax = P.x[i] - P.x[i - 1], ay = P.y[i] - P.y[i - 1], bx = P.x[i + 1] - P.x[i], by = P.y[i + 1] - P.y[i]; return Math.abs(ax * by - ay * bx) > 1e-4; };
   // rabo: um contorno só, afinando liso (em pedaços retos ele serrilhava nas curvas)
-  const tail = (width, a0, a1, N) => {
+  const tubo = (meia, a0, a1, N) => {
     const E = 0.16, back = [];
     c.beginPath();
     for (let i = 0; i <= N; i++) {
@@ -69,13 +69,14 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
       pathPoint(P, Math.min(total, a + E), TMP);
       let nx = TMP[0] - ax, ny = TMP[1] - ay; const m = Math.hypot(nx, ny) || 1; nx /= m; ny /= m;
       pathPoint(P, a, TMP);
-      const x = X(TMP[0]), y = Y(TMP[1]), h = width / 2 * tf(a);
+      const x = X(TMP[0]), y = Y(TMP[1]), h = meia(a);
       if (i) c.lineTo(x - ny * h, y + nx * h); else c.moveTo(x - ny * h, y + nx * h);
       back.push(x + ny * h, y - nx * h);
     }
     for (let i = back.length - 2; i >= 0; i -= 2) c.lineTo(back[i], back[i + 1]);
     c.closePath(); c.fill();
   };
+  const tail = (width, a0, a1, N) => tubo(a => width / 2 * tf(a), a0, a1, N);
   // corpo com pontas retas e rabo afinando; nas passadas opacas, curvas e ponta do rabo ganham um círculo
   const body = (width, color, dx, dy, translucent) => {
     c.strokeStyle = color; c.lineCap = 'butt';
@@ -93,15 +94,16 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
     c.lineCap = 'round';
   };
   const lumpCol = a => sk.body.length === 1 && !sk.rainbow ? sk.body[0] : skinColor(sk, a / len, a, T);
-  const lk = opt.k || 1, lumps = (s.lumps || []).map(lp => lp.a / lk).filter(a => a >= from + 0.3 && a <= total).map(a => { // cobra gorda mede o corpo em casas maiores
-    pathPoint(P, a, TMP);
-    return { a, x: X(TMP[0]), y: Y(TMP[1]), r: w * 0.5 * (1 + 0.3 * Math.min(1, a / 0.9)) * tf(a) };
-  });
+  // comida descendo: o corpo estufa de leve, sem degrau (cobra gorda mede o corpo em casas maiores)
+  const lk = opt.k || 1, gole = []; let gt = null;
+  if (s.lumps) for (const lp of s.lumps) { const a = lp.a / lk; if (a < from + 0.1 || a > total - 0.1) continue; gole.push([a, 0.23 * (lp.k || 1) * Math.min(1, a / 1.2)]); }
+  const lf = a => { let v = 0; for (const [p, f] of gole) { const d = (a - p) / 0.62; if (d > -2.3 && d < 2.3) v += f * Math.exp(-d * d); } return 1 + Math.min(0.3, v); };
+  if (gole.length) { gole.sort((p, q) => p[0] - q[0]); gt = []; for (const [p] of gole) { const a0 = Math.max(from + 0.02, p - 1.35), a1 = Math.min(total, p + 1.35), u = gt[gt.length - 1]; if (u && a0 < u[1]) u[1] = a1; else gt.push([a0, a1]); } }
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.globalAlpha = ga * 0.17; body(w + ow, '#000', cell * 0.05, cell * 0.14, true); c.globalAlpha = ga;
   if (sk.glow) { c.globalAlpha = ga * (0.22 + 0.08 * Math.sin(T / 300)); body(w * 1.75, sk.glow, 0, 0, true); c.globalAlpha = ga; }
   body(w + ow, sk.out);
-  for (const lp of lumps) { c.fillStyle = sk.out; c.beginPath(); c.arc(lp.x, lp.y, lp.r + ow / 2, 0, 6.283); c.fill(); }
+  if (gt) { c.fillStyle = sk.out; for (const [a0, a1] of gt) tubo(a => (w * lf(a) + ow) / 2 * tf(a), a0, a1, Math.ceil((a1 - a0) * 6)); }
   if (sk.body.length === 1 && !sk.rainbow) body(w, sk.body[0]);
   else {
     body(w * 0.98, skinColor(sk, 0.5, total * 0.5, T));
@@ -126,14 +128,17 @@ function drawSnakeAt(c, g, s, sk, P, lay, ox, oy, T, opt, main) {
       c.fillStyle = skinColor(sk, A[i] / len, A[i], T); c.beginPath(); c.arc(X(P.x[i]), Y(P.y[i]), w / 2 * tf(A[i]), 0, 6.283); c.fill();
     }
   }
-  for (const lp of lumps) { c.fillStyle = lumpCol(lp.a); c.beginPath(); c.arc(lp.x, lp.y, lp.r, 0, 6.283); c.fill(); }
+  if (gt) for (const [a0, a1] of gt) {
+    const uma = sk.body.length === 1 && !sk.rainbow, passo = uma ? a1 - a0 : 0.3; // cobra de várias cores: pedacinhos, cada um com a sua cor
+    for (let a = a0; a < a1 - 0.01; a += passo) { const e = Math.min(a1, a + passo); c.fillStyle = lumpCol((a + e) / 2); tubo(q => w * lf(q) / 2 * tf(q), a, Math.min(a1, e + (uma ? 0 : 0.03)), uma ? Math.ceil((a1 - a0) * 6) : 3); }
+  }
   if (sk.stripes) {
     const st = sk.stripes; c.lineCap = 'butt';
     for (let base = Math.floor(0.5 / st.p) * st.p; base < total; base += st.p) {
       for (const [b0, b1, col] of st.b) {
         const a0 = Math.max(0.55, from, base + b0), a1 = Math.min(total, base + b1);
         if (a1 <= a0) continue;
-        c.lineWidth = w * 0.97 * tf((a0 + a1) / 2); c.strokeStyle = col; c.beginPath(); subPath(c, P, a0, a1, X, Y); c.stroke();
+        c.lineWidth = w * 0.97 * tf((a0 + a1) / 2) * (gt ? lf((a0 + a1) / 2) : 1); c.strokeStyle = col; c.beginPath(); subPath(c, P, a0, a1, X, Y); c.stroke();
       }
     }
     c.lineCap = 'round';
