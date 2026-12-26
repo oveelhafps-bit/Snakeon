@@ -25,7 +25,7 @@ DO SEU JEITO
 • Modo economia para celulares mais simples
 
 A SUA COBRA
-Libere skins, cenários e rastros com moedas ganhas jogando ou cumprindo desafios, ou crie a sua própria cobra escolhendo as cores. Tudo é só visual: nenhum item deixa a cobra mais forte.
+Ganhe moedas jogando para liberar skins comuns e cenários, cumpra desafios para ganhar skins e rastros exclusivos ou crie a sua própria cobra escolhendo as cores. As skins raras, épicas e lendárias e nove rastros são pagos e opcionais. Tudo é só visual: nenhum item deixa a cobra mais forte.
 
 Sem anúncios e sem cadastro. Funciona sem internet, menos as partidas online.
 
