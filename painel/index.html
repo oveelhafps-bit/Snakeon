@@ -4,12 +4,12 @@
 *{box-sizing:border-box}body{margin:0;background:#9fd055 url(../site/chao-jardim.webp) 50% 0/512px;color:#10301f;font:400 17px/1.45 Fredoka,system-ui,sans-serif}
 main{max-width:620px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}h1{margin:0 0 2px;font-size:30px;line-height:1.1}h2{margin:0 0 12px;font-size:20px}p{margin:0}
 .c{margin-top:16px;padding:18px;border-radius:24px;background:#fbfdf4}.n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.n b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.n span,.q{color:#476352;font-size:15px;line-height:1.25}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;color:#476352;text-align:right;padding:0 0 6px}td{padding:6px 0;text-align:right;border-top:1px solid #dff0bd}th:first-child,td:first-child{text-align:left;white-space:nowrap}td.b{width:34%;padding:0 6px 0 14px}td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:#2f8a4c;min-width:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:13px;color:#476352;text-align:right;padding:0 0 6px 8px}td{padding:6px 0;text-align:right;border-top:1px solid #dff0bd}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}td.b{width:26%;padding:0 6px 0 14px}td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:#2f8a4c;min-width:2px}
 label{display:flex;gap:12px;align-items:center;min-height:44px}input{width:24px;height:24px;flex:none;accent-color:#17613a}.q{margin-top:8px}</style></head>
 <body><main><h1>Acessos do Snake.ON</h1><p id="st" role="status">Carregando...</p>
 <div class="c"><h2>Hoje</h2><div class="n" id="hoje"></div></div>
 <div class="c"><h2>Desde 27 de dezembro de 2026</h2><div class="n" id="tudo"></div></div>
-<div class="c"><h2>Dia a dia</h2><table><thead><tr><th>Dia</th><th></th><th>Acessos</th><th>Aparelhos</th><th>No jogo</th></tr></thead><tbody id="dias"></tbody></table></div>
+<div class="c"><h2>Dia a dia</h2><table><thead><tr><th>Dia</th><th></th><th>Acessos</th><th>Aparelhos</th><th>Jogo</th></tr></thead><tbody id="dias"></tbody></table></div>
 <div class="c"><label><input type="checkbox" id="dono"><span>Não contar as minhas visitas neste aparelho</span></label><p class="q">Acesso é cada vez que alguém abre o site ou o jogo no navegador. Aparelho conta uma vez por dia. O aplicativo Android e o programa de Windows não entram na conta. É uma estimativa: quem bloqueia contadores não aparece.</p></div></main>
 <script>
 (function () {
