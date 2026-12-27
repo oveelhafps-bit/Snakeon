@@ -945,6 +945,14 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
     <div class="col" style="margin-top:12px"><button class="btn gold" id="rsok">Restaurar</button><button class="btn ghost" data-close>Cancelar</button></div>
   </div>
 </div>
+<div class="modal" id="mpaga" role="dialog" aria-modal="true" aria-labelledby="pgtitle">
+  <div class="box">
+    <h3 id="pgtitle">Esperando o pagamento</h3>
+    <p class="why" id="pgtext"></p>
+    <p class="why" style="font-size:13px;user-select:text">Código do pedido: <b id="pgcode"></b></p>
+    <div class="col"><a class="btn gold" id="pglink" target="_blank" style="text-decoration:none">Abrir o pagamento</a><button class="btn" id="pgok">Já paguei</button><button class="btn ghost" data-close>Fechar</button></div>
+  </div>
+</div>
 <div class="modal" id="mprize" role="dialog" aria-modal="true" aria-labelledby="pztitle">
   <div class="box">
     <h3 id="pztitle">Você ganhou!</h3>

@@ -35,7 +35,7 @@ function defaultSave() {
     nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0, fug: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], recibos: [], recT: 0, gp: [], comp: 0, passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, pendU: '', xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], recibos: [], recT: 0, gp: [], comp: 0, passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -63,7 +63,7 @@ function mergeSave(a, b) {
   if (Array.isArray(b.unl)) o.unl = [...new Set([...o.unl, ...b.unl.filter(x => typeof x === 'string')])].slice(0, 80);
   if (Array.isArray(b.themes)) o.themes = [...new Set([...o.themes, ...b.themes.filter(x => typeof x === 'string')])].slice(0, 40);
   if (b.thv) o.thv = 1;
-  if (typeof b.pend === 'string' && b.pend.length < 60 && num(b.pendT) > num(o.pendT)) { o.pend = b.pend; o.pendT = num(b.pendT); } // pedido esperando o pagamento cair
+  if (typeof b.pend === 'string' && b.pend.length < 60 && num(b.pendT) > num(o.pendT)) { o.pend = b.pend; o.pendT = num(b.pendT); o.pendU = typeof b.pendU === 'string' && /^https:\/\/([a-z]+\.)*mercadopago\.com(\.br)?\//.test(b.pendU) ? b.pendU.slice(0, 300) : ''; } // pedido esperando o pagamento cair
   if (Array.isArray(b.buys)) o.buys = [...new Set([...o.buys, ...b.buys.filter(x => typeof x === 'string' && x.length < 60)])].slice(0, 200);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
   if (Array.isArray(b.recibos)) o.recibos = [...new Set([...o.recibos, ...b.recibos.filter(x => /^(dono|mostra)\.[a-zA-Z0-9_.-]{100,170}$/.test(x))])].slice(0, 160); // só guarda: quem decide é a assinatura
@@ -2423,14 +2423,30 @@ function payStart(code) {
   if (!lojaOn()) { info('Loja em preparação', `${nome} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
   if (noAntigo() && !instalado()) { ask('Compre no endereço novo', 'As compras são feitas em www.snakeon.com.br. Seu progresso vai junto.', 'Ir com meu progresso', levaProgresso); return; } // o pagamento volta para o endereço novo
   if (!payOk()) { info('Compre pelo site', `Compras com dinheiro só pelo site do jogo: ${PAY_SITE}. Depois use "Restaurar compra" aqui com o código do pedido.`); return; }
-  ask('Comprar ' + nome + '?', (ps ? `Vale até ${ps.fim}. Os prêmios abrem conforme você sobe de nível jogando. ` : '') + `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. Você vai para a página de pagamento e volta para o jogo. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
+  if (S.pend && !S.buys.includes(S.pend) && Date.now() - S.pendT < 18e5 && S.pend.startsWith(k + '-' + id + '-') && S.pendU) { payEspera(nome, price); return; } // já tem um pedido aberto deste item: não cria outro, para ninguém pagar duas vezes
+  ask('Comprar ' + nome + '?', (ps ? `Vale até ${ps.fim}. Os prêmios abrem conforme você sobe de nível jogando. ` : '') + `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. O pagamento abre em outra página e o item chega aqui sozinho. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
+    let aba = null; if (!instalado()) try { aba = window.open('', '_blank'); if (aba) aba.document.write('<title>Snake.ON</title><body style="font:18px sans-serif;padding:40px;text-align:center">Abrindo o pagamento...'); } catch (e) { } // tem que abrir já no toque, senão o navegador bloqueia
     try {
       const r = await fetch(PAY_URL + '/comprar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: k + '-' + id }) });
       const d = await r.json(); if (!r.ok || !d.url || !d.pedido) throw 0;
-      S.pend = d.pedido; S.pendT = Date.now(); save(); location.href = d.url;
-    } catch (e) { toast('Não deu para abrir o pagamento agora. Tente de novo.', 'x'); }
+      S.pend = d.pedido; S.pendT = Date.now(); S.pendU = /^https:\/\/([a-z]+\.)*mercadopago\.com(\.br)?\//.test(d.url) ? d.url : ''; save(); if (!S.pendU) throw 0;
+      if (aba) { try { aba.location.href = d.url; } catch (e) { } } payEspera(nome, price, !!aba);
+    } catch (e) { try { aba && aba.close(); } catch (x) { } toast('Não deu para abrir o pagamento agora. Tente de novo.', 'x'); }
   });
 }
+function payEspera(nome, price, abriu) { // o jogo fica aberto esperando: quem paga pelo celular recebe o item aqui, sem precisar voltar por link
+  $('#pgtext').textContent = (abriu ? 'A página de pagamento abriu em outra aba. ' : 'Toque em "Abrir o pagamento". ') + `Assim que o Mercado Pago confirmar os ${price}, ${nome} aparece aqui sozinho. Com Pix leva poucos segundos.`;
+  $('#pglink').href = S.pendU; $('#pglink').textContent = abriu ? 'Abrir de novo' : 'Abrir o pagamento'; $('#pgcode').textContent = S.pend.toUpperCase(); openModal('mpaga');
+}
+let payUlt = 0; const PAY_VIVO = 18e5;
+setInterval(() => { // pedido aberto nesta meia hora: confere a cada 5 segundos no começo, depois a cada 20
+  if (!S || !S.pend || G || !lojaOn() || S.buys.includes(S.pend)) return; const i = Date.now() - S.pendT; if (i < 0 || i > PAY_VIVO || Date.now() - payUlt < (i < 6e5 ? 4500 : 2e4)) return;
+  payUlt = Date.now(); payCheck(S.pend, 'mudo');
+}, 1000);
+addEventListener('storage', e => { // a compra ou uma partida terminou em outra aba: esta aba passa a usar o salvo de lá, em vez de gravar o antigo por cima
+  if (e.key !== SAVE_KEY || !e.newValue || G || !S) return; const antes = S.pend, c = antes && $('#mpaga').classList.contains('on');
+  loadLocal(); recibosLe().catch(() => { }).then(() => { fixSave(); refreshAfterSync(); if (c && !S.pend) { closeModal('mpaga'); toast('Compra confirmada!', 'check'); } });
+});
 /* recados do Google Play (aplicativo Android) */
 const playItem = id => { const m = /^(skin|efeito|passe)_([a-z0-9]+)$/.exec(String(id)); if (!m) return null; const k = { skin: 'sk', efeito: 'tr', passe: 'ps' }[m[1]], o = (k === 'sk' ? SKINS : k === 'ps' ? PASSES : TRAILS).find(x => x.id === m[2]); return o && isPremium(k, o) ? { k, o } : null; };
 const playAll = () => SKINS.filter(o => isPremium('sk', o)).map(o => playId('sk', o)).concat(TRAILS.filter(o => isPremium('tr', o)).map(o => playId('tr', o))).concat(passNow() ? [playId('ps', passNow())] : []);
@@ -2450,7 +2466,12 @@ function playMsg(e) {
   else if (e.t === 'pendente') toast('Pagamento em análise. O item chega assim que o Google Play confirmar.', 'clock');
   else if (e.t === 'erro') toast(e.net ? 'Sem conexão com o Google Play. Tente de novo.' : 'Não deu para comprar agora. Tente de novo.', 'x');
 }
+let payIndo = '';
 async function payCheck(code, quiet) {
+  const c = String(code || '').trim().toLowerCase(); if (payIndo === c) return false; payIndo = c; // duas conferências ao mesmo tempo dariam o prêmio repetido
+  try { return await payCheck2(code, quiet); } finally { payIndo = ''; }
+}
+async function payCheck2(code, quiet) {
   code = String(code || '').trim().toLowerCase();
   if (!/^[a-z]{2}-[a-z0-9]+-[a-f0-9]{12}$/.test(code)) { if (!quiet) toast('Código de pedido inválido.', 'x'); return false; }
   if (!lojaOn()) { if (!quiet) toast('A loja paga ainda não está ligada.', 'x'); return false; }
@@ -2459,15 +2480,17 @@ async function payCheck(code, quiet) {
     if (d && d.ok) {
       const [k, id] = [code.slice(0, 2), code.slice(3, code.lastIndexOf('-'))], o = byKind(k, id); if (!o) return false;
       const x = { k, o }, novo = !hasIt(x); if (!await reciboNovo(d, k + '-' + id, code.slice(code.lastIndexOf('-') + 1))) { if (!quiet) toast('A loja respondeu sem um recibo válido. Tente de novo mais tarde.', 'x'); return false; }
-      giveIt(x);
-      if (!S.buys.includes(code)) S.buys.push(code); if (S.pend === code) { S.pend = ''; S.pendT = Date.now(); } save();
+      if (quiet === 'mudo' && G) return false; // começou uma partida enquanto conferia: entrega depois dela
+      giveIt(x); if (S.pend === code) closeModal('mpaga');
+      if (!S.buys.includes(code)) S.buys.push(code); if (S.pend === code) { S.pend = ''; S.pendU = ''; S.pendT = Date.now(); } save();
       if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); else if (screen === 'pass') renderPass(); else if (k === 'ps' && !G) showScreen('pass');
       showPrize(x, (k === 'ps' ? 'Trilha paga do Passe ' + o.name + ' liberada. ' : '') + (novo ? 'Compra confirmada! ' : 'Compra restaurada! ') + 'Guarde o código do pedido para recuperar em outro aparelho: ' + code.toUpperCase(), 'Obrigado!');
       return true;
     }
     const st = d && d.status;
-    if (!quiet || st === 'pendente') toast(st === 'pendente' ? 'Pagamento ainda não confirmado. Pix pode levar alguns minutos.' : st === 'recusado' || st === 'devolvido' ? 'O pagamento foi recusado ou devolvido.' : 'Ainda não há pagamento para esse pedido.', 'clock');
-    if ((st === 'recusado' || st === 'devolvido') && S.pend === code) { S.pend = ''; S.pendT = Date.now(); save(); }
+    if (!quiet || (st === 'pendente' && quiet !== 'mudo')) toast(st === 'pendente' ? 'Pagamento ainda não confirmado. Pix pode levar alguns minutos.' : st === 'recusado' || st === 'devolvido' ? 'O pagamento foi recusado ou devolvido.' : 'Ainda não há pagamento para esse pedido.', 'clock');
+    if (st === 'devolvido' && S.pend === code) { S.pend = ''; // recusado não encerra: dá para tentar outro cartão ou Pix na mesma página
+      S.pendT = Date.now(); save(); }
   } catch (e) { if (!quiet) toast('Sem conexão com a loja agora. Tente de novo.', 'x'); }
   return false;
 }
@@ -2715,6 +2738,7 @@ function buildUI() {
   $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay],button[data-look]'); if (!b) return; if (b.dataset.look) { Snd.click(); openItem(b.dataset.look); return; } if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
   $('#payrest').addEventListener('click', () => { Snd.click(); if (APP) { appDo('restaurar'); return; } $('#rscode').value = ''; openModal('mrest'); });
   $('#pass').addEventListener('click', onPassClick);
+  $('#pgok').addEventListener('click', () => { Snd.click(); if (S.pend) payCheck(S.pend); });
   $('#rsok').addEventListener('click', async () => { Snd.click(); const ok = await payCheck($('#rscode').value); if (ok) closeModal('mrest'); });
   $('#chestbuy').addEventListener('click', openChest);
   for (const b of $$('#vtabs button')) b.addEventListener('click', () => { vtab = b.dataset.t; Snd.click(); renderVisual(); });
