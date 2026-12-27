@@ -5,12 +5,12 @@
 <script>
 // endereço antigo: quem nunca jogou aqui vai direto para www.snakeon.com.br, com o convite ou o modo junto. Quem já jogou fica, porque o progresso está guardado neste endereço
 (function () {
-  var l = location, m = window.matchMedia, d = document.documentElement, s = null, foi = false;
+  var l = location, resto = l.search + l.hash, m = window.matchMedia, d = document.documentElement, s = null, foi = false;
   try { s = JSON.parse(localStorage.getItem('cobrinha_v1')); } catch (e) { }
   if ((s && ((s.stats && s.stats.games > 0) || s.coins > 50)) || window.top !== window || navigator.onLine === false || !window.fetch) return;
   if (navigator.standalone === true || m('(display-mode: standalone)').matches || (m('(display-mode: fullscreen)').matches && m('(pointer: coarse)').matches)) return;
   var solta = function () { if (!foi) { foi = true; d.style.visibility = ''; } }; d.style.visibility = 'hidden'; setTimeout(solta, 2500);
-  fetch('https://www.snakeon.com.br/manifest.webmanifest', { cache: 'no-store' }).then(function (r) { if (!r.ok) return solta(); if (!foi) { foi = true; l.replace('https://www.snakeon.com.br/jogar/' + l.search + l.hash); } }).catch(solta);
+  fetch('https://www.snakeon.com.br/manifest.webmanifest', { cache: 'no-store' }).then(function (r) { if (!r.ok) return solta(); if (!foi) { foi = true; l.replace('https://www.snakeon.com.br/jogar/' + resto); } }).catch(solta);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
