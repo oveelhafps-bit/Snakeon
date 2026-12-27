@@ -35,7 +35,7 @@ function defaultSave() {
     nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0, fug: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], pp: [], passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], recibos: [], recT: 0, gp: [], comp: 0, passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -46,7 +46,7 @@ function mergeSave(a, b) {
   if (!b || typeof b !== 'object') return o;
   const newer = num(b.updated) >= num(a.updated);
   if (newer) {
-    if (typeof b.coins === 'number') o.coins = Math.max(0, Math.floor(b.coins));
+    if (typeof b.coins === 'number') o.coins = Math.min(COIN_MAX, Math.max(0, Math.floor(num(b.coins))));
     for (const k of ['skin', 'theme', 'nick', 'mode', 'trail']) if (typeof b[k] === 'string') o[k] = b[k].slice(0, 24);
     if (b.speed === 0 || b.speed === 1 || b.speed === 2) o.speed = b.speed;
     if (b.custom && typeof b.custom === 'object') for (const k of ['a', 'b', 'o']) if (typeof b.custom[k] === 'string') o.custom[k] = b.custom[k].slice(0, 7);
@@ -66,7 +66,9 @@ function mergeSave(a, b) {
   if (typeof b.pend === 'string' && b.pend.length < 60 && num(b.pendT) > num(o.pendT)) { o.pend = b.pend; o.pendT = num(b.pendT); } // pedido esperando o pagamento cair
   if (Array.isArray(b.buys)) o.buys = [...new Set([...o.buys, ...b.buys.filter(x => typeof x === 'string' && x.length < 60)])].slice(0, 200);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
-  if (Array.isArray(b.pp)) o.pp = [...new Set([...o.pp, ...b.pp.filter(x => /^t\d{1,2}$/.test(x))])];
+  if (Array.isArray(b.recibos)) o.recibos = [...new Set([...o.recibos, ...b.recibos.filter(x => /^(dono|mostra)\.[a-zA-Z0-9_.-]{100,170}$/.test(x))])].slice(0, 160); // só guarda: quem decide é a assinatura
+  o.recT = Math.max(num(o.recT), num(b.recT)); if (b.comp) o.comp = 1;
+  if (APP && Array.isArray(b.gp)) o.gp = [...new Set([...o.gp, ...b.gp.filter(x => typeof x === 'string' && x.length < 40)])].slice(0, 80);
   const bp = b.passe;
   if (bp && typeof bp === 'object' && /^t\d{1,2}$/.test(bp.t)) { // passe: vale a temporada mais nova; na mesma, o maior progresso
     const A = o.passe, na = +A.t.slice(1) || 0, nb = +bp.t.slice(1), got = Array.isArray(bp.got) ? bp.got.filter(x => /^[fp]\d{1,2}$/.test(x)) : [];
@@ -97,11 +99,11 @@ function mergeSave(a, b) {
   return o;
 }
 function loadLocal() {
-  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { const o = JSON.parse(raw); S = mergeSave(defaultSave(), o); if (/^[A-Z0-9]{5}$/.test(o.srvCode || '')) S.srvCode = o.srvCode; } } catch (e) { }
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { const o = JSON.parse(raw), selo = o.selo; delete o.selo; const certo = selo === selar(JSON.stringify(o)); S = mergeSave(defaultSave(), o); S.coins = conferidas(S.coins, certo, selo !== undefined || !!localStorage.getItem(SAVE_KEY + '_s'), S.stats.games); if (/^[A-Z0-9]{5}$/.test(o.srvCode || '')) S.srvCode = o.srvCode; } } catch (e) { }
 }
 function save() {
-  S.updated = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+  S.updated = Date.now(); S.coins = Math.min(COIN_MAX, Math.max(0, Math.floor(num(S.coins))));
+  gravaSelado();
   if (typeof Cloud !== 'undefined') Cloud.queueSave();
 }
 
@@ -357,7 +359,7 @@ const ACHS = [
   { id: 'tempo30', name: 'Contra o relógio', desc: 'Coma 30 frutas numa partida Contra o tempo', goal: 30, coins: 50, p: s => s.maxTempo },
   { id: 'free40', name: 'Sem limites', desc: 'Chegue a 40 de tamanho no Livre 360°', goal: 40, coins: 60, p: s => s.maxFree || 0 },
   { id: 'modes', name: 'Exploradora', desc: 'Jogue 7 modos diferentes', goal: 7, coins: 50, p: s => s.modes.length },
-  { id: 'skins6', name: 'Colecionadora', desc: 'Tenha 6 skins', goal: 6, coins: 50, p: () => S.owned.length },
+  { id: 'skins6', name: 'Colecionadora', desc: 'Tenha 6 skins', goal: 6, coins: 50, p: () => SKINS.filter(o => hasIt({ k: 'sk', o })).length },
   { id: 'gems10', name: 'Garimpeira', desc: 'Pegue 10 diamantes', goal: 10, coins: 40, p: s => s.gems },
   { id: 'surv3', name: 'Maratona', desc: 'Sobreviva 3 minutos numa partida', goal: 180, coins: 50, p: s => s.maxSurvive, f: v => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0') },
   { id: 'fuga1', name: 'Escapou!', desc: 'Passe da fase 1 do Fugitivo', goal: 1, coins: 30, p: s => num(s.fug) },
@@ -387,6 +389,7 @@ for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.
 // loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
 // são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
 const PAY_URL = '';
+const RECIBO_PUB = ''; // chave pública que confere os recibos: x.y, como o servidor mostra em /chave. Vazia: nenhum item pago vale e nada é vendido
 const SITE = 'https://www.snakeon.com.br/', CASA_VELHA = 'oveelhafps-bit.github.io'; // endereço oficial; o antigo continua no ar para quem já jogava lá
 const PAY_SITE = SITE + 'jogar/'; // o jogo no site (a página inicial fica um nível acima)
 // custo em moedas: três vezes o valor de tabela (o 'price' das skins também define a raridade e o preço em reais, por isso o custo fica à parte)
@@ -2275,7 +2278,7 @@ function renderVisual() {
   const inUse = '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>Em uso</span>';
   $('#vgrid').innerHTML = vtab === 'trails'
     ? TRAILS.filter(t => shown('tr', t)).map(t => {
-      const own = S.trails.includes(t.id), eq = S.trail === t.id;
+      const own = hasIt({ k: 'tr', o: t }), eq = S.trail === t.id;
       const act = eq ? inUse : own ? `<button class="btn" data-tuse="${t.id}">Usar</button>`
         : t.ch ? `<span class="lk">${esc(chTxt(t))}</span>`
         : payBtn('tr', t);
@@ -2283,7 +2286,7 @@ function renderVisual() {
     }).join('')
     : vtab === 'skins'
     ? SKINS.filter(sk => shown('sk', sk)).map(sk => {
-      const own = S.owned.includes(sk.id), eq = S.skin === sk.id;
+      const own = hasIt({ k: 'sk', o: sk }), eq = S.skin === sk.id;
       const edit = sk.custom ? '<button class="btn ghost" data-skedit="1" style="margin-top:6px">Editar</button>' : '';
       const act = (eq ? inUse : own ? `<button class="btn" data-use="${sk.id}">Usar</button>`
         : sk.lock ? `<span class="lk">${esc(chTxt(sk))}</span>`
@@ -2291,8 +2294,8 @@ function renderVisual() {
       return `<div class="card${eq ? ' eq' : ''}">${sk.price > 0 && !sk.lock ? rarTag(sk.price) : ''}<canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
     : THEMES.filter(th => shown('th', th)).map(th => {
-      const eq = S.theme === th.id, own = !th.price || S.themes.includes(th.id);
-      const act = eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : own ? `<button class="btn" data-theme="${th.id}">Usar</button>`
+      const eq = S.theme === th.id, own = hasIt({ k: 'th', o: th });
+      const act = eq ? inUse : th.ch && !own ? `<span class="lk">${esc(chTxt(th))}</span>` : own ? `<button class="btn" data-theme="${th.id}">Usar</button>`
         : `<button class="btn gold" data-thbuy="${th.id}"${S.coins < th.custo ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(th.custo)}</button>`;
       return `<div class="card${eq ? ' eq' : ''}"><canvas data-th="${th.id}" aria-hidden="true"></canvas><span class="nm">${esc(th.name)}</span>${act}</div>`;
     }).join('');
@@ -2305,11 +2308,12 @@ const rarTag = p => `<span class="rar r${rarOf(p)}">${RAR[rarOf(p)]}</span>`;
 const CHEST_PRICE = 120 * COIN_X;
 const faltam = n => n === 1 ? 'Falta 1 moeda' : `Faltam ${fmt(n)} moedas`;
 const byKind = (k, id) => k === 'ps' ? PASSES.find(t => t.id === id) : k === 'sk' ? skinById(id) : k === 'tr' ? trailById(id) : themeById(id);
-const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : x.k === 'ps' ? S.pp.includes(x.o.id) : x.k === 'tr' ? S.trails.includes(x.o.id) : x.o.ch ? S.unl.includes(x.o.id) : !x.o.price || S.themes.includes(x.o.id);
+const hasIt = x => x.k === 'ps' ? PAGO.has('ps-' + x.o.id) : ehPago(x.k, x.o) && !pagoOk(x.k, x.o) ? false : isPremium(x.k, x.o) ? true : x.k === 'sk' ? S.owned.includes(x.o.id) : x.k === 'tr' ? S.trails.includes(x.o.id) : x.o.ch ? S.unl.includes(x.o.id) : !x.o.price || S.themes.includes(x.o.id);
 function giveIt(x) {
   if (x.k === 'ps') { passCompra(x.o.id); return; }
-  if (x.k === 'sk') { if (!S.owned.includes(x.o.id)) S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; }
-  else if (x.k === 'tr') { if (!S.trails.includes(x.o.id)) S.trails.push(x.o.id); S.trail = x.o.id; }
+  const pg = isPremium(x.k, x.o); if (ehPago(x.k, x.o) && !pagoOk(x.k, x.o)) return; // sem recibo não entrega
+  if (x.k === 'sk') { if (!pg && !S.owned.includes(x.o.id)) S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; }
+  else if (x.k === 'tr') { if (!pg && !S.trails.includes(x.o.id)) S.trails.push(x.o.id); S.trail = x.o.id; }
   else { if (x.o.ch) { if (!S.unl.includes(x.o.id)) S.unl.push(x.o.id); } else if (!S.themes.includes(x.o.id)) S.themes.push(x.o.id); S.theme = x.o.id; boardKey = ''; drawHouse(); }
 }
 function payBtn(k, o) { return `<button class="btn pay" data-pay="${k}:${o.id}">${esc(payPrice(k, o))}</button>`; }
@@ -2359,7 +2363,7 @@ function shopTab(t) {
 function renderShop() {
   updateCoins(); buildSprites(L.cell);
   const prem = SKINS.filter(k => isPremium('sk', k) && shown('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
-  $('#premst').textContent = APP ? 'A cobrança é feita pelo Google Play.' : PAY_URL ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
+  $('#premst').textContent = APP ? 'A cobrança é feita pelo Google Play.' : lojaOn() ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
   const semVenda = (APP || DISC) && !Object.keys(PLAY.list).length; document.body.classList.toggle('semvenda', !!semVenda); if (semVenda && stabNow === 'tr') stabNow = 'hot';
   const RT = { 3: ['Lendárias', 'As mais chamativas do jogo, com luz ou brilho próprio.'], 2: ['Épicas', 'Metais, estrelas e pixels.'], 1: ['Raras', 'Cores fortes e estampas especiais.'] };
   $('#premsk').innerHTML = [3, 2, 1].filter(r => prem.some(x => rarOf(x.o.price) === r)).map(r => `<div class="sech"><h3>${RT[r][0]}</h3><p>${RT[r][1]}</p></div><div class="grid${r > 2 ? ' lgrid' : ''}">${prem.filter(x => rarOf(x.o.price) === r).map(x => shopCard(x, 'pay')).join('')}</div>`).join('');
@@ -2378,7 +2382,8 @@ function renderShop() {
 function drawChestCanvas(cv) { const p = prepCanvas(cv); if (!p) return; const sp = SPR.chest; if (sp) p.c.drawImage(sp, 0, 0, p.w, p.h); }
 function coinBuy(k, id, price) {
   const o = byKind(k, id), x = { k, o };
-  if (!o || hasIt(x)) return;
+  if (!o || hasIt(x) || o.id !== id || !['sk', 'th'].includes(k) || ehPago(k, o) || o.lock || o.ch || o.custom || !(o.custo > 0)) return;
+  { const of = todayOffers().find(y => y.k === k && y.o === o); if (!of || price !== of.price) price = o.custo; } // o preço é o da tabela, não o que está escrito no botão
   if (S.coins < price) { toast(faltam(price - S.coins) + '. Jogue para ganhar mais!', 'lock'); Snd.click(); return; }
   ask('Comprar ' + o.name + '?', `Custa ${fmt(price)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
     if (S.coins < price || hasIt(x)) return;
@@ -2408,14 +2413,14 @@ function showPrize(x, text, title) {
 }
 /* compra com dinheiro de verdade: o servidor cria o pagamento no Mercado Pago e depois confere se ele foi aprovado.
    O código do pedido é o comprovante: com ele a compra volta em qualquer aparelho */
-const payOk = () => !!PAY_URL && location.protocol === 'https:' && !/claude/.test(location.hostname);
+const payOk = () => lojaOn() && location.protocol === 'https:' && !/claude/.test(location.hostname);
 function info(t, x) { ask(t, x, 'Entendi', () => { }); }
 function payStart(code) {
   const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o) || DISC) return;
   if (APP) { if (onSale(k, o)) { Snd.click(); appDo('comprar', playId(k, o)); } return; } // o Google Play mostra o preço e pede a confirmação
   const price = brl(brlCents(k, o)), ps = k === 'ps' && passInfo(id), nome = ps ? 'Passe ' + o.name : o.name; Snd.click();
   if (ps && ps.acabou) { info('Temporada encerrada', 'O ' + nome + ' já terminou.'); return; }
-  if (!PAY_URL) { info('Loja em preparação', `${nome} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
+  if (!lojaOn()) { info('Loja em preparação', `${nome} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
   if (noAntigo() && !instalado()) { ask('Compre no endereço novo', 'As compras são feitas em www.snakeon.com.br. Seu progresso vai junto.', 'Ir com meu progresso', levaProgresso); return; } // o pagamento volta para o endereço novo
   if (!payOk()) { info('Compre pelo site', `Compras com dinheiro só pelo site do jogo: ${PAY_SITE}. Depois use "Restaurar compra" aqui com o código do pedido.`); return; }
   ask('Comprar ' + nome + '?', (ps ? `Vale até ${ps.fim}. Os prêmios abrem conforme você sobe de nível jogando. ` : '') + `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. Você vai para a página de pagamento e volta para o jogo. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
@@ -2435,7 +2440,9 @@ function playMsg(e) {
   if (e.t === 'produtos') { const l = {}; for (const id in e.lista || {}) if (playItem(id)) l[id] = e.lista[id]; PLAY.list = l; redo(); }
   else if (e.t === 'seu') { // novo: acabou de comprar. Senão é compra antiga voltando com a conta Google (aparelho novo, jogo reinstalado)
     let n = 0, ult = null;
-    for (const id of e.ids || []) { const x = playItem(id); if (!x || hasIt(x)) continue; n++; ult = x; if (e.novo || x.k === 'ps') giveIt(x); else (x.k === 'sk' ? S.owned : S.trails).push(x.o.id); }
+    if (!APP) return;
+    for (const id of e.ids || []) { const x = playItem(id); if (!x) continue; if (!S.gp.includes(id)) S.gp.push(id); if (hasIt(x)) continue; n++; ult = x; PAGO.add(itemDe(x.k, x.o)); if (e.novo || x.k === 'ps') giveIt(x); }
+    playProvas(e.provas);
     if (n) { save(); checkAch(); redo(); }
     if (e.novo && ult) showPrize(ult, (ult.k === 'ps' ? 'Trilha paga do Passe ' + ult.o.name + ' liberada! ' : 'Compra confirmada! Já está em uso. ') + 'A compra fica na sua conta Google e volta sozinha se você trocar de aparelho.', 'Obrigado!');
     else if (e.pedido) toast(n ? 'Compras restauradas!' : (e.ids || []).length ? 'Suas compras já estão aqui.' : 'Nenhuma compra nesta conta Google.', 'check');
@@ -2446,40 +2453,42 @@ function playMsg(e) {
 async function payCheck(code, quiet) {
   code = String(code || '').trim().toLowerCase();
   if (!/^[a-z]{2}-[a-z0-9]+-[a-f0-9]{12}$/.test(code)) { if (!quiet) toast('Código de pedido inválido.', 'x'); return false; }
-  if (!PAY_URL) { if (!quiet) toast('A loja paga ainda não está ligada.', 'x'); return false; }
+  if (!lojaOn()) { if (!quiet) toast('A loja paga ainda não está ligada.', 'x'); return false; }
   try {
     const r = await fetch(PAY_URL + '/pedido/' + code), d = await r.json();
     if (d && d.ok) {
       const [k, id] = [code.slice(0, 2), code.slice(3, code.lastIndexOf('-'))], o = byKind(k, id); if (!o) return false;
-      const x = { k, o }, novo = !hasIt(x); giveIt(x);
+      const x = { k, o }, novo = !hasIt(x); if (!await reciboNovo(d, k + '-' + id, code.slice(code.lastIndexOf('-') + 1))) { if (!quiet) toast('A loja respondeu sem um recibo válido. Tente de novo mais tarde.', 'x'); return false; }
+      giveIt(x);
       if (!S.buys.includes(code)) S.buys.push(code); if (S.pend === code) { S.pend = ''; S.pendT = Date.now(); } save();
       if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); else if (screen === 'pass') renderPass(); else if (k === 'ps' && !G) showScreen('pass');
       showPrize(x, (k === 'ps' ? 'Trilha paga do Passe ' + o.name + ' liberada. ' : '') + (novo ? 'Compra confirmada! ' : 'Compra restaurada! ') + 'Guarde o código do pedido para recuperar em outro aparelho: ' + code.toUpperCase(), 'Obrigado!');
       return true;
     }
     const st = d && d.status;
-    if (!quiet || st === 'pendente') toast(st === 'pendente' ? 'Pagamento ainda não confirmado. Pix pode levar alguns minutos.' : st === 'recusado' ? 'O pagamento foi recusado ou devolvido.' : 'Ainda não há pagamento para esse pedido.', 'clock');
-    if (st === 'recusado' && S.pend === code) { S.pend = ''; S.pendT = Date.now(); save(); }
+    if (!quiet || st === 'pendente') toast(st === 'pendente' ? 'Pagamento ainda não confirmado. Pix pode levar alguns minutos.' : st === 'recusado' || st === 'devolvido' ? 'O pagamento foi recusado ou devolvido.' : 'Ainda não há pagamento para esse pedido.', 'clock');
+    if ((st === 'recusado' || st === 'devolvido') && S.pend === code) { S.pend = ''; S.pendT = Date.now(); save(); }
   } catch (e) { if (!quiet) toast('Sem conexão com a loja agora. Tente de novo.', 'x'); }
   return false;
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && screen !== 'game' && !G && S.pend && PAY_URL) payResume(); }); // voltou do app do banco depois do Pix
+document.addEventListener('visibilitychange', () => { if (!document.hidden && screen !== 'game' && !G && S.pend && lojaOn()) payResume(); }); // voltou do app do banco depois do Pix
 function payResume() {
   let code = '';
   try { const u = new URL(location.href); code = u.searchParams.get('pedido') || ''; if (code) { u.searchParams.delete('pedido'); for (const k of ['collection_id', 'collection_status', 'payment_id', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id']) u.searchParams.delete(k); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) { }
   const back = !!code; if (!code && S.pend && !S.buys.includes(S.pend) && Date.now() - S.pendT < 3 * 864e5) code = S.pend; // sem voltar pela página, confere em silêncio um pedido que ficou aberto
-  if (code && PAY_URL) payCheck(code, !back);
+  if (code && lojaOn()) payCheck(code, !back); else recibosConfere();
 }
 function onVisualClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pay) { payStart(b.dataset.pay); return; }
   if (b.dataset.thbuy) { themeBuy(b.dataset.thbuy); return; }
-  if (b.dataset.use) { S.skin = b.dataset.use; save(); Snd.click(); if (D) D.snakes[0].skin = S.skin; renderVisual(); }
-  else if (b.dataset.theme) { S.theme = b.dataset.theme; save(); Snd.click(); boardKey = ''; drawHouse(); renderVisual(); }
+  const seu = (k, id) => { const o = byKind(k, id); return !!o && o.id === id && hasIt({ k, o }); };
+  if (b.dataset.use) { if (!seu('sk', b.dataset.use)) return; S.skin = b.dataset.use; save(); Snd.click(); if (D) D.snakes[0].skin = S.skin; renderVisual(); }
+  else if (b.dataset.theme) { if (!seu('th', b.dataset.theme)) return; S.theme = b.dataset.theme; save(); Snd.click(); boardKey = ''; drawHouse(); renderVisual(); }
   else if (b.dataset.skedit) { Snd.click(); openSkinEditor(); }
-  else if (b.dataset.tuse) { S.trail = b.dataset.tuse; save(); Snd.click(); renderVisual(); }
+  else if (b.dataset.tuse) { if (!seu('tr', b.dataset.tuse)) return; S.trail = b.dataset.tuse; save(); Snd.click(); renderVisual(); }
   else if (b.dataset.tbuy) {
-    const t = trailById(b.dataset.tbuy);
+    const t = trailById(b.dataset.tbuy); if (ehPago('tr', t) || t.ch || !(t.price > 0)) return;
     if (S.coins < t.price) { toast(faltam(t.price - S.coins) + '. Jogue para ganhar mais!', 'lock'); Snd.click(); return; }
     ask('Liberar rastro ' + t.name + '?', `Custa ${fmt(t.price)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
       if (S.coins < t.price || S.trails.includes(t.id)) return;
@@ -2488,7 +2497,7 @@ function onVisualClick(e) {
     });
   }
   else if (b.dataset.buy) {
-    const sk = skinById(b.dataset.buy);
+    const sk = skinById(b.dataset.buy); if (ehPago('sk', sk) || sk.lock || sk.custom || !(sk.custo > 0)) return;
     if (S.coins < sk.custo) { toast(faltam(sk.custo - S.coins) + '. Jogue para ganhar mais!', 'lock'); Snd.click(); return; }
     ask('Liberar ' + sk.name + '?', `Custa ${fmt(sk.custo)} moedas. Você tem ${fmt(S.coins)}.`, 'Comprar', () => {
       if (S.coins < sk.custo || S.owned.includes(sk.id)) return;
@@ -2621,7 +2630,7 @@ async function progPipe(u8, stream) { const w = stream.writable.getWriter(); w.w
 // conferência do código: uma soma calculada sobre o conteúdo. Não é um cofre (o segredo está no próprio jogo), mas um código editado à mão deixa de valer
 function progSum(t) { const h = seed => { let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return ((b >>> 0).toString(36) + (a >>> 0).toString(36)); }; return h(0x534e4b) + h(t.length * 7919 + 0x4f4e); }
 async function progCode() {
-  const o = JSON.parse(JSON.stringify(S)); delete o.set; delete o.srvCode;
+  const o = JSON.parse(JSON.stringify(S)); delete o.set; delete o.srvCode; delete o.gp;
   const raw = new TextEncoder().encode(JSON.stringify(o)); let body = '';
   try { if (typeof CompressionStream === 'function') body = 'z' + b64.enc(await progPipe(raw, new CompressionStream('deflate-raw'))); } catch (e) { }
   if (!body) body = 'j' + b64.enc(raw);
@@ -2635,15 +2644,13 @@ async function progLoad(txt) {
     if (u8.length > 400000) return false;
     const o = JSON.parse(new TextDecoder().decode(u8));
     if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.coins !== 'number' || !Array.isArray(o.owned)) return false;
-    const keep = S.set, sala = S.srvCode, pagos = S.buys; delete o.set; o.updated = Date.now();
-    S = mergeSave(defaultSave(), o); S.set = keep; if (sala) S.srvCode = sala; voltaPagos(pagos); fixSave(); save(); refreshAfterSync();
+    const keep = S.set, sala = S.srvCode, velho = S; delete o.set; delete o.gp; o.updated = Date.now();
+    S = mergeSave(defaultSave(), o); S.set = keep; if (sala) S.srvCode = sala; voltaPagos(velho); await recibosLe(); fixSave(); save(); refreshAfterSync();
     return true;
   } catch (e) { return false; }
 }
 // o que foi pago com dinheiro continua valendo mesmo apagando o progresso ou trazendo o de outro aparelho
-function voltaPagos(codes) {
-  for (const c of codes || []) { const m = /^(sk|tr|ps)-([a-z0-9]+)-[a-f0-9]{12}$/.exec(c); if (!m) continue; if (m[1] === 'ps') { if (byKind('ps', m[2]) && !S.pp.includes(m[2])) S.pp.push(m[2]); if (!S.buys.includes(c)) S.buys.push(c); continue; } const o = (m[1] === 'sk' ? SKINS : TRAILS).find(x => x.id === m[2]), l = m[1] === 'sk' ? S.owned : S.trails; if (o && !l.includes(o.id)) l.push(o.id); if (!S.buys.includes(c)) S.buys.push(c); }
-}
+function voltaPagos(v) { S.recibos = [...new Set([...v.recibos, ...S.recibos])]; S.gp = v.gp.slice(); S.buys = [...new Set([...v.buys, ...S.buys])]; S.comp = 1; }
 /* mudança para www.snakeon.com.br: o endereço antigo continua abrindo o jogo, e o progresso vai junto no link */
 const noAntigo = () => !APP && location.hostname === CASA_VELHA;
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches);
@@ -2754,7 +2761,7 @@ function buildUI() {
   $('#borient').onclick = () => { Snd.init(); Snd.click(); flipOrient(); };
   $('#bhelp2').onclick = () => { Snd.click(); openHelp(); };
   $('#breset').onclick = () => ask('Apagar progresso?', 'Moedas, skins, recordes e conquistas voltam ao começo. O que foi comprado com dinheiro continua seu. Não dá para desfazer.', 'Apagar tudo', () => {
-    const sala = S.srvCode, pagos = S.buys; S = defaultSave(); if (sala) S.srvCode = sala; voltaPagos(pagos); fixSave(); save(); Cloud.push(true);
+    const sala = S.srvCode, velho = S; S = defaultSave(); if (sala) S.srvCode = sala; voltaPagos(velho); fixSave(); save(); Cloud.push(true);
     refreshAfterSync(); syncQuick(); if (APP) appDo('loja', JSON.stringify(playAll())); toast('Progresso apagado.', 'trash');
   });
   $('#ayes').onclick = () => { closeModal('mask'); const f = askFn; askFn = null; if (f) f(); };
@@ -2770,7 +2777,7 @@ function passInfo(id) { // sem id: a temporada de hoje. Vai pelo calendário do 
 }
 const passNow = () => passInfo();
 const passLvl = p => Math.min(PASS_N, Math.floor(num(p) / PASS_LV));
-const passPago = id => S.pp.includes(id);
+const passPago = id => PAGO.has('ps-' + id);
 const passVende = t => passPago(t.id) || onSale('ps', t); // no aplicativo, a trilha paga só aparece se o produto existir no Google Play
 const passItem = r => typeof r === 'string' ? { k: r.slice(0, 2), o: byKind(r.slice(0, 2), r.slice(3)) } : null;
 function passDa(r) { // entrega um prêmio: moedas ou item (sem trocar o que está em uso)
@@ -2797,7 +2804,7 @@ function passGain(n) {
   if (b > a) setTimeout(() => { toast(`Passe: nível ${b}! ${passPronto(t, S.passe.p, S.passe.got).length ? 'Tem prêmio para pegar.' : ''}`, 'crown'); }, 2100);
 }
 function passCompra(id) { // pagou: a trilha abre na hora, com tudo dos níveis já alcançados
-  if (!S.pp.includes(id)) S.pp.push(id);
+  if (!passPago(id)) return;
   const now = passSync(), t = passInfo(id);
   if (t && (!now || now.id !== id)) for (let n = 1; n <= passLvl(S.passe.h[id]); n++) passDa(t.p[n - 1]); // o Pix caiu depois do fim: entrega o que a pessoa alcançou
 }
@@ -2834,7 +2841,67 @@ function onPassClick(e) {
   if (d.pg !== undefined) { passPega(d.pg); return; }
   if (d.pay) { payStart(d.pay); return; }
   if (d.pv) { Snd.click(); openItem(d.pv + ':passe'); return; }
-  if (d.pu) { Snd.click(); const [k, id] = d.pu.split(':'); giveIt({ k, o: byKind(k, id) }); save(); renderPass(); }
+  if (d.pu) { Snd.click(); const [k, id] = d.pu.split(':'); { const x = { k, o: byKind(k, id) }; if (!x.o || !hasIt(x)) return; giveIt(x); } save(); renderPass(); }
+}
+
+/* ---------- recibos: item pago só vale com um recibo assinado pelo servidor de pagamento ----------
+   O servidor assina com a chave privada, que só ele tem; aqui fica a pública, que só serve para conferir. Nada escrito no salvo dá item pago.
+   dono.ITEM.PEDIDO.DIA.ASSINATURA: libera neste aparelho. mostra.ITEM.NUMERO.DIA.ASSINATURA: só para provar aos outros no online; quem recebe não consegue usar para si */
+const PAGO = new Set(), PROVA = new Map(); // o que os recibos conferidos liberam agora (nunca vai para o salvo) e a prova de cada item
+const ehPago = (k, o) => isPremium(k, o) || !!(o.pass && o.pass[1] === 'p');
+const itemDe = (k, o) => o.pass ? 'ps-' + o.pass[0] : k + '-' + o.id;
+const pagoOk = (k, o) => PAGO.has(itemDe(k, o));
+const lojaOn = () => !!PAY_URL && !!RECIBO_PUB;
+let pubKey = null;
+async function reciboLe(txt, tipo) {
+  const m = /^((dono|mostra)\.((?:sk|tr|ps)-[a-z0-9]{1,20})\.([a-f0-9]{12,16})\.(\d{8}))\.([A-Za-z0-9_-]{86})$/.exec(typeof txt === 'string' ? txt : '');
+  if (!m || m[2] !== tipo || !RECIBO_PUB) return null;
+  try {
+    if (!pubKey) { const [x, y] = RECIBO_PUB.split('.'); pubKey = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); }
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, b64.dec(m[6]), new TextEncoder().encode('snakeon.' + m[1])) ? { item: m[3], id: m[4], dia: m[5] } : null;
+  } catch (e) { return null; }
+}
+async function recibosLe() { // refaz do zero o que está liberado
+  const ok = new Set(), pr = new Map();
+  for (const t of S.recibos) { const a = await reciboLe(t, 'dono'); if (a) ok.add(a.item); else { const b = await reciboLe(t, 'mostra'); if (b) pr.set(b.item, t); } }
+  if (APP) for (const id of S.gp) { const x = playItem(id); if (x) ok.add(itemDe(x.k, x.o)); } // no aplicativo quem garante é o Google Play, que confere de novo a cada abertura
+  PAGO.clear(); for (const i of ok) PAGO.add(i); PROVA.clear(); for (const [i, t] of pr) PROVA.set(i, t);
+}
+async function reciboNovo(d, item, pedido) { // resposta do servidor: só entra se a assinatura e o item baterem
+  const r = d && await reciboLe(d.recibo, 'dono'); if (!r || r.item !== item || (pedido && r.id !== pedido)) return false;
+  const m = await reciboLe(d.mostra, 'mostra'); S.recibos = S.recibos.filter(t => !t.startsWith('dono.' + item + '.' + r.id + '.') && !(m && t.startsWith('mostra.' + item + '.')));
+  S.recibos.push(d.recibo); if (m && m.item === item) { S.recibos.push(d.mostra); PROVA.set(item, d.mostra); }
+  PAGO.add(item); return true;
+}
+async function recibosConfere() { // uma vez por semana, com internet: compra devolvida deixa de valer. Sem resposta, nada muda
+  if (!lojaOn() || !S.recibos.length || Date.now() - num(S.recT) < 7 * 864e5) return;
+  S.recT = Date.now(); let saiu = false;
+  for (const t of S.recibos.filter(t => t.startsWith('dono.'))) {
+    const [, item, id] = t.split('.');
+    try { const d = await (await fetch(PAY_URL + '/pedido/' + item + '-' + id)).json(); if (d && d.ok === false && d.status === 'devolvido') { S.recibos = S.recibos.filter(x => x !== t && !x.startsWith('mostra.' + item + '.')); saiu = true; } } catch (e) { return; }
+  }
+  if (saiu) { await recibosLe(); fixSave(); refreshAfterSync(); } save();
+}
+async function playProvas(l) { // compra do Google Play: o servidor confere a assinatura do Google e devolve o recibo do jogo, que vale no online e em outro aparelho
+  if (!APP || !lojaOn() || !Array.isArray(l)) return;
+  for (const p of l.slice(0, 40)) {
+    const x = p && playItem(p.id); if (!x || PROVA.has(itemDe(x.k, x.o))) continue;
+    try { const d = await (await fetch(PAY_URL + '/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ json: p.json, sig: p.sig }) })).json(); if (d && d.ok && await reciboNovo(d, itemDe(x.k, x.o))) save(); } catch (e) { return; }
+  }
+}
+function semRecibo() { // skins e efeitos pagos escritos no salvo não valem mais nada. Quem comprou com moedas, antes de virarem pagos, recebe moedas uma vez
+  const soma = [...S.owned.map(id => SKINS.find(o => o.id === id && isPremium('sk', o))), ...S.trails.map(id => TRAILS.find(o => o.id === id && isPremium('tr', o)))].filter(Boolean);
+  if (!soma.length) return;
+  S.owned = S.owned.filter(id => !SKINS.some(o => o.id === id && isPremium('sk', o))); S.trails = S.trails.filter(id => !TRAILS.some(o => o.id === id && isPremium('tr', o)));
+  if (S.comp) return; S.comp = 1; const n = Math.min(COMP_MAX, soma.reduce((a, o) => a + o.price * COIN_X, 0)); S.coins += n;
+  setTimeout(() => toast(`Skins e efeitos antigos agora são da loja paga. Você recebeu ${fmt(n)} moedas no lugar.`, 'bag'), 1500);
+}
+/* moedas: o salvo leva um selo. Não é um cofre (o segredo está no próprio jogo), mas mudar o número à mão deixa de funcionar */
+const COIN_MAX = 99999, COMP_MAX = 3000;
+function gravaSelado() { try { const t = JSON.stringify(S); localStorage.setItem(SAVE_KEY, t.slice(0, -1) + ',"selo":"' + selar(t) + '"}'); if (!localStorage.getItem(SAVE_KEY + '_s')) localStorage.setItem(SAVE_KEY + '_s', '1'); } catch (e) { } }
+const selar = t => progSum('moeda' + t.length + t + 'sn4k3');
+function conferidas(coins, certo, tinha, jogos) { // selo errado: volta ao que dá para ter com as partidas jogadas. Salvo antigo, ainda sem selo: vale, dentro do possível
+  return Math.min(COIN_MAX, Math.max(0, Math.floor(num(coins))), certo ? COIN_MAX : tinha ? 50 + num(jogos) * 20 : 3000 + num(jogos) * 300);
 }
 
 /* ---------- modo Livre 360°: movimento contínuo em qualquer direção, mapa grande e câmera ---------- */
@@ -3829,7 +3896,7 @@ function drawMinimap(g) {
 /* ---------- online com amigos ----------
    Uma pessoa cria a sala e o jogo dela comanda a partida; os amigos entram com o código.
    A ligação é direta entre os aparelhos (WebRTC, pela biblioteca PeerJS). */
-const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', down: 0, pid: '', pgT: 0, stT: 0, pw: '', ban: new Set(), bad: new Map(), gente: [], op: 0 };
+const NET = { role: null, peer: null, peer2: null, code: '', conns: new Map(), conn: null, myId: 0, lib: null, sendT: 0, lastSnap: 0, busy: false, lost: false, rid: Math.random().toString(36).slice(2, 10), host: '', succ: '', tries: 0, roomT: 0, back: false, seq: 0, lastQ: 0, ping: 0, path: '', down: 0, pid: '', pgT: 0, stT: 0, pw: '', ban: new Set(), bad: new Map(), gente: [], op: 0, ficha: new Map(), saiu: new Map() };
 const NET_MAX = 8, NET_PRE = 'snakeon-sala-';
 const EMO = ['😂', '😡', '👏', '😱'];
 const r2 = v => Math.round(v * 100) / 100;
@@ -3866,7 +3933,7 @@ function netClose() {
   const p = NET.peer;
   if (NET.role === 'host') netAll({ t: 'bye' });
   const p2 = NET.peer2; NET.op++;
-  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false; NET.down = 0; NET.srv = false; NET.hsrv = false; NET.gente = [];
+  NET.role = null; NET.peer = null; NET.peer2 = null; NET.conn = null; NET.conns.clear(); NET.code = ''; NET.lost = false; NET.host = ''; NET.succ = ''; NET.tries = 0; NET.back = false; NET.down = 0; NET.srv = false; NET.hsrv = false; NET.gente = []; NET.ficha.clear(); NET.saiu.clear();
   setTimeout(() => { try { p && p.destroy(); } catch (e) { } try { p2 && p2.destroy(); } catch (e) { } }, 150);
 }
 function netFail(msg) { netClose(); netBusy(false); netMsg(msg, true); }
@@ -3922,6 +3989,11 @@ function netSrvSetup(g) {
   netAwake();
 }
 function netAwake() { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } } // o navegador solta a trava quando a janela some: pede de novo na volta
+async function netSkin(g, s, m, e) { // a skin que o amigo diz usar: se for paga, só aparece com a prova assinada, e cada prova vale para uma pessoa na sala
+  const o = SKINS.find(k => k.id === m.skin); if (!o || o.custom) return;
+  if (ehPago('sk', o)) { const r = await reciboLe(m.prova, 'mostra'); if (!r || r.item !== itemDe('sk', o) || !g.snakes.includes(s) || [...NET.conns.values()].some(x => x !== e && x.prova === r.id)) return; e.prova = r.id; }
+  if (s.team) s.skin0 = o.id; else s.skin = o.id;
+}
 function netHumans(g) { return g.snakes.filter(s => s.net).length; }
 function netPw() { return String($('#netpw').value || '').trim().slice(0, 16); }
 function netAccept(c) {
@@ -3951,13 +4023,14 @@ function netAccept(c) {
       }
       if (netHumans(g) >= NET_MAX - 1) { try { c.send({ t: 'full' }); } catch (x) { } return; }
       const id = 1 + Math.max(...g.snakes.map(o => o.id)), nm = nomeLimpo(m.nick, 'Amigo');
-      const s = fSnake(id, true, nm, SKINS.some(k => k.id === m.skin) ? m.skin : 'coral');
-      s.net = c.peer; s.agg = 0; s.sc = Math.max(0, Math.min(1e6, m.sc | 0)); s.k = 0; s.nb = false;
+      const s = fSnake(id, true, nm, 'coral');
+      s.net = c.peer; s.agg = 0; s.sc = 0; s.k = 0; s.nb = false;
+      { const f = NET.saiu.get(rid) || NET.ficha.get(m.id0); if (f && f.n === nm && now - f.t < 120000) { s.sc = f.sc; s.k = f.k; NET.saiu.delete(rid); NET.ficha.delete(m.id0); } } // voltou: os pontos são os que esta sala anotou, nunca os que o amigo diz ter
       if (g.teams) { const n1 = g.snakes.filter(o => o.team === 1).length, n2 = g.snakes.filter(o => o.team === 2).length; s.team = n1 <= n2 ? 1 : 2; s.skin0 = s.skin; s.skin = TEAM_SKIN[s.team]; }
       const spare = g.snakes.findIndex(o => o.bot && !o.net && !o.boss); // um robô sai para o amigo entrar
       if (spare > 0 && g.snakes.length >= 9) g.snakes.splice(spare, 1);
       g.snakes.push(s); fRespawn(g, s, true);
-      NET.conns.set(c.peer, e = { c, id, last: now, rid }); hello(id);
+      NET.conns.set(c.peer, e = { c, id, last: now, rid }); hello(id); netSkin(g, s, m, e);
       toast(nm + ' entrou na sala', 'check'); Snd.spawn && Snd.spawn();
     } else if (m.t === 'pg' && e) {
       try { c.send({ t: 'pg', n: m.n }); } catch (x) { }
@@ -3979,7 +4052,7 @@ function netDrop(pid) {
   NET.conns.delete(pid); try { e.c.close(); } catch (x) { }
   const g = G; if (!g || g.net !== 'host') return;
   const i = g.snakes.findIndex(o => o.id === e.id);
-  if (i > 0) { const s = g.snakes[i]; toast(s.name + ' saiu da sala', 'clock'); if (s.alive) { s.killer = -1; fKill(g, s); } g.snakes.splice(g.snakes.indexOf(s), 1); }
+  if (i > 0) { const s = g.snakes[i]; if (e.rid) { NET.saiu.set(e.rid, { n: s.name, sc: num(s.sc), k: num(s.k), t: performance.now() }); if (NET.saiu.size > 60) NET.saiu.delete(NET.saiu.keys().next().value); } toast(s.name + ' saiu da sala', 'clock'); if (s.alive) { s.killer = -1; fKill(g, s); } g.snakes.splice(g.snakes.indexOf(s), 1); }
 }
 const netThin = p => { const o = []; for (let i = 0; i + 1 < p.length; i += 4) o.push(r2(p[i]), r2(p[i + 1])); return o; }; // o corpo vai com metade dos pontos...
 const netFat = p => { const o = []; for (let i = 0; i + 1 < p.length; i += 2) { o.push(p[i], p[i + 1]); if (i + 3 < p.length && (p[i] - p[i + 2]) ** 2 + (p[i + 1] - p[i + 3]) ** 2 < 1) o.push((p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); } return o; }; // ...e os do meio são refeitos em quem recebe
@@ -4034,7 +4107,7 @@ function netLink2(peer, hostId, to) {
       const c = peer.disconnected ? null : peer.connect(hostId, { serialization: 'json' }); if (!c) return; // sem o servidor de encontros não dá para ligar: quando ele voltar, o 'open' tenta de novo
       NET.conn = c;
       const out = msg => { clearTimeout(to); NET.tries = 9; if (G && G.net === 'client') { netLeave(); toast(msg[1], 'x'); } else netFail(msg[0]); };
-      c.on('open', () => { try { c.send({ t: 'hi', nick: netNick(), skin: S.skin === 'custom' ? 'jardim' : S.skin, rid: NET.rid, pw: NET.pw, sc: G && G.net ? G.score : 0 }); } catch (e) { } });
+      c.on('open', () => { try { c.send({ t: 'hi', nick: netNick(), skin: S.skin === 'custom' ? 'jardim' : S.skin, prova: PROVA.get(itemDe('sk', skinById(S.skin))), rid: NET.rid, pw: NET.pw, id0: G && G.net ? NET.myId : 0 }); } catch (e) { } });
       c.on('data', m => {
         if (NET.peer !== peer || NET.conn !== c || !m || typeof m !== 'object') return;
         if (m.t === 'full') out(['A sala está cheia.', 'A sala encheu enquanto você voltava.']);
@@ -4071,7 +4144,8 @@ function netRecover(peer, c) {
   netLostRoom('A sala foi fechada.');
 }
 function netTakeOver(peer) {
-  const sc = G ? G.score : 0, code = NET.code;
+  const sc = G ? G.score : 0, code = NET.code; NET.ficha.clear();
+  if (G) for (const s of G.snakes) if (s !== G.snakes[0] && NET.gente.includes(s.id)) NET.ficha.set(s.id, { n: s.name, sc: num(s.sc), k: num(s.k), t: performance.now() }); // o placar que eu vinha recebendo do dono antigo
   NET.role = 'host'; NET.conns.clear(); NET.succ = ''; NET.tries = 0; NET.back = false; NET.down = 0; NET.hsrv = false;
   netGame(G ? G.speed : S.speed); if (G) { G.score = sc; G.snakes[0].sc = sc; }
   toast('O dono saiu. Agora a sala ' + code + ' é sua!', 'crown');
@@ -4509,7 +4583,7 @@ function onGameOver(g) {
   const entry = { n: S.nick, s: sc, l: g.maxLen, d: g.speed, t: Date.now() };
   let pos = -1;
   if (sc > 0) { const list = (S.scores[m] || []).concat([entry]).sort((a, b) => b.s - a.s).slice(0, 10); S.scores[m] = list; pos = list.indexOf(entry); }
-  const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2) + (fuga ? g.fug.bonus : 0); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
+  const coins = Math.floor(Math.sqrt(clamp(num(sc), 0, 1e7)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2) + (fuga ? g.fug.bonus : 0); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
   addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits)); passGain(Math.min(PASS_MAX, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
@@ -5023,8 +5097,8 @@ var Cloud = {
       if (remote) { const m = S.mode; S = mergeSave(S, remote); S.mode = m; } // o modo escolhido na tela não muda sozinho
       if (snap.exists || !(snap.metadata && snap.metadata.fromCache)) this.loaded = true;
       if (!this.loaded) return;
-      fixSave();
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+      if (S.recibos.length) await recibosLe(); fixSave();
+      gravaSelado();
       if (JSON.stringify(S) !== before) refreshAfterSync();
       if (S.stats.games > 0 && JSON.stringify(S) !== JSON.stringify(remote)) this.queueSave();
     } catch (e) { }
@@ -5074,20 +5148,20 @@ function fixSave() {
   if (!S.custom || typeof S.custom !== 'object') S.custom = { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }; applyCustom();
   for (const k of ['vsfx', 'vmus']) if (!(typeof S.set[k] === 'number' && S.set[k] >= 0 && S.set[k] <= 1)) S.set[k] = 1;
   S.set.eco = !!S.set.eco; S.set.cb = !!S.set.cb;
-  if (!SKINS.some(s => s.id === S.skin) || !S.owned.includes(S.skin)) S.skin = 'jardim';
+  if (!Array.isArray(S.recibos)) S.recibos = []; if (!Array.isArray(S.gp)) S.gp = []; if (!Array.isArray(S.trails)) S.trails = ['none']; semRecibo();
+  if (!SKINS.some(s => s.id === S.skin) || !hasIt({ k: 'sk', o: skinById(S.skin) })) S.skin = 'jardim';
   if (!THEMES.some(t => t.id === S.theme)) S.theme = 'jardim';
   if (!Array.isArray(S.themes)) S.themes = ['jardim'];
   if (!S.thv) { S.thv = 1; if (!S.themes.includes(S.theme)) S.themes.push(S.theme); } // cenários passaram a custar moedas: quem já usava um, fica com ele
   if (!S.themes.includes(S.theme) && !S.unl.includes(S.theme) && themeById(S.theme).price) S.theme = 'jardim';
   if (!Array.isArray(S.buys)) S.buys = [];
-  if (!Array.isArray(S.pp)) S.pp = []; if (!S.passe || typeof S.passe !== 'object') S.passe = { t: '', p: 0, got: [], h: {} }; if (S.passe.t && !PASSES.some(t => t.id === S.passe.t)) S.passe.t = '';
-  for (const c of S.buys) { const m = /^ps-(t\d+)-/.exec(c); if (m && !S.pp.includes(m[1])) S.pp.push(m[1]); }
+  if (!S.passe || typeof S.passe !== 'object') S.passe = { t: '', p: 0, got: [], h: {} }; if (S.passe.t && !PASSES.some(t => t.id === S.passe.t)) S.passe.t = '';
   if (!MODES.some(m => m.id === S.mode)) S.mode = 'livre';
   if (!Array.isArray(S.trails)) S.trails = ['none']; if (!S.trails.includes('none')) S.trails.push('none');
   if (!Array.isArray(S.unl)) S.unl = [];
   checkUnlocks(true); // o que já foi conquistado antes desta versão conta
-  if (themeById(S.theme).ch && !S.unl.includes(S.theme)) S.theme = 'jardim';
-  if (!TRAILS.some(t => t.id === S.trail) || !S.trails.includes(S.trail)) S.trail = 'none';
+  if (!hasIt({ k: 'th', o: themeById(S.theme) })) S.theme = 'jardim';
+  if (!TRAILS.some(t => t.id === S.trail) || !hasIt({ k: 'tr', o: trailById(S.trail) })) S.trail = 'none';
   if (!S.daily || typeof S.daily !== 'object' || typeof S.daily.day !== 'string') S.daily = { day: '', p: {}, got: [], modes: [] };
   for (const k of ['got', 'modes']) if (!Array.isArray(S.daily[k])) S.daily[k] = []; if (!S.daily.p || typeof S.daily.p !== 'object') S.daily.p = {};
   if (![0, 1, 2].includes(S.speed)) S.speed = 1;
@@ -5230,7 +5304,12 @@ function openInst() {
   openModal('minst');
 }
 function boot(data) {
-  loadLocal(); fixSave(); applyPrefs();
+  loadLocal();
+  const pg = S.recibos.length || (APP && S.gp.length); // com compras, confere as assinaturas antes de mostrar o menu
+  if (pg) recibosLe().catch(() => { }).then(() => boot2(data)); else boot2(data);
+}
+function boot2(data) {
+  fixSave(); applyPrefs();
   S.mode = 'livre'; // o menu sempre abre no Livre 360°; na mesma sessão, fica no último modo jogado
   buildUI(); syncQuick();
   appStart(); resize();
