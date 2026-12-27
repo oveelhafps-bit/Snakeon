@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Vendas do Snake.ON</title><link rel="icon" type="image/png" href="../icon-192.png">
+<style>@font-face{font-family:Fredoka;src:url(../site/fredoka.woff2) format("woff2");font-weight:300 700;font-stretch:75% 125%;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#9fd055 url(../site/chao-jardim.webp) 50% 0/512px;color:#10301f;font:400 17px/1.45 Fredoka,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}h1{margin:0 0 2px;font-size:30px;line-height:1.1}h2{margin:0 0 12px;font-size:20px}p{margin:0}
+.c{margin-top:16px;padding:18px;border-radius:24px;background:#fbfdf4}.n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.n b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.n span,.q{color:#476352;font-size:15px;line-height:1.25}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:13px;color:#476352;text-align:right;padding:0 0 6px 8px}td{padding:6px 0;text-align:right;border-top:1px solid #dff0bd}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}td.b{width:26%;padding:0 6px 0 14px}td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:#2f8a4c;min-width:2px}
+label{display:flex;gap:12px;align-items:center;min-height:44px}input{width:24px;height:24px;flex:none;accent-color:#17613a}.q{margin-top:8px}
+[hidden]{display:none!important}form label{display:block;min-height:0;font-weight:500}form input{width:100%;height:50px;margin:6px 0 12px;padding:0 14px;border:2px solid #a9c98a;border-radius:14px;background:#fff;color:#10301f;font:inherit}button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:#17613a;color:#fff;font:600 17px Fredoka,system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.6}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.f button{min-height:44px;padding:0 14px;background:#fbfdf4;color:#10301f}.f button[aria-pressed=true]{background:#17613a;color:#fff}:focus-visible{outline:3px solid #10301f;outline-offset:2px}
+.n b{font-size:clamp(20px,6.2vw,30px)}ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-top:1px solid #dff0bd}li b{font-weight:600}li span{color:#476352;font-size:14px}li span:nth-child(even),li b:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}.cod{user-select:all;overflow-wrap:anywhere}.er{color:#a3271c;font-weight:500}</style></head>
+<body><main><h1>Vendas do Snake.ON</h1><p id="st" role="status">Digite a sua senha.</p>
+<form class="c" id="en"><input type="text" name="username" value="snakeon" autocomplete="username" hidden><label for="se">Senha do painel</label><input id="se" type="password" autocomplete="current-password" required><button id="ok">Entrar</button></form>
+<div id="tu" hidden><div class="f" id="pe"></div>
+<div class="c"><h2 id="tt"></h2><div class="n" id="to"></div><p class="q" id="ob"></p></div>
+<div class="c"><h2>Itens mais vendidos</h2><table><thead><tr><th>Item</th><th></th><th>Vendas</th><th>Total</th></tr></thead><tbody id="it"></tbody></table></div>
+<div class="c"><h2>Pedidos</h2><ul id="li"></ul><p class="q">O código do pedido devolve a compra a quem perdeu. Mande só para quem comprou.</p></div>
+<div class="c"><p class="q" style="margin:0">Aqui aparecem as vendas do site, pagas pelo Mercado Pago. As vendas do aplicativo Android ficam no Google Play Console. Para devolver um pagamento, use o painel do Mercado Pago.</p><div class="f"><button id="sa">Sair</button></div></div></div></main>
+<script>
+(function () {
+  var U = 'https://snakeon-loja.oveelhafps.workers.dev/vendas', $ = function (i) { return document.getElementById(i); }, S = '', D = 30, T = 0, ped = 0;
+  var r$ = function (n) { return (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }, e = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var ST = { approved: 'Pago', pending: 'Aguardando', in_process: 'Em análise', authorized: 'Autorizado', rejected: 'Recusado', cancelled: 'Cancelado', refunded: 'Devolvido', charged_back: 'Contestado', in_mediation: 'Em disputa' }, ME = { bank_transfer: 'Pix', credit_card: 'Cartão de crédito', debit_card: 'Cartão de débito', prepaid_card: 'Cartão pré-pago', ticket: 'Boleto', account_money: 'Saldo Mercado Pago' };
+  var dia = function (x) { return new Date(x).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); };
+  function guarda(v) { try { v ? sessionStorage.setItem('snakeon-vendas', v) : sessionStorage.removeItem('snakeon-vendas'); } catch (x) { } }
+  function sai(msg) { clearTimeout(T); ped++; S = ''; guarda(''); $('tu').hidden = true; $('en').hidden = false; $('se').value = ''; $('li').innerHTML = $('it').innerHTML = $('to').innerHTML = ''; $('st').className = msg ? 'er' : ''; $('st').textContent = msg || 'Digite a sua senha.'; }
+  function mostra(d) {
+    var v = d.vendas, pg = v.filter(function (x) { return x.st === 'approved'; }), h = dia(Date.now()), so = function (l, k) { return l.reduce(function (a, x) { return a + (+x[k] || 0); }, 0); };
+    var total = so(pg, 'valor') - so(pg, 'dev'), hj = pg.filter(function (x) { return dia(x.em) === h; });
+    $('tt').textContent = 'Últimos ' + d.dias + ' dias';
+    $('to').innerHTML = [[r$(total), 'vendido'], [pg.length, pg.length === 1 ? 'venda' : 'vendas'], [r$(so(hj, 'valor') - so(hj, 'dev')), 'hoje']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    var dv = v.filter(function (x) { return x.st === 'refunded' || x.st === 'charged_back'; }).length;
+    $('ob').textContent = 'Depois das taxas do Mercado Pago: ' + r$(so(pg, 'liq') - so(pg, 'dev')) + '.' + (dv ? ' Devolvidos ou contestados: ' + dv + '.' : '') + (d.mais ? ' Há pagamentos demais neste período: os mais antigos ficaram de fora.' : '');
+    var it = {}; pg.forEach(function (x) { var o = it[x.item] = it[x.item] || { n: 0, t: 0 }; o.n++; o.t += x.valor - x.dev; });
+    var l = Object.keys(it).map(function (k) { return [k, it[k].n, it[k].t]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; }), m = l.length ? l[0][1] : 1;
+    $('it').innerHTML = l.map(function (x) { return '<tr><td>' + e(x[0]) + '</td><td class="b"><i style="width:' + Math.round(x[1] / m * 100) + '%"></i></td><td>' + x[1] + '</td><td>' + r$(x[2]) + '</td></tr>'; }).join('') || '<tr><td colspan="4">Nenhuma venda neste período.</td></tr>';
+    $('li').innerHTML = v.slice(0, 100).map(function (x) { return '<li><b>' + e(x.item) + '</b><b>' + r$(x.valor) + '</b><span>' + new Date(x.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + (ME[x.meio] ? ', ' + ME[x.meio] : '') + '</span><span>' + e(ST[x.st] || x.st) + '</span><span class="cod">' + e(x.pedido.toUpperCase()) + '</span></li>'; }).join('') || '<li>Nenhum pedido neste período.</li>';
+    $('pe').innerHTML = [7, 30, 90, 365].map(function (n) { return '<button data-d="' + n + '" aria-pressed="' + (n === D) + '">' + (n === 365 ? '1 ano' : n + ' dias') + '</button>'; }).join('');
+    $('en').hidden = true; $('tu').hidden = false; $('st').className = ''; $('st').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. Atualiza sozinho.';
+  }
+  function busca() {
+    clearTimeout(T); var n = ++ped; $('ok').disabled = true; $('st').className = ''; if ($('tu').hidden) $('st').textContent = 'Entrando...';
+    return fetch(U, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: S, dias: D }), cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (n !== ped) return; if (d.ok) { guarda(S); mostra(d); T = setTimeout(busca, 60000); return; }
+      sai({ senha: 'Senha errada.', espere: 'Muitas tentativas. Espere dez minutos.', 'sem senha': 'Falta criar a senha PAINEL_SENHA no Cloudflare.', 'senha curta': 'A senha PAINEL_SENHA precisa ter 12 letras ou mais.' }[d.erro] || 'O Mercado Pago não respondeu. Tente de novo.');
+    }).catch(function () { if (n !== ped) return; if ($('tu').hidden) sai('Sem conexão com a loja. Tente de novo.'); else { $('st').textContent = 'Sem conexão. Tentando de novo...'; T = setTimeout(busca, 15000); } }).then(function () { $('ok').disabled = false; });
+  }
+  $('en').onsubmit = function (x) { x.preventDefault(); S = $('se').value.trim(); if (S) busca(); }; $('sa').onclick = function () { sai(); };
+  $('pe').onclick = function (x) { var b = x.target.closest('button'); if (b) { D = +b.dataset.d; [].forEach.call($('pe').children, function (c) { c.setAttribute('aria-pressed', c === b); }); $('st').textContent = 'Carregando...'; busca(); } };
+  try { S = sessionStorage.getItem('snakeon-vendas') || ''; } catch (x) { } if (S) busca();
+})();
+</script></body></html>
