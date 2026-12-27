@@ -130,15 +130,16 @@ final class Loja implements PurchasesUpdatedListener {
     }
 
     private void entrega(List<Purchase> l, boolean pedido) {
-        JSONArray novas = new JSONArray(), antigas = new JSONArray(), espera = new JSONArray();
+        JSONArray novas = new JSONArray(), antigas = new JSONArray(), espera = new JSONArray(), provas = new JSONArray();
         for (Purchase p : l) {
             if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { for (String id : p.getProducts()) espera.put(id); continue; }
             if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
             for (String id : p.getProducts()) (p.isAcknowledged() ? antigas : novas).put(id);
+            for (String id : p.getProducts()) { JSONObject v = new JSONObject(); poe(v, "id", id); poe(v, "json", p.getOriginalJson()); poe(v, "sig", p.getSignature()); provas.put(v); } // a assinatura do Google, para o servidor do jogo trocar por um recibo
             if (!p.isAcknowledged()) c.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> { }); // sem essa confirmação o Google devolve o dinheiro em 3 dias; se falhar, a próxima conferência repete
         }
-        if (novas.length() > 0) { JSONObject j = novo("seu"); poe(j, "ids", novas); poe(j, "novo", true); recado.manda(j); }
-        if (antigas.length() > 0 || pedido) { JSONObject j = novo("seu"); poe(j, "ids", antigas); poe(j, "pedido", pedido && novas.length() == 0); recado.manda(j); }
+        if (novas.length() > 0) { JSONObject j = novo("seu"); poe(j, "ids", novas); poe(j, "novo", true); poe(j, "provas", provas); recado.manda(j); }
+        if (antigas.length() > 0 || pedido) { JSONObject j = novo("seu"); poe(j, "ids", antigas); poe(j, "pedido", pedido && novas.length() == 0); poe(j, "provas", provas); recado.manda(j); }
         if (espera.length() > 0 && !avisouEspera) { avisouEspera = true; manda("pendente", "ids", espera); }
     }
 
