@@ -388,8 +388,8 @@ const THEME_PRICE = { noite: 60, praia: 60, lcd: 80, gelo: 80, outono: 80, doce:
 for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.id] || 100;
 // loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
 // são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
-const PAY_URL = '';
-const RECIBO_PUB = ''; // chave pública que confere os recibos: x.y, como o servidor mostra em /chave. Vazia: nenhum item pago vale e nada é vendido
+const PAY_URL = 'https://snakeon-loja.oveelhafps.workers.dev';
+const RECIBO_PUB = 'KDQA1QTcU_DwArfp4OoZhvQYW9ej8q9yYtYHvlztdPY.BguPNG6osk_-BsRuBDxiJ3nQ-1DwhdcaGi9tGBkD36A'; // chave pública que confere os recibos: x.y, como o servidor mostra em /chave. Vazia: nenhum item pago vale e nada é vendido
 const SITE = 'https://www.snakeon.com.br/', CASA_VELHA = 'oveelhafps-bit.github.io'; // endereço oficial; o antigo continua no ar para quem já jogava lá
 const PAY_SITE = SITE + 'jogar/'; // o jogo no site (a página inicial fica um nível acima)
 // custo em moedas: três vezes o valor de tabela (o 'price' das skins também define a raridade e o preço em reais, por isso o custo fica à parte)
