@@ -3,13 +3,24 @@
 <head>
 <meta charset="utf-8">
 <script>
+// endereço antigo: quem nunca jogou aqui vai direto para www.snakeon.com.br, com o convite ou o modo junto. Quem já jogou fica, porque o progresso está guardado neste endereço
+(function () {
+  var l = location, m = window.matchMedia, d = document.documentElement, s = null, foi = false;
+  try { s = JSON.parse(localStorage.getItem('cobrinha_v1')); } catch (e) { }
+  if ((s && ((s.stats && s.stats.games > 0) || s.coins > 50)) || window.top !== window || navigator.onLine === false || !window.fetch) return;
+  if (navigator.standalone === true || m('(display-mode: standalone)').matches || (m('(display-mode: fullscreen)').matches && m('(pointer: coarse)').matches)) return;
+  var solta = function () { if (!foi) { foi = true; d.style.visibility = ''; } }; d.style.visibility = 'hidden'; setTimeout(solta, 2500);
+  fetch('https://www.snakeon.com.br/manifest.webmanifest', { cache: 'no-store' }).then(function (r) { if (!r.ok) return solta(); if (!foi) { foi = true; l.replace('https://www.snakeon.com.br/' + l.search + l.hash); } }).catch(solta);
+})();
+</script>
+<script>
 // quem abre pelo ícone instalado, por convite de sala ou voltando do pagamento vai direto para o jogo
 (function () { var l = location, m = window.matchMedia; if (navigator.standalone === true || m('(display-mode: standalone)').matches || (m('(display-mode: fullscreen)').matches && m('(pointer: coarse)').matches) || /^#sala-/i.test(l.hash) || /[?&](pedido|modo)=/.test(l.search)) l.replace('jogar/' + l.search + l.hash); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snake.ON: jogo da cobrinha com amigos, no celular e no PC</title>
 <meta name="description" content="Jogue Snake.ON direto no navegador: cobrinha com movimento para todo lado, doze modos e partidas online com os amigos. Grátis, sem anúncio e sem cadastro. Também dá para baixar no Windows e instalar no celular.">
-<link rel="canonical" href="https://oveelhafps-bit.github.io/Snakeon/">
+<link rel="canonical" href="https://www.snakeon.com.br/">
 <meta name="author" content="oveelhagod">
 <meta name="theme-color" content="#9fd055">
 <meta property="og:type" content="website">
@@ -17,8 +28,8 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Snake.ON">
 <meta property="og:description" content="Cobrinha com movimento para todo lado, doze modos e partidas online com os amigos. Grátis, abre no navegador.">
-<meta property="og:url" content="https://oveelhafps-bit.github.io/Snakeon/">
-<meta property="og:image" content="https://oveelhafps-bit.github.io/Snakeon/site/convite.jpg">
+<meta property="og:url" content="https://www.snakeon.com.br/">
+<meta property="og:image" content="https://www.snakeon.com.br/site/convite.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Letreiro do Snake.ON sobre uma partida do jogo">
@@ -198,6 +209,8 @@ h2{font-weight:700;font-size:clamp(34px,1rem + 3.3vw,60px);line-height:1.04;font
 </style>
 </head>
 <body>
+<div id="mudou" hidden style="position:relative;z-index:50;padding:12px 20px;background:#ffc93c;color:#3d2700;font:500 17px/1.35 Fredoka,system-ui,sans-serif;text-align:center">O Snake.ON agora mora em www.snakeon.com.br. <a href="jogar/?levar=1" style="color:#3d2700;font-weight:700;text-underline-offset:3px;white-space:nowrap">Ir com meu progresso</a></div>
+<script>try { var s = JSON.parse(localStorage.getItem('cobrinha_v1')); document.getElementById("mudou").hidden = !(s && ((s.stats && s.stats.games > 0) || s.coins > 50)); } catch (e) { }</script>
 <a class="pular" href="#modos">Pular para o conteúdo</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-jogar" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></symbol>
