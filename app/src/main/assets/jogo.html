@@ -984,6 +984,7 @@ const OPP = d => (d + 2) % 4;
 const DANG = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // aplicativo Android: ponte com o celular (girar a tela, botão Voltar, compartilhar, compras pelo Google Play). No navegador e no PC ela não existe
+const DISC = !!window.__discord; // aberto como Atividade dentro do Discord: sem online (ele bloqueia a conexão direta) e sem venda
 const APP = window.SnakeApp && typeof window.SnakeApp.pronto === 'function' ? window.SnakeApp : null;
 const appDo = (f, ...a) => { try { if (APP && typeof APP[f] === 'function') return APP[f](...a); } catch (e) { } };
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms))]);
@@ -1192,6 +1193,7 @@ const MODES = [
   { id: 'duelo', name: 'Duelo 2 jogadores', desc: 'Dois no mesmo celular com movimento 360°, um joystick para cada. Quem bater primeiro perde!', free: true, fit: true, duel: true, noRank: true, power: false, bots: 0, fruits: 12 },
   { id: 'zen', name: 'Zen', desc: 'Movimento 360° sem fim de jogo: sem paredes e sem rivais. Relaxe.', free: true, fit: true, wrap: true, zen: true, power: false, bots: 0, fruits: 14 }
 ];
+if (DISC) MODES.splice(MODES.findIndex(m => m.net), 1);
 // Fugitivo: cada fase pede para aguentar um tempo (em segundos). Quem consegue abre a próxima, com 15 segundos a mais (até 3 minutos),
 // mais caçadoras no começo, reforço chegando mais depressa (gap) e caçadoras mais velozes (v0 no começo, v1 no fim)
 const fugFase = n => ({ n, t: Math.min(180, 50 + 10 * n), bots: Math.min(6, 3 + Math.floor(n / 5)), gap: Math.max(18, 30 - n), v0: Math.min(0.88, 0.78 + 0.006 * (n - 1)), v1: Math.min(0.98, 0.87 + 0.007 * (n - 1)), bonus: 20 + 5 * Math.min(n, 16) });
@@ -1364,7 +1366,7 @@ const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 // PLAY.list recebe do celular os produtos que existem e o preço de cada um; o que não está à venda nem aparece na loja
 const PLAY = { list: {} };
 const playId = (k, o) => ({ sk: 'skin_', tr: 'efeito_', ps: 'passe_' })[k] + o.id;
-const onSale = (k, o) => !APP || !!PLAY.list[playId(k, o)];
+const onSale = (k, o) => !(APP || DISC) || !!PLAY.list[playId(k, o)];
 const payPrice = (k, o) => APP ? String(PLAY.list[playId(k, o)] || '') : brl(brlCents(k, o));
 const TRAILS = [
   { id: 'none', name: 'Sem rastro', price: 0, cols: [] },
@@ -3325,7 +3327,7 @@ function renderShop() {
   updateCoins(); buildSprites(L.cell);
   const prem = SKINS.filter(k => isPremium('sk', k) && shown('sk', k)).sort((a, b) => b.price - a.price).map(o => ({ k: 'sk', o }));
   $('#premst').textContent = APP ? 'A cobrança é feita pelo Google Play.' : PAY_URL ? 'Aceita Pix e cartão.' : 'A compra abre em breve.';
-  const semVenda = APP && !Object.keys(PLAY.list).length; document.body.classList.toggle('semvenda', !!semVenda); if (semVenda && stabNow === 'tr') stabNow = 'hot';
+  const semVenda = (APP || DISC) && !Object.keys(PLAY.list).length; document.body.classList.toggle('semvenda', !!semVenda); if (semVenda && stabNow === 'tr') stabNow = 'hot';
   const RT = { 3: ['Lendárias', 'As mais chamativas do jogo, com luz ou brilho próprio.'], 2: ['Épicas', 'Metais, estrelas e pixels.'], 1: ['Raras', 'Cores fortes e estampas especiais.'] };
   $('#premsk').innerHTML = [3, 2, 1].filter(r => prem.some(x => rarOf(x.o.price) === r)).map(r => `<div class="sech"><h3>${RT[r][0]}</h3><p>${RT[r][1]}</p></div><div class="grid${r > 2 ? ' lgrid' : ''}">${prem.filter(x => rarOf(x.o.price) === r).map(x => shopCard(x, 'pay')).join('')}</div>`).join('');
   $('#premtr').innerHTML = TRAILS.filter(t => isPremium('tr', t) && shown('tr', t)).sort((a, b) => b.price - a.price).map(o => shopCard({ k: 'tr', o }, 'pay')).join('');
@@ -3376,7 +3378,7 @@ function showPrize(x, text, title) {
 const payOk = () => !!PAY_URL && location.protocol === 'https:' && !/claude/.test(location.hostname);
 function info(t, x) { ask(t, x, 'Entendi', () => { }); }
 function payStart(code) {
-  const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o)) return;
+  const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o) || DISC) return;
   if (APP) { if (onSale(k, o)) { Snd.click(); appDo('comprar', playId(k, o)); } return; } // o Google Play mostra o preço e pede a confirmação
   const price = brl(brlCents(k, o)), ps = k === 'ps' && passInfo(id), nome = ps ? 'Passe ' + o.name : o.name; Snd.click();
   if (ps && ps.acabou) { info('Temporada encerrada', 'O ' + nome + ' já terminou.'); return; }
