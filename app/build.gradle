@@ -13,8 +13,8 @@ android {
         applicationId 'com.oveelhagod.snakeon'
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName '1.0.2'
+        versionCode 4
+        versionName '1.0.3'
         buildConfigField 'boolean', 'TESTE', 'false'
         buildConfigField 'String', 'NOVA', '"https://oveelhafps-bit.github.io/Snakeon/app.html"' // de onde vem a versão nova do jogo
     }
