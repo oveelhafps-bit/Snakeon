@@ -13,6 +13,7 @@
   fetch('https://www.snakeon.com.br/manifest.webmanifest', { cache: 'no-store' }).then(function (r) { if (!r.ok) return solta(); if (!foi) { foi = true; l.replace('https://www.snakeon.com.br/' + resto); } }).catch(solta);
 })();
 </script>
+<script src="site/discord.js"></script>
 <script>
 // quem abre pelo ícone instalado, por convite de sala ou voltando do pagamento vai direto para o jogo
 (function () { var l = location, m = window.matchMedia; if (navigator.standalone === true || m('(display-mode: standalone)').matches || (m('(display-mode: fullscreen)').matches && m('(pointer: coarse)').matches) || /^#sala-/i.test(l.hash) || /[?&](pedido|modo)=/.test(l.search)) l.replace('jogar/' + l.search + l.hash); })();
