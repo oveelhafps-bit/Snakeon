@@ -78,6 +78,7 @@ body.onehand:not(.land) .backbar{display:block}
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="c-pass" viewBox="0 0 24 24"><path d="M3 6.2h18v4a2 2 0 0 0 0 3.8v4H3v-4a2 2 0 0 0 0-3.8z" fill="#5fd06a" stroke="#1c5a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.6 6.6v11" stroke="#1c5a2a" stroke-width="1.4" stroke-dasharray="1.7 1.7"/><path d="M9.3 8.6l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z" fill="#ffd84d" stroke="#8a5a00" stroke-width="1"/></symbol>
 <symbol id="c-palette" viewBox="0 0 24 24"><path d="M12 2.6a9.4 9.4 0 1 0 0 18.8c1.3 0 2.2-1 2.2-2.2 0-.6-.3-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4.4 4.4 0 0 0 4.4-4.3c0-4.4-4.2-7.8-9.4-7.8z" fill="#ffe9c2" stroke="#7a4a12" stroke-width="1.6"/><circle cx="7.3" cy="11.6" r="1.75" fill="#ff5a6a" stroke="none"/><circle cx="9.9" cy="7.2" r="1.75" fill="#ffb81a" stroke="none"/><circle cx="14.8" cy="6.9" r="1.75" fill="#3fbf5a" stroke="none"/><circle cx="17.7" cy="10.5" r="1.6" fill="#3d9bff" stroke="none"/><circle cx="8.2" cy="15.9" r="1.6" fill="#a86bff" stroke="none"/></symbol>
 <symbol id="c-bag" viewBox="0 0 24 24"><path d="M8.2 8.4V6.8a3.8 3.8 0 0 1 7.6 0v1.6" fill="none" stroke="#7a4a12" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 8.2h14.8l-1.2 11.6a1.8 1.8 0 0 1-1.8 1.6H7.6a1.8 1.8 0 0 1-1.8-1.6z" fill="#ff8a3d" stroke="#7a3a0c" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.4 10.4h11.2" stroke="#ffc58f" stroke-width="1.4"/><circle cx="12" cy="15.4" r="2.6" fill="#ffd84d" stroke="#8a5a00" stroke-width="1.3"/></symbol>
 <symbol id="c-trophy" viewBox="0 0 24 24"><path d="M7.2 6H4.3a3.2 3.2 0 0 0 3.4 4.6M16.8 6h2.9a3.2 3.2 0 0 1-3.4 4.6" fill="none" stroke="#e39a12" stroke-width="2"/><path d="M6.8 3.4h10.4v5.2a5.2 5.2 0 0 1-10.4 0z" fill="#ffcf3f" stroke="#8a5a00" stroke-width="1.6"/><path d="M9 5.6v3.2a3 3 0 0 0 1.2 2.4" fill="none" stroke="#fff3b8" stroke-width="1.3"/><path d="M10.6 13.6h2.8v3h-2.8z" fill="#e39a12" stroke="#8a5a00" stroke-width="1.4"/><path d="M7.6 17h8.8v3.4H7.6z" fill="#b8742a" stroke="#5e3608" stroke-width="1.6"/></symbol>
@@ -142,7 +143,7 @@ body.onehand:not(.land) .backbar{display:block}
 .play{width:min(100%,360px);min-height:66px;font-size:28px;border-radius:22px}
 .play svg{width:30px;height:30px}
 .mbot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:560px;margin-top:auto}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
 .cred{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin:0;font-size:13px;line-height:18px;color:#d9ead0;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .cred b{font-weight:600;color:#fff}
 .cred a{position:relative;display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:600;text-decoration:none}
@@ -188,7 +189,7 @@ body.land .modes{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,
 body.land.lowh .mode p{font-size:13px;line-height:1.25;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.land.lowm .mode p{font-size:14px;line-height:1.3;-webkit-line-clamp:4}
 body.land.lowh .mode{gap:4px}body.land.lowh .mode b{font-size:19px;line-height:1.2}
 body.land.lowb .mode p{display:none}
-body.curta #menu .lvl{display:none}body.curta .tile{font-size:11.5px}body.curta2 .tile,body.fina .tile{font-size:11px;letter-spacing:-.3px}body.curta2 .tiles{gap:4px}body.curta2 .tile{font-size:10.5px}body.fina #speed button{font-size:14px;padding:0 2px;white-space:nowrap}#menu .top>*{flex-shrink:0}body.curta2 #speed button{font-size:14px;padding:0 4px}
+body.curta #menu .lvl{display:none}body.curta .tile{font-size:11.5px}body.curta2 .tile,body.fina .tile{font-size:11px;letter-spacing:-.3px}body.curta2 .tiles{gap:3px}body.curta2 .tile{font-size:10.5px;padding-left:0;padding-right:0}body.land.curta2 .tile{font-size:9.6px;letter-spacing:-.45px}body.fina #speed button{font-size:14px;padding:0 2px;white-space:nowrap}#menu .top>*{flex-shrink:0}body.curta2 #speed button{font-size:14px;padding:0 4px}
 /* tela larga e alta (PC, tablet): modo, velocidade e Jogar juntos no meio, e tudo maior */
 body.land:not(.lowh) #menu{grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto;row-gap:14px}
 body.land:not(.lowh) #menu .top{grid-area:1/1/2/3}
@@ -201,7 +202,7 @@ body.land:not(.lowh) .mode{width:min(calc(var(--cw) * .66),340px)}
 body.land:not(.lowh) .modes{padding:4px calc(50% - min(calc(var(--cw) * .33),170px)) 8px}
 body.land:not(.lowh) #mascot{width:96px;height:96px}
 body.wide.land:not(.lowh) .mode{width:calc(420px*var(--z));padding:calc(14px*var(--z));border-radius:26px}body.wide.land:not(.lowh) .modes{padding:4px calc(50% - 210px*var(--z)) 8px}body.wide.land:not(.lowh) .mode b{font-size:calc(26px*var(--z))}body.wide.land:not(.lowh) .mode p{font-size:calc(16.5px*var(--z))}body.wide.land:not(.lowh) .car{max-width:none}
-body.wide.land:not(.lowh) #menu .logo h1{font-size:min(calc(var(--sw,100vw) * .066),calc(92px*var(--z)))}body.wide.land:not(.lowh) #mascot{width:calc(150px*var(--z));height:calc(150px*var(--z))}body.wide.land:not(.lowh) #speed,body.wide.land:not(.lowh) .play{width:min(100%,calc(420px*var(--z)))}body.wide.land:not(.lowh) #speed button{font-size:calc(16px*var(--z));min-height:calc(44px*var(--z))}body.wide.land:not(.lowh) .play{min-height:calc(72px*var(--z));font-size:calc(31px*var(--z))}body.wide.land:not(.lowh) .mbot{max-width:calc(620px*var(--z))}body.wide.land:not(.lowh) .tiles{grid-template-columns:repeat(5,minmax(0,calc(108px*var(--z))));justify-content:center;gap:10px}body.wide.land:not(.lowh) .tile{padding:calc(12px*var(--z)) 2px calc(11px*var(--z));font-size:calc(15px*var(--z))}body.wide.land:not(.lowh) .tile svg.i{width:calc(38px*var(--z));height:calc(38px*var(--z))}body.wide.land:not(.lowh) .cred{font-size:calc(15px*var(--z));line-height:1.4}body.wide.land:not(.lowh) .car .nav{width:48px;height:48px}
+body.wide.land:not(.lowh) #menu .logo h1{font-size:min(calc(var(--sw,100vw) * .066),calc(92px*var(--z)))}body.wide.land:not(.lowh) #mascot{width:calc(150px*var(--z));height:calc(150px*var(--z))}body.wide.land:not(.lowh) #speed,body.wide.land:not(.lowh) .play{width:min(100%,calc(420px*var(--z)))}body.wide.land:not(.lowh) #speed button{font-size:calc(16px*var(--z));min-height:calc(44px*var(--z))}body.wide.land:not(.lowh) .play{min-height:calc(72px*var(--z));font-size:calc(31px*var(--z))}body.wide.land:not(.lowh) .mbot{max-width:calc(620px*var(--z))}body.wide.land:not(.lowh) .tiles{grid-template-columns:repeat(6,minmax(0,calc(98px*var(--z))));justify-content:center;gap:8px}body.wide.land:not(.lowh) .tile{padding:calc(12px*var(--z)) 2px calc(11px*var(--z));font-size:calc(15px*var(--z))}body.wide.land:not(.lowh) .tile svg.i{width:calc(38px*var(--z));height:calc(38px*var(--z))}body.wide.land:not(.lowh) .cred{font-size:calc(15px*var(--z));line-height:1.4}body.wide.land:not(.lowh) .car .nav{width:48px;height:48px}
 /* tela grande: as janelas e as telas crescem junto com o menu */
 body.wide.land:not(.lowh) .modal .box,body.wide.land:not(.lowh) .scr.sub{zoom:var(--z);--sh:var(--shz);--sw:var(--swz)}body.wide.land:not(.lowh) #pwbar{zoom:calc(var(--z)*1.2)}body.wide.land:not(.lowh) #rmodes{flex-wrap:wrap}body.wide.land:not(.lowh) #toasts{zoom:var(--z);width:460px!important}body.wide.land:not(.lowh) .toast{font-size:17px;padding:10px 20px 10px 16px}body.wide.land:not(.lowh) #react,body.wide.land:not(.lowh) #menu .top{zoom:var(--z)}
 body.wide.land:not(.lowh) .hsc b{font-size:calc(35px*var(--z))}body.wide.land:not(.lowh) .hsc small{font-size:calc(17px*var(--z))}body.wide.land:not(.lowh) .hst{font-size:calc(20px*var(--z));gap:calc(22px*var(--z))}body.wide.land:not(.lowh) #hint{max-width:calc(420px*var(--z))!important;padding:calc(20px*var(--z)) calc(26px*var(--z));font-size:calc(21px*var(--z))}body.wide.land:not(.lowh) #hint.mini b{font-size:calc(22px*var(--z))}body.wide.land:not(.lowh) #hint small{font-size:calc(16.5px*var(--z))}body.wide.land:not(.lowh) #hintm{font-size:calc(16px*var(--z))}
@@ -227,10 +228,11 @@ body.wide.land:not(.lowh) .hsc b{font-size:calc(35px*var(--z))}body.wide.land:no
   <div class="seg" id="speed" role="group" aria-label="Velocidade"><button data-v="0">Lenta ×1</button><button data-v="1">Normal ×2</button><button data-v="2">Rápida ×3</button></div>
   <button class="btn gold play" id="bplay"><svg class="i"><use href="#i-play"/></svg>Jogar</button>
   <div class="mbot"><nav class="tiles" aria-label="Seções">
+    <button class="tile" data-go="pass"><svg class="i"><use href="#c-pass"/></svg>Passe</button>
     <button class="tile" data-go="skins"><svg class="i"><use href="#c-palette"/></svg>Visual</button>
     <button class="tile" data-go="shop"><svg class="i"><use href="#c-bag"/></svg>Loja</button>
     <button class="tile" data-go="rank"><svg class="i"><use href="#c-trophy"/></svg>Ranking</button>
-    <button class="tile" data-go="ach"><svg class="i"><use href="#c-star"/></svg>Conquistas</button>
+    <button class="tile" data-go="ach"><svg class="i"><use href="#c-star"/></svg>Missões</button>
     <button class="tile" data-go="set"><svg class="i"><use href="#c-gear"/></svg>Ajustes</button>
   </nav>
   <p class="cred"><span>Desenvolvido por <b>oveelhagod</b></span><a href="https://wa.me/5511982808208" target="_blank" rel="noopener" aria-label="Falar no WhatsApp: (11) 98280-8208"><svg class="i"><use href="#i-fone"/></svg>(11) 98280-8208</a></p></div>
@@ -348,6 +350,24 @@ body.land .hero{grid-template-columns:1.15fr 1fr;align-items:center}body.land .h
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
 </section>
 
+<style>
+#pass .hd,#pass .pane{max-width:720px}
+.ptop{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.ptop p{margin:0;font-size:15px;color:var(--mut)}
+.pbar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}.pbar b{font-size:26px}.pbar span{font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}.pbar .bar{flex-basis:100%;height:14px}.pbar .bar i{background:var(--gold)}
+.pcta{display:grid;grid-template-columns:minmax(90px,.7fr) 1fr;border-radius:26px;overflow:hidden;background:#4a1f55}.pcta canvas{width:100%;height:100%;min-height:170px;display:block}.pcta>div{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px}.pcta b{font-size:20px}.pcta p{color:#ecd9f0}.pcta .av{font-size:15px;color:#ffd84d}.pcta .btn{margin-top:auto;padding:0 8px;font-size:17px;line-height:1.15}body.curta2 #pass h2,body.fina #pass h2{font-size:21px}
+.ptr{display:flex;flex-direction:column;gap:8px}.ph,.pr{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:6px;align-items:center}.ph span{text-align:center;font-weight:600;color:var(--mut)}.ptr.so .ph,.ptr.so .pr{grid-template-columns:minmax(0,1fr) 38px}.ptr.so{max-width:360px;margin:0 auto}
+.pr{position:relative}.nv{font-style:normal;font-weight:700;font-size:16px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#24483a;color:var(--mut);justify-self:center;z-index:1}.pr.ok .nv{background:var(--gold);color:#3d2700}
+.pr:not(:last-child)::after{content:"";position:absolute;left:calc(50% - 3px);top:50%;width:6px;height:calc(100% + 8px);background:#24483a}.pr.ok:not(:last-child)::after{background:var(--gold)}.ptr.so .pr::after{left:auto;right:16px}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:86px;padding:8px 8px 12px;border-radius:18px;background:var(--card);text-align:center;overflow:hidden}.pc.vz{background:none}.pc.pg{background:rgba(150,70,170,.3)}.pc.da{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.pc canvas{width:calc(100% + 16px);margin:-8px -8px 4px;aspect-ratio:16/9;display:block}.pc .look{aspect-ratio:16/9}.pc b{font-size:15px;line-height:1.15;font-weight:600}.pc small{font-size:13px;color:var(--mut)}.pc .mo .coin{width:30px;height:30px}
+.pc .tr,.pc .ok{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);min-height:26px}.pc .ok{color:#a9e59a}.pc .tr svg,.pc .ok svg{width:14px;height:14px}.btn.mini{min-height:44px;font-size:15px;padding:0 18px;border-radius:12px;margin-top:4px}
+#passbox .how{margin-top:16px}
+</style>
+<section class="scr sub" id="pass" aria-label="Passe da temporada">
+  <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2 id="passt">Passe</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
+  <div class="pane" id="passbox"></div>
+  <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
+</section>
 <section class="scr sub" id="skins" aria-label="Visual">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Visual</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
   <div class="pane">
@@ -404,7 +424,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
 .tabs button{padding:0 4px;font-size:15px}
 </style>
 <section class="scr sub" id="ach" aria-label="Conquistas">
-  <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Conquistas</h2></div>
+  <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Missões e conquistas</h2></div>
   <div class="pane"><div class="sum" id="asum"></div><div id="adaily"></div><div id="alist"></div><h3 class="dh">Estatísticas</h3><div class="stats" id="astats" style="grid-template-columns:repeat(3,1fr)"></div></div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
 </section>
@@ -981,7 +1001,7 @@ function defaultSave() {
     nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0, fug: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], pp: [], passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -1012,6 +1032,14 @@ function mergeSave(a, b) {
   if (typeof b.pend === 'string' && b.pend.length < 60 && num(b.pendT) > num(o.pendT)) { o.pend = b.pend; o.pendT = num(b.pendT); } // pedido esperando o pagamento cair
   if (Array.isArray(b.buys)) o.buys = [...new Set([...o.buys, ...b.buys.filter(x => typeof x === 'string' && x.length < 60)])].slice(0, 200);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
+  if (Array.isArray(b.pp)) o.pp = [...new Set([...o.pp, ...b.pp.filter(x => /^t\d{1,2}$/.test(x))])];
+  const bp = b.passe;
+  if (bp && typeof bp === 'object' && /^t\d{1,2}$/.test(bp.t)) { // passe: vale a temporada mais nova; na mesma, o maior progresso
+    const A = o.passe, na = +A.t.slice(1) || 0, nb = +bp.t.slice(1), got = Array.isArray(bp.got) ? bp.got.filter(x => /^[fp]\d{1,2}$/.test(x)) : [];
+    for (const k in bp.h || {}) if (/^t\d{1,2}$/.test(k)) A.h[k] = Math.max(num(A.h[k]), num(bp.h[k]));
+    if (nb > na) { if (na) A.h[A.t] = Math.max(num(A.h[A.t]), num(A.p)); A.t = bp.t; A.p = Math.max(0, num(bp.p)); A.got = got; }
+    else if (nb === na) { A.p = Math.max(num(A.p), num(bp.p)); A.got = [...new Set([...A.got, ...got])]; }
+  }
   const bd = b.daily;
   if (bd && typeof bd === 'object' && typeof bd.day === 'string' && bd.day >= o.daily.day) { // missões: vale o dia mais novo; no mesmo dia, o maior progresso
     const same = bd.day === o.daily.day, d = { day: bd.day.slice(0, 10), p: same ? Object.assign({}, o.daily.p) : {}, got: same ? o.daily.got.slice() : [], modes: same ? o.daily.modes.slice() : [] };
@@ -1235,6 +1263,21 @@ const SKINS = [
   { id: 'chefao', name: 'Chefão', price: 0, lock: true, ch: ['Derrote um chefão', () => num(S.stats.bosses), 1], body: ['#3a1620', '#12080c'], out: '#ffc93c', head: '#b3122b', glow: '#ff3b4f', stripes: { p: 2.2, b: [[0.8, 1.3, '#ffc93c']] } },
   { id: 'campea', name: 'Campeã', price: 0, lock: true, ch: ['Vença a Zona que fecha', () => num(S.stats.wins), 1], body: ['#ffffff', '#cfe9ff', '#7fc4ff'], out: '#1c5fa8', shine: true, glow: '#bfe6ff' }
 ];
+// itens do passe: não entram na loja. pass: [temporada, trilha (f grátis, p paga), nível]
+SKINS.push(
+  { id: 'abacaxi', name: 'Abacaxi', body: ['#ffd84a', '#e8a317'], out: '#6b4300', head: '#4caf3a', stripes: { p: 1, b: [[0.4, 0.58, '#a8650a']] }, pass: ['t1', 'f', 10] },
+  { id: 'picole', name: 'Picolé', body: ['#ff8fc0', '#ffc59a', '#fff3c4'], out: '#a8436f', shine: true, pass: ['t1', 'p', 1] },
+  { id: 'tucano', name: 'Tucano', body: ['#23232c', '#101016'], out: '#05050a', head: '#ff8a1f', stripes: { p: 2.6, b: [[0.4, 1.0, '#ffffff'], [1.0, 1.2, '#ffd34d']] }, pass: ['t1', 'p', 7] },
+  { id: 'onda', name: 'Onda', body: ['#c9f8ff', '#2fb4e8', '#0b5fb0'], out: '#063a70', shine: true, glow: '#8fe9ff', pass: ['t1', 'p', 13] },
+  { id: 'solverao', name: 'Sol de verão', body: ['#fff7c2', '#ffc93c', '#ff7a1f', '#e0356b'], out: '#7a1840', shine: true, ember: true, glow: '#ffb03c', pass: ['t1', 'p', 20] },
+  { id: 'bloco', name: 'Bloco de rua', body: ['#ff5fb0', '#ffd34d', '#3fd0ff'], out: '#4a1f6e', pass: ['t2', 'f', 10] },
+  { id: 'frevo', name: 'Frevo', body: ['#ff3b4f'], out: '#5a0a1a', stripes: { p: 2.4, b: [[0.6, 1.2, '#ffd34d'], [1.2, 1.8, '#2f8fe0'], [1.8, 2.4, '#3fbf5a']] }, pass: ['t2', 'p', 1] },
+  { id: 'serpentina', name: 'Serpentina', body: ['#ffffff'], out: '#7a2b8c', stripes: { p: 2, b: [[0.3, 0.6, '#ff5d73'], [0.9, 1.2, '#5fd4ff'], [1.5, 1.8, '#c38bff']] }, shine: true, pass: ['t2', 'p', 7] },
+  { id: 'abrealas', name: 'Abre-alas', body: ['#fff0a6', '#e0a81c', '#8a2be2'], out: '#3a0f66', shine: true, glow: '#ffd34d', pass: ['t2', 'p', 13] },
+  { id: 'bateria', name: 'Rainha da bateria', body: ['#ffffff', '#ffd34d', '#ff2bb0', '#6a1fd1'], out: '#2a0a4a', shine: true, stars: true, glow: '#ff7ae0', pass: ['t2', 'p', 20] }
+);
+const doPasse = L => { for (const o of L) if (o.pass) { o.price = 0; o.lock = true; o.ch = ['', () => S.owned.concat(S.trails, S.unl).includes(o.id) ? 1 : 0, 1]; } };
+doPasse(SKINS);
 SKINS.sort((a, b) => (a.lock ? 1e6 : a.price) - (b.lock ? 1e6 : b.price)); // loja em ordem de preço, especiais no fim
 SKINS.push({ id: 'custom', name: 'Minha cobra', price: 0, custom: true, body: ['#86e86e', '#38a94c'], out: '#1c6a2c' });
 function applyCustom() { // skin montada por quem joga: duas cores, contorno e padrão
@@ -1259,8 +1302,13 @@ const THEMES = [
   { id: 'mar', name: 'Fundo do mar', a: '#2f86b0', b: '#2b7da5', edge: '#0f4563', house: ['#0b3350', '#041a2c'], wall: '#3f8f8a', lit: '#7fd6c8', deco: 'conchas', ambCol: '#d6f4ff' },
   { id: 'vulcao', name: 'Vulcão', a: '#3d1f1b', b: '#361a17', edge: '#120706', house: ['#3b0f0a', '#140403'], wall: '#6b3a2a', lit: '#ff8a4a', deco: 'estrelas', dark: true, ambCol: '#ff7a2a', ch: ['Derrote 3 chefões', () => num(S.stats.bosses), 3] },
   { id: 'neoncity', name: 'Cidade neon', a: '#1a1030', b: '#170d2b', edge: '#ff2bd6', fora: '#2a0b36', house: ['#12082a', '#050212'], wall: '#3cf5ff', lit: '#aefcff', deco: 'pontos', dark: true, amb: 'espaco', ambCol: '#ff7af0', ch: ['Chegue ao nível 5', () => lvlInfo(S.xp).l, 5] },
-  { id: 'arena', name: 'Arena dourada', a: '#f3dc8a', b: '#ecd27a', edge: '#a8801c', house: ['#4a3608', '#211702'], wall: '#b8860b', lit: '#fff0a6', deco: 'estrelas', ambCol: '#ffffff', ch: ['Vença 3 vezes a Zona que fecha', () => num(S.stats.wins), 3] }
+  { id: 'arena', name: 'Arena dourada', a: '#f3dc8a', b: '#ecd27a', edge: '#a8801c', house: ['#4a3608', '#211702'], wall: '#b8860b', lit: '#fff0a6', deco: 'estrelas', ambCol: '#ffffff', ch: ['Vença 3 vezes a Zona que fecha', () => num(S.stats.wins), 3] },
+  { id: 'posol', name: 'Pôr do sol', a: '#ffb98a', b: '#ffad79', edge: '#a83a4a', house: ['#5a1f4a', '#250b2a'], wall: '#a8605a', lit: '#ffd9b0', deco: 'conchas', amb: 'praia', ambCol: '#fff1cf', pass: ['t1', 'p', 5] },
+  { id: 'piscina', name: 'Piscina', a: '#86e4f2', b: '#7adceb', edge: '#1f7fa0', house: ['#0e5a78', '#062c3e'], wall: '#e9f6fa', lit: '#ffffff', deco: 'pontos', amb: 'mar', ambCol: '#ffffff', pass: ['t1', 'p', 15] },
+  { id: 'avenida', name: 'Avenida', a: '#2a1240', b: '#250f39', edge: '#ffc93c', fora: '#3a1450', house: ['#1d0a30', '#0a0314'], wall: '#8a2be2', lit: '#ffd34d', deco: 'estrelas', dark: true, amb: 'espaco', ambCol: '#ffd34d', pass: ['t2', 'p', 5] },
+  { id: 'salao', name: 'Baile de salão', a: '#ffe3f1', b: '#fbd6ea', edge: '#b03a8a', house: ['#5c1f66', '#2a0c33'], wall: '#c06ad0', lit: '#fff0c0', deco: 'flores', ambCol: '#ffd34d', pass: ['t2', 'p', 15] }
 ];
+doPasse(THEMES);
 const themeById = id => THEMES.find(t => t.id === id) || THEMES[0];
 
 const ACHS = [
@@ -1309,13 +1357,13 @@ const PAY_SITE = SITE + 'jogar/'; // o jogo no site (a página inicial fica um n
 // custo em moedas: três vezes o valor de tabela (o 'price' das skins também define a raridade e o preço em reais, por isso o custo fica à parte)
 const COIN_X = 3;
 for (const o of [...SKINS, ...THEMES]) o.custo = o.price * COIN_X;
-const isPremium = (k, o) => k === 'sk' ? o.price > 100 && !o.lock && !o.custom : k === 'tr' ? o.price > 0 && !o.ch : false;
-const brlCents = (k, o) => k === 'sk' ? (o.price <= 200 ? 490 : o.price <= 300 ? 790 : 1290) : (o.price <= 100 ? 390 : o.price <= 200 ? 490 : o.price <= 300 ? 590 : 690);
+const isPremium = (k, o) => k === 'sk' ? o.price > 100 && !o.lock && !o.custom : k === 'tr' ? o.price > 0 && !o.ch : k === 'ps';
+const brlCents = (k, o) => k === 'ps' ? PASS_CENTS : k === 'sk' ? (o.price <= 200 ? 490 : o.price <= 300 ? 790 : 1290) : (o.price <= 100 ? 390 : o.price <= 200 ? 490 : o.price <= 300 ? 590 : 690);
 const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
 // no aplicativo Android, item digital só pode ser vendido pelo Google Play: cada item pago é um produto cadastrado lá (skin_ouro, efeito_neve...).
 // PLAY.list recebe do celular os produtos que existem e o preço de cada um; o que não está à venda nem aparece na loja
 const PLAY = { list: {} };
-const playId = (k, o) => (k === 'sk' ? 'skin_' : 'efeito_') + o.id;
+const playId = (k, o) => ({ sk: 'skin_', tr: 'efeito_', ps: 'passe_' })[k] + o.id;
 const onSale = (k, o) => !APP || !!PLAY.list[playId(k, o)];
 const payPrice = (k, o) => APP ? String(PLAY.list[playId(k, o)] || '') : brl(brlCents(k, o));
 const TRAILS = [
@@ -1333,8 +1381,26 @@ const TRAILS = [
   { id: 'chamaazul', name: 'Chama azul', price: 0, up: true, cols: ['#ffffff', '#7fd4ff', '#1f6fd1'], ch: ['Derrote 20 cobras numa partida do Livre 360°', () => num(S.stats.maxKillsFree), 20] },
   { id: 'coroas', name: 'Coroas', price: 0, shape: 'star', cols: ['#ffd34d', '#fff0a6'], ch: ['Ganhe um pódio online em 1º lugar', () => num(S.stats.podium), 1] }
 ];
+TRAILS.push(
+  { id: 'gotas', name: 'Gotinhas', up: true, cols: ['#bdeaff', '#7fd4ff', '#3fa8e8'], pass: ['t1', 'f', 5] },
+  { id: 'marola', name: 'Marola', shape: 'ring', cols: ['#ffffff', '#7fe9ff', '#2fb4e8'], pass: ['t1', 'p', 3] },
+  { id: 'petalas', name: 'Pétalas', shape: 'leaf', up: true, cols: ['#ff8fc0', '#ffc2dd', '#ffffff'], pass: ['t1', 'p', 10] },
+  { id: 'raiosol', name: 'Raios de sol', shape: 'star', up: true, cols: ['#fff3a6', '#ffc93c', '#ff7a1f'], pass: ['t1', 'p', 18] },
+  { id: 'papel', name: 'Papel picado', shape: 'square', cols: ['#ffc2dd', '#ffe9a6', '#c2f0ff', '#d9c8ff'], pass: ['t2', 'f', 5] },
+  { id: 'fitas', name: 'Fitas', shape: 'ring', up: true, cols: ['#ff5d73', '#ffd34d', '#5fd4ff', '#c38bff'], pass: ['t2', 'p', 3] },
+  { id: 'purpurina', name: 'Purpurina', shape: 'star', cols: ['#ff7ae0', '#ffd34d', '#ffffff', '#b38cff'], pass: ['t2', 'p', 10] },
+  { id: 'luzes', name: 'Luzes da avenida', up: true, cols: ['#ffd34d', '#ff2bb0', '#3cf5ff'], pass: ['t2', 'p', 18] }
+);
+doPasse(TRAILS);
+/* passe da temporada: trinta dias cada, a partir de 27 de dezembro de 2026. f: trilha grátis por nível; p: trilha paga, níveis 1 a 20. Número é moeda.
+   O servidor de pagamento e o produto do Google Play (passe_t1, passe_t2...) usam as mesmas temporadas */
+const PASS_INI = Date.UTC(2026, 11, 27), PASS_DIAS = 30, PASS_N = 20, PASS_LV = 600, PASS_MAX = 250, PASS_MIS = 100, PASS_TRES = 100, PASS_CENTS = 1990;
+const PASSES = [
+  { id: 't1', name: 'Verão', f: { 1: 50, 3: 50, 5: 'tr:gotas', 7: 60, 10: 'sk:abacaxi', 12: 70, 14: 70, 16: 80, 18: 80, 20: 150 }, p: ['sk:picole', 100, 'tr:marola', 100, 'th:posol', 100, 'sk:tucano', 120, 120, 'tr:petalas', 120, 120, 'sk:onda', 150, 'th:piscina', 150, 150, 'tr:raiosol', 200, 'sk:solverao'] },
+  { id: 't2', name: 'Carnaval', f: { 1: 50, 3: 50, 5: 'tr:papel', 7: 60, 10: 'sk:bloco', 12: 70, 14: 70, 16: 80, 18: 80, 20: 150 }, p: ['sk:frevo', 100, 'tr:fitas', 100, 'th:avenida', 100, 'sk:serpentina', 120, 120, 'tr:purpurina', 120, 120, 'sk:abrealas', 150, 'th:salao', 150, 150, 'tr:luzes', 200, 'sk:bateria'] }
+];
 const chDone = o => !o.ch || o.ch[1]() >= o.ch[2];
-const chTxt = o => o.ch ? `${o.ch[0]} (${fmt(Math.min(o.ch[1](), o.ch[2]))}/${fmt(o.ch[2])})` : '';
+const chTxt = o => o.pass ? `Passe ${(PASSES.find(t => t.id === o.pass[0]) || {}).name}, ${o.pass[1] === 'p' ? 'trilha paga' : 'grátis'}, nível ${o.pass[2]}` : o.ch ? `${o.ch[0]} (${fmt(Math.min(o.ch[1](), o.ch[2]))}/${fmt(o.ch[2])})` : '';
 const trailById = id => TRAILS.find(t => t.id === id) || TRAILS[0];
 const JSENS = { baixa: { dz: 0.32, turn: 4.0 }, media: { dz: 0.2, turn: 5.6 }, alta: { dz: 0.11, turn: 7.6 } };
 
@@ -2188,7 +2254,7 @@ let CN = { key: '', m: new Map() };
 const AGUA = {
   jardim: ['#d9c98a', '#7fd3f2', '#3f9fdb', '#ffffff'], noite: ['#33455f', '#2f6f9f', '#173f66', '#bfe6ff'], praia: ['#fff3cf', '#7fe0ea', '#2fa9c9', '#ffffff'], lcd: ['#6f8d0e', '#86a512', '#5f7d0c', '#c9e04a'],
   gelo: ['#ffffff', '#a9e2fb', '#5db4e6', '#ffffff'], espaco: ['#3a2c78', '#5a46c9', '#2a1c78', '#d9ccff'], outono: ['#c98f4a', '#79c3d6', '#3b87a8', '#fff3dc'], doce: ['#fff4fa', '#ff9fcb', '#ee6aa8', '#ffffff'],
-  deserto: ['#8fae54', '#74d3cf', '#2a9aa3', '#ffffff'], mar: ['#3f9bb8', '#1f6d95', '#0d4a6e', '#bdf0ff'], vulcao: ['#241009', '#5fb7b0', '#1f6f74', '#d8fff5'], neoncity: ['#ff2bd6', '#2a1a6a', '#140a3c', '#3cf5ff'], arena: ['#b8860b', '#7fd3e6', '#3f9fc4', '#fff6cf']
+  deserto: ['#8fae54', '#74d3cf', '#2a9aa3', '#ffffff'], mar: ['#3f9bb8', '#1f6d95', '#0d4a6e', '#bdf0ff'], vulcao: ['#241009', '#5fb7b0', '#1f6f74', '#d8fff5'], neoncity: ['#ff2bd6', '#2a1a6a', '#140a3c', '#3cf5ff'], posol: ['#fff0c9', '#ffd0b0', '#e07a6a', '#ffffff'], piscina: ['#ffffff', '#4fc3e0', '#1f8fc0', '#ffffff'], avenida: ['#ffc93c', '#5a2a9a', '#2a0f5a', '#ffd34d'], salao: ['#fff4fa', '#d9a0f0', '#a85fd0', '#ffffff'], arena: ['#b8860b', '#7fd3e6', '#3f9fc4', '#fff6cf']
 };
 function sorteio(a, b) { let h = (Math.round(a * 97) * 73856093 ^ Math.round(b * 89) * 19349663) >>> 0; return () => { h = h + 0x6d2b79f5 >>> 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function pronto(tipo, k, cell, mw, mh, f) { // devolve o desenho guardado, ou faz agora
@@ -2918,6 +2984,7 @@ function showScreen(id) {
   if (id === 'menu') renderMenu();
   else if (id === 'skins') renderVisual();
   else if (id === 'shop') renderShop();
+  else if (id === 'pass') { renderPass(); const r = $('#passbox .pr[data-n="' + Math.max(1, passLvl(S.passe.p)) + '"]'); if (r && passLvl(S.passe.p) > 2) $('#pass .pane').scrollTop = Math.max(0, r.offsetTop - 180); else $('#pass .pane').scrollTop = 0; }
   else if (id === 'rank') renderRank();
   else if (id === 'ach') renderAch();
   else if (id === 'set') renderSettings();
@@ -3104,6 +3171,7 @@ function renderMenu() {
   for (const b of $$('#speed button')) b.setAttribute('aria-pressed', +b.dataset.v === S.speed);
   $('[data-go="shop"].tile').classList.toggle('dot', todayOffers().some(x => !hasIt(x) && x.price <= S.coins));
   $('[data-go="skins"]').classList.toggle('dot', SKINS.some(sk => !sk.lock && !sk.ch && !isPremium('sk', sk) && !S.owned.includes(sk.id) && sk.custo <= S.coins));
+  { const t = passSync(); $('[data-go="pass"]').classList.toggle('dot', !!t && passPronto(t, S.passe.p, S.passe.got).length > 0); }
   $('[data-go="ach"]').classList.toggle('dot', ensureDaily().got.length < 3);
   requestAnimationFrame(() => centerMode(false));
 }
@@ -3187,7 +3255,7 @@ function renderVisual() {
         : isPremium('sk', sk) ? payBtn('sk', sk) : `<button class="btn gold" data-buy="${sk.id}"${S.coins < sk.custo ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(sk.custo)}</button>`) + edit;
       return `<div class="card${eq ? ' eq' : ''}">${sk.price > 0 && !sk.lock ? rarTag(sk.price) : ''}<canvas data-sk="${sk.id}" aria-hidden="true"></canvas><span class="nm">${esc(sk.name)}</span>${act}</div>`;
     }).join('')
-    : THEMES.map(th => {
+    : THEMES.filter(th => shown('th', th)).map(th => {
       const eq = S.theme === th.id, own = !th.price || S.themes.includes(th.id);
       const act = eq ? inUse : th.ch && !S.unl.includes(th.id) ? `<span class="lk">${esc(chTxt(th))}</span>` : own ? `<button class="btn" data-theme="${th.id}">Usar</button>`
         : `<button class="btn gold" data-thbuy="${th.id}"${S.coins < th.custo ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(th.custo)}</button>`;
@@ -3201,15 +3269,16 @@ const rarOf = p => p <= 100 ? 0 : p <= 200 ? 1 : p <= 300 ? 2 : 3;
 const rarTag = p => `<span class="rar r${rarOf(p)}">${RAR[rarOf(p)]}</span>`;
 const CHEST_PRICE = 120 * COIN_X;
 const faltam = n => n === 1 ? 'Falta 1 moeda' : `Faltam ${fmt(n)} moedas`;
-const byKind = (k, id) => k === 'sk' ? skinById(id) : k === 'tr' ? trailById(id) : themeById(id);
-const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : x.k === 'tr' ? S.trails.includes(x.o.id) : !x.o.price || S.themes.includes(x.o.id);
+const byKind = (k, id) => k === 'ps' ? PASSES.find(t => t.id === id) : k === 'sk' ? skinById(id) : k === 'tr' ? trailById(id) : themeById(id);
+const hasIt = x => x.k === 'sk' ? S.owned.includes(x.o.id) : x.k === 'ps' ? S.pp.includes(x.o.id) : x.k === 'tr' ? S.trails.includes(x.o.id) : x.o.ch ? S.unl.includes(x.o.id) : !x.o.price || S.themes.includes(x.o.id);
 function giveIt(x) {
+  if (x.k === 'ps') { passCompra(x.o.id); return; }
   if (x.k === 'sk') { if (!S.owned.includes(x.o.id)) S.owned.push(x.o.id); S.skin = x.o.id; if (D) D.snakes[0].skin = S.skin; }
   else if (x.k === 'tr') { if (!S.trails.includes(x.o.id)) S.trails.push(x.o.id); S.trail = x.o.id; }
-  else { if (!S.themes.includes(x.o.id)) S.themes.push(x.o.id); S.theme = x.o.id; boardKey = ''; drawHouse(); }
+  else { if (x.o.ch) { if (!S.unl.includes(x.o.id)) S.unl.push(x.o.id); } else if (!S.themes.includes(x.o.id)) S.themes.push(x.o.id); S.theme = x.o.id; boardKey = ''; drawHouse(); }
 }
 function payBtn(k, o) { return `<button class="btn pay" data-pay="${k}:${o.id}">${esc(payPrice(k, o))}</button>`; }
-const shown = (k, o) => !isPremium(k, o) || onSale(k, o) || hasIt({ k, o }); // no aplicativo, item pago sem produto no Google Play não aparece
+const shown = (k, o) => o.pass ? hasIt({ k, o }) || (passNow() || {}).id === o.pass[0] && (o.pass[1] === 'f' || passVende(passNow())) : !isPremium(k, o) || onSale(k, o) || hasIt({ k, o }); // no aplicativo, item pago sem produto no Google Play não aparece
 function coinPool() { // o que dá para ganhar com moedas e ainda não é seu: skins comuns e cenários
   return SKINS.filter(k => k.price > 0 && !k.lock && !k.custom && !isPremium('sk', k) && !S.owned.includes(k.id)).map(o => ({ k: 'sk', o }))
     .concat(THEMES.filter(t => t.price > 0 && !S.themes.includes(t.id)).map(o => ({ k: 'th', o })));
@@ -3228,10 +3297,10 @@ const DESC = {
   'tr-brilho': 'Pontinhos de luz por onde você passa.', 'tr-folhas': 'Folhas verdes e de outono pelo caminho.', 'tr-bolhas': 'Bolhas que sobem devagar.', 'tr-neve': 'Flocos de neve caindo do rabo.', 'tr-coracoes': 'Corações subindo atrás da cobra.', 'tr-fogo': 'Chamas que sobem no seu caminho.', 'tr-estrelas': 'Uma trilha de estrelas douradas.', 'tr-raios': 'Raios amarelos estalando atrás de você.', 'tr-arcoiris': 'Seis cores acesas em cada movimento.',
   'th-noite': 'Escuro e tranquilo, bom para jogar à noite.', 'th-praia': 'Areia clara e fundo de mar.', 'th-lcd': 'A tela verde dos jogos antigos.', 'th-gelo': 'Chão congelado, branco e azul.', 'th-outono': 'Tons de laranja e terra.', 'th-doce': 'Tudo cor-de-rosa, como vitrine de doces.', 'th-deserto': 'Areia quente a perder de vista.', 'th-espaco': 'Jogue no meio do espaço.', 'th-mar': 'Azul profundo, embaixo da água.'
 };
-const descOf = x => DESC[x.k + '-' + x.o.id] || '';
+const descOf = x => x.o.pass ? chTxt(x.o) + '.' : DESC[x.k + '-' + x.o.id] || '';
 let stabNow = 'hot';
 function shopAct(x, price) {
-  return hasIt(x) ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>É seu</span>' : price === 'pay' ? payBtn(x.k, x.o)
+  return hasIt(x) ? '<span class="btn leaf"><svg class="i"><use href="#i-check"/></svg>É seu</span>' : price === 'passe' ? '' : price === 'pay' ? payBtn(x.k, x.o)
     : `<button class="btn gold" data-sbuy="${x.k}:${x.o.id}:${price}"${S.coins < price ? ' data-short="1"' : ''}><i class="coin s"></i>${fmt(price)}</button>`;
 }
 function shopCard(x, price, extra) {
@@ -3239,10 +3308,10 @@ function shopCard(x, price, extra) {
   return `<div class="card r${r}"><canvas data-${x.k}="${x.o.id}" aria-hidden="true"></canvas><button class="look" data-look="${x.k}:${x.o.id}:${price}" aria-label="Ver ${esc(x.o.name)}"></button>${x.k === 'sk' ? rarTag(x.o.price) : ''}<span class="nm">${esc(x.o.name)}</span><span class="ds">${esc(descOf(x))}</span>${extra || ''}${shopAct(x, price)}</div>`;
 }
 function openItem(code) { // janela do item: prévia grande se mexendo, descrição e características
-  const [k, id, pr] = code.split(':'), o = byKind(k, id); if (!o) return; const x = { k, o }, price = pr === 'pay' ? 'pay' : +pr;
+  const [k, id, pr] = code.split(':'), o = byKind(k, id); if (!o) return; const x = { k, o }, price = pr === 'pay' || pr === 'passe' ? pr : +pr;
   const cv = $('#mitcv'); delete cv.dataset.sk; delete cv.dataset.tr; delete cv.dataset.th; cv.dataset[k] = id;
   $('#mitt').textContent = o.name; $('#mitd').textContent = descOf(x);
-  const tg = k === 'sk' ? [RAR[rarOf(o.price)], o.glow && 'Luz em volta', o.stars && 'Estrelas', o.shine && 'Polida', o.ember && 'Faíscas', o.stripes && 'Listras', o.rainbow && 'Muda de cor', o.square && 'Pixelada'] : k === 'tr' ? ['Efeito', o.up && 'Sobe no ar', 'Combina com qualquer skin'] : ['Cenário', 'Todos os modos'];
+  const tg = k === 'sk' ? [o.pass ? 'Só no passe' : RAR[rarOf(o.price)], o.glow && 'Luz em volta', o.stars && 'Estrelas', o.shine && 'Polida', o.ember && 'Faíscas', o.stripes && 'Listras', o.rainbow && 'Muda de cor', o.square && 'Pixelada'] : k === 'tr' ? ['Efeito', o.up && 'Sobe no ar', 'Combina com qualquer skin'] : ['Cenário', 'Todos os modos'];
   $('#mitg').innerHTML = tg.filter(Boolean).map(t => `<span>${t}</span>`).join('');
   $('#mitb').innerHTML = (hasIt(x) ? `<button class="btn gold" data-eq="${k}:${id}">Usar agora</button>` : shopAct(x, price)) + '<button class="btn ghost" data-x="1">Fechar</button>';
   openModal('mitem'); requestAnimationFrame(() => { drawCardPreview(cv); shopAnim(); });
@@ -3298,7 +3367,7 @@ function openChest() {
 function showPrize(x, text, title) {
   $('#pztitle').textContent = title || (x.k === 'th' ? 'Cenário: ' : '') + x.o.name + '!';
   $('#pztext').textContent = text;
-  const cv = $('#pzcv'); delete cv.dataset.sk; delete cv.dataset.tr; delete cv.dataset.th; cv.dataset[x.k] = x.o.id;
+  const cv = $('#pzcv'), y = x.k === 'ps' ? passItem(x.o.p[PASS_N - 1]) : x; delete cv.dataset.sk; delete cv.dataset.tr; delete cv.dataset.th; cv.dataset[y.k] = y.o.id;
   $('#pzuse').onclick = () => { Snd.click(); closeModal('mprize'); };
   openModal('mprize'); requestAnimationFrame(() => drawCardPreview(cv)); confetti($('#mprize .box')); Snd.ach();
 }
@@ -3309,10 +3378,12 @@ function info(t, x) { ask(t, x, 'Entendi', () => { }); }
 function payStart(code) {
   const [k, id] = code.split(':'), o = byKind(k, id); if (!o || !isPremium(k, o)) return;
   if (APP) { if (onSale(k, o)) { Snd.click(); appDo('comprar', playId(k, o)); } return; } // o Google Play mostra o preço e pede a confirmação
-  const price = brl(brlCents(k, o)); Snd.click();
-  if (!PAY_URL) { info('Loja em preparação', `${o.name} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
+  const price = brl(brlCents(k, o)), ps = k === 'ps' && passInfo(id), nome = ps ? 'Passe ' + o.name : o.name; Snd.click();
+  if (ps && ps.acabou) { info('Temporada encerrada', 'O ' + nome + ' já terminou.'); return; }
+  if (!PAY_URL) { info('Loja em preparação', `${nome} vai custar ${price}. O pagamento por Pix e cartão ainda está sendo ligado; logo dá para comprar.`); return; }
+  if (noAntigo() && !instalado()) { ask('Compre no endereço novo', 'As compras são feitas em www.snakeon.com.br. Seu progresso vai junto.', 'Ir com meu progresso', levaProgresso); return; } // o pagamento volta para o endereço novo
   if (!payOk()) { info('Compre pelo site', `Compras com dinheiro só pelo site do jogo: ${PAY_SITE}. Depois use "Restaurar compra" aqui com o código do pedido.`); return; }
-  ask('Comprar ' + o.name + '?', `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. Você vai para a página de pagamento e volta para o jogo. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
+  ask('Comprar ' + nome + '?', (ps ? `Vale até ${ps.fim}. Os prêmios abrem conforme você sobe de nível jogando. ` : '') + `Custa ${price}, pago pelo Mercado Pago com Pix ou cartão. Você vai para a página de pagamento e volta para o jogo. Menor de 18 anos: peça a um responsável.`, 'Pagar ' + price, async () => {
     try {
       const r = await fetch(PAY_URL + '/comprar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: k + '-' + id }) });
       const d = await r.json(); if (!r.ok || !d.url || !d.pedido) throw 0;
@@ -3321,17 +3392,17 @@ function payStart(code) {
   });
 }
 /* recados do Google Play (aplicativo Android) */
-const playItem = id => { const m = /^(skin|efeito)_([a-z0-9]+)$/.exec(String(id)); if (!m) return null; const k = m[1] === 'skin' ? 'sk' : 'tr', o = (k === 'sk' ? SKINS : TRAILS).find(x => x.id === m[2]); return o && isPremium(k, o) ? { k, o } : null; };
-const playAll = () => SKINS.filter(o => isPremium('sk', o)).map(o => playId('sk', o)).concat(TRAILS.filter(o => isPremium('tr', o)).map(o => playId('tr', o)));
+const playItem = id => { const m = /^(skin|efeito|passe)_([a-z0-9]+)$/.exec(String(id)); if (!m) return null; const k = { skin: 'sk', efeito: 'tr', passe: 'ps' }[m[1]], o = (k === 'sk' ? SKINS : k === 'ps' ? PASSES : TRAILS).find(x => x.id === m[2]); return o && isPremium(k, o) ? { k, o } : null; };
+const playAll = () => SKINS.filter(o => isPremium('sk', o)).map(o => playId('sk', o)).concat(TRAILS.filter(o => isPremium('tr', o)).map(o => playId('tr', o))).concat(passNow() ? [playId('ps', passNow())] : []);
 function playMsg(e) {
   if (!e || typeof e !== 'object') return;
-  const redo = () => { if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); };
+  const redo = () => { if (screen === 'pass') renderPass(); else if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); };
   if (e.t === 'produtos') { const l = {}; for (const id in e.lista || {}) if (playItem(id)) l[id] = e.lista[id]; PLAY.list = l; redo(); }
   else if (e.t === 'seu') { // novo: acabou de comprar. Senão é compra antiga voltando com a conta Google (aparelho novo, jogo reinstalado)
     let n = 0, ult = null;
-    for (const id of e.ids || []) { const x = playItem(id); if (!x || hasIt(x)) continue; n++; ult = x; if (e.novo) giveIt(x); else (x.k === 'sk' ? S.owned : S.trails).push(x.o.id); }
+    for (const id of e.ids || []) { const x = playItem(id); if (!x || hasIt(x)) continue; n++; ult = x; if (e.novo || x.k === 'ps') giveIt(x); else (x.k === 'sk' ? S.owned : S.trails).push(x.o.id); }
     if (n) { save(); checkAch(); redo(); }
-    if (e.novo && ult) showPrize(ult, 'Compra confirmada! Já está em uso. Ela fica na sua conta Google e volta sozinha se você trocar de aparelho.', 'Obrigado!');
+    if (e.novo && ult) showPrize(ult, (ult.k === 'ps' ? 'Trilha paga do Passe ' + ult.o.name + ' liberada! ' : 'Compra confirmada! Já está em uso. ') + 'A compra fica na sua conta Google e volta sozinha se você trocar de aparelho.', 'Obrigado!');
     else if (e.pedido) toast(n ? 'Compras restauradas!' : (e.ids || []).length ? 'Suas compras já estão aqui.' : 'Nenhuma compra nesta conta Google.', 'check');
   }
   else if (e.t === 'pendente') toast('Pagamento em análise. O item chega assim que o Google Play confirmar.', 'clock');
@@ -3347,8 +3418,8 @@ async function payCheck(code, quiet) {
       const [k, id] = [code.slice(0, 2), code.slice(3, code.lastIndexOf('-'))], o = byKind(k, id); if (!o) return false;
       const x = { k, o }, novo = !hasIt(x); giveIt(x);
       if (!S.buys.includes(code)) S.buys.push(code); if (S.pend === code) { S.pend = ''; S.pendT = Date.now(); } save();
-      if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual();
-      showPrize(x, (novo ? 'Compra confirmada! ' : 'Compra restaurada! ') + 'Guarde o código do pedido para recuperar em outro aparelho: ' + code.toUpperCase(), 'Obrigado!');
+      if (screen === 'shop') renderShop(); else if (screen === 'skins') renderVisual(); else if (screen === 'pass') renderPass(); else if (k === 'ps' && !G) showScreen('pass');
+      showPrize(x, (k === 'ps' ? 'Trilha paga do Passe ' + o.name + ' liberada. ' : '') + (novo ? 'Compra confirmada! ' : 'Compra restaurada! ') + 'Guarde o código do pedido para recuperar em outro aparelho: ' + code.toUpperCase(), 'Obrigado!');
       return true;
     }
     const st = d && d.status;
@@ -3451,12 +3522,12 @@ function dailyAfterGame(g, sc, secs) {
   if (!d.modes.includes(g.mode)) d.modes.push(g.mode); p.modes = d.modes.length;
   if (g.royale && g.place >= 1 && g.place <= 3) add('top3', 1);
   let coins = 0;
-  for (const m of todayMissions()) if (!d.got.includes(m.id) && num(p[m.id]) >= m.goal) { d.got.push(m.id); coins += m.coins; S.coins += m.coins; toast(`Missão cumprida: ${m.txt} (+${m.coins} moedas)`, 'check'); }
+  for (const m of todayMissions()) if (!d.got.includes(m.id) && num(p[m.id]) >= m.goal) { d.got.push(m.id); coins += m.coins; S.coins += m.coins; toast(`Missão cumprida: ${m.txt} (+${m.coins} moedas)`, 'check'); passGain(PASS_MIS); }
   if (coins) Snd.ach();
   if (d.got.length >= 3 && S.streak.last !== d.day) { // as três do dia: a sequência cresce e o prêmio também
     const y = new Date(); y.setDate(y.getDate() - 1); const yk = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
     S.streak = { n: S.streak.last === yk ? S.streak.n + 1 : 1, last: d.day };
-    const bonus = Math.min(150, 20 * S.streak.n); S.coins += bonus; coins += bonus;
+    passGain(PASS_TRES); const bonus = Math.min(150, 20 * S.streak.n); S.coins += bonus; coins += bonus;
     setTimeout(() => toast(`Sequência de ${S.streak.n} ${S.streak.n === 1 ? 'dia' : 'dias'}! +${bonus} moedas`, 'crown'), 1400);
   }
   return coins;
@@ -3536,7 +3607,7 @@ async function progLoad(txt) {
 }
 // o que foi pago com dinheiro continua valendo mesmo apagando o progresso ou trazendo o de outro aparelho
 function voltaPagos(codes) {
-  for (const c of codes || []) { const m = /^(sk|tr)-([a-z0-9]+)-[a-f0-9]{12}$/.exec(c); if (!m) continue; const o = (m[1] === 'sk' ? SKINS : TRAILS).find(x => x.id === m[2]), l = m[1] === 'sk' ? S.owned : S.trails; if (o && !l.includes(o.id)) l.push(o.id); if (!S.buys.includes(c)) S.buys.push(c); }
+  for (const c of codes || []) { const m = /^(sk|tr|ps)-([a-z0-9]+)-[a-f0-9]{12}$/.exec(c); if (!m) continue; if (m[1] === 'ps') { if (byKind('ps', m[2]) && !S.pp.includes(m[2])) S.pp.push(m[2]); if (!S.buys.includes(c)) S.buys.push(c); continue; } const o = (m[1] === 'sk' ? SKINS : TRAILS).find(x => x.id === m[2]), l = m[1] === 'sk' ? S.owned : S.trails; if (o && !l.includes(o.id)) l.push(o.id); if (!S.buys.includes(c)) S.buys.push(c); }
 }
 /* mudança para www.snakeon.com.br: o endereço antigo continua abrindo o jogo, e o progresso vai junto no link */
 const noAntigo = () => !APP && location.hostname === CASA_VELHA;
@@ -3601,6 +3672,7 @@ function buildUI() {
   $('#mitem').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeModal('mitem'); if (b.dataset.pay) payStart(b.dataset.pay); else if (b.dataset.sbuy) shopBuy(b.dataset.sbuy); else { Snd.click(); if (b.dataset.eq) { const [k, id] = b.dataset.eq.split(':'); giveIt({ k, o: byKind(k, id) }); save(); renderShop(); toast('Em uso!', 'check'); } } });
   $('#shop').addEventListener('click', e => { const b = e.target.closest('button[data-sbuy],button[data-pay],button[data-look]'); if (!b) return; if (b.dataset.look) { Snd.click(); openItem(b.dataset.look); return; } if (b.dataset.pay) payStart(b.dataset.pay); else shopBuy(b.dataset.sbuy); });
   $('#payrest').addEventListener('click', () => { Snd.click(); if (APP) { appDo('restaurar'); return; } $('#rscode').value = ''; openModal('mrest'); });
+  $('#pass').addEventListener('click', onPassClick);
   $('#rsok').addEventListener('click', async () => { Snd.click(); const ok = await payCheck($('#rscode').value); if (ok) closeModal('mrest'); });
   $('#chestbuy').addEventListener('click', openChest);
   for (const b of $$('#vtabs button')) b.addEventListener('click', () => { vtab = b.dataset.t; Snd.click(); renderVisual(); });
@@ -3652,6 +3724,82 @@ function buildUI() {
   });
   $('#ayes').onclick = () => { closeModal('mask'); const f = askFn; askFn = null; if (f) f(); };
   for (const b of $$('[data-close]')) b.addEventListener('click', () => { Snd.click(); b.closest('.modal').classList.remove('on'); });
+}
+
+/* ---------- passe da temporada: 20 níveis, trilha grátis e trilha paga. Os pontos vêm só de jogar ---------- */
+function passInfo(id) { // sem id: a temporada de hoje. Vai pelo calendário do aparelho
+  const d = new Date(), dia = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - PASS_INI) / 864e5), n = id ? +id.slice(1) : Math.max(1, Math.floor(dia / PASS_DIAS) + 1), t = PASSES[n - 1];
+  if (!t) return null;
+  const fim = new Date(PASS_INI + (n * PASS_DIAS - 1) * 864e5);
+  return Object.assign({ n, fim: String(fim.getUTCDate()).padStart(2, '0') + '/' + String(fim.getUTCMonth() + 1).padStart(2, '0'), resta: n * PASS_DIAS - Math.max(0, dia), acabou: dia >= n * PASS_DIAS }, t);
+}
+const passNow = () => passInfo();
+const passLvl = p => Math.min(PASS_N, Math.floor(num(p) / PASS_LV));
+const passPago = id => S.pp.includes(id);
+const passVende = t => passPago(t.id) || onSale('ps', t); // no aplicativo, a trilha paga só aparece se o produto existir no Google Play
+const passItem = r => typeof r === 'string' ? { k: r.slice(0, 2), o: byKind(r.slice(0, 2), r.slice(3)) } : null;
+function passDa(r) { // entrega um prêmio: moedas ou item (sem trocar o que está em uso)
+  if (typeof r === 'number') { S.coins += r; return r + ' moedas'; }
+  const { k, o } = passItem(r), l = k === 'sk' ? S.owned : k === 'tr' ? S.trails : S.unl; if (!l.includes(o.id)) l.push(o.id);
+  return { sk: 'Skin ', tr: 'Rastro ', th: 'Cenário ' }[k] + o.name;
+}
+function passPronto(t, p, got) { // o que já dá para pegar: [chave, prêmio]
+  const out = []; for (let n = 1; n <= passLvl(p); n++) { if (t.f[n] !== undefined && !got.includes('f' + n)) out.push(['f' + n, t.f[n]]); if (passPago(t.id) && !got.includes('p' + n)) out.push(['p' + n, t.p[n - 1]]); }
+  return out;
+}
+function passSync() { // virou a temporada: o que ficou sem pegar é entregue, e a nova começa do zero
+  const P = S.passe, now = passNow(), id = now ? now.id : ''; if (P.t === id) return now;
+  const velha = P.t && passInfo(P.t); let n = 0;
+  if (velha && !velha.acabou) return velha; // relógio do aparelho voltou no tempo: a temporada guardada continua
+  if (velha) { for (const [, r] of passPronto(velha, P.p, P.got)) { passDa(r); n++; } P.h[P.t] = num(P.p); }
+  P.t = id; P.p = 0; P.got = []; save();
+  if (n) setTimeout(() => toast(`O passe ${velha.name} acabou. ${n === 1 ? 'O prêmio que faltava foi entregue.' : 'Os ' + n + ' prêmios que faltavam foram entregues.'}`, 'crown'), 800);
+  return now;
+}
+function passGain(n) {
+  const t = passSync(); if (!t || t.acabou || !(n > 0)) return;
+  const a = passLvl(S.passe.p); S.passe.p = Math.min(PASS_LV * PASS_N, num(S.passe.p) + Math.round(n)); const b = passLvl(S.passe.p);
+  if (b > a) setTimeout(() => { toast(`Passe: nível ${b}! ${passPronto(t, S.passe.p, S.passe.got).length ? 'Tem prêmio para pegar.' : ''}`, 'crown'); }, 2100);
+}
+function passCompra(id) { // pagou: a trilha abre na hora, com tudo dos níveis já alcançados
+  if (!S.pp.includes(id)) S.pp.push(id);
+  const now = passSync(), t = passInfo(id);
+  if (t && (!now || now.id !== id)) for (let n = 1; n <= passLvl(S.passe.h[id]); n++) passDa(t.p[n - 1]); // o Pix caiu depois do fim: entrega o que a pessoa alcançou
+}
+function passPega(q) {
+  const t = passSync(); if (!t) return; const l = passPronto(t, S.passe.p, S.passe.got).filter(x => !q || x[0] === q); if (!l.length) return;
+  const nomes = []; let moedas = 0; for (const [k, r] of l) { S.passe.got.push(k); const s = passDa(r); if (typeof r === 'number') moedas += r; else nomes.push(s); }
+  if (moedas) nomes.push(fmt(moedas) + ' moedas'); save(); updateCoins(); Snd.ach(); checkAch();
+  toast(nomes.length > 3 ? `Você pegou ${l.length} prêmios!` : 'Você pegou: ' + nomes.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.', 'check'); renderPass();
+}
+function passCel(t, tipo, n) {
+  const r = tipo === 'f' ? t.f[n] : t.p[n - 1], pago = tipo === 'p'; if (r === undefined) return '<div class="pc vz"></div>';
+  const got = S.passe.got.includes(tipo + n), la = passLvl(S.passe.p) >= n, tem = !pago || passPago(t.id), x = passItem(r), nome = x ? x.o.name : fmt(r) + ' moedas', tp = x ? { sk: 'Skin', tr: 'Rastro', th: 'Cenário' }[x.k] : '';
+  const uso = x && got && (x.k === 'sk' ? S.skin : x.k === 'tr' ? S.trail : S.theme) === x.o.id;
+  const pe = got ? (x && !uso ? `<button class="btn mini" data-pu="${x.k}:${x.o.id}">Usar</button>` : `<span class="ok"><svg class="i"><use href="#i-check"/></svg>${uso ? 'Em uso' : 'Pego'}</span>`)
+    : la && tem ? `<button class="btn gold mini" data-pg="${tipo + n}">Pegar</button>` : `<span class="tr"><svg class="i"><use href="#i-lock"/></svg>${la ? 'Trilha paga' : 'Nível ' + n}</span>`;
+  return `<div class="pc${pago ? ' pg' : ''}${got ? ' got' : la && tem ? ' da' : ''}">${x ? `<canvas data-${x.k}="${x.o.id}" aria-hidden="true"></canvas><button class="look" data-pv="${x.k}:${x.o.id}" aria-label="Ver ${esc(tp + ' ' + nome)}"></button>` : `<span class="mo"><i class="coin"></i></span>`}<b>${esc(nome)}</b>${tp ? `<small>${tp}</small>` : ''}${pe}</div>`;
+}
+function renderPass() {
+  updateCoins(); const t = passSync(), box = $('#passbox');
+  if (!t) { $('#passt').textContent = 'Passe'; box.innerHTML = '<p class="why" style="margin:30px 10px">A próxima temporada está sendo preparada. Seus itens continuam com você.</p>'; return; }
+  buildSprites(L.cell); $('#passt').textContent = 'Passe ' + t.name;
+  const p = num(S.passe.p), l = passLvl(p), cheio = l >= PASS_N, cur = p - l * PASS_LV, vende = passVende(t), pago = passPago(t.id), pr = passPronto(t, p, S.passe.got).length;
+  const it = t.p.filter(r => typeof r === 'string').length, mo = t.p.reduce((a, r) => a + (typeof r === 'number' ? r : 0), 0), top = passItem(t.p[PASS_N - 1]);
+  box.innerHTML = `<div class="ptop"><div class="pbar"><b>Nível ${l}</b><span>${cheio ? 'Completo!' : `${cur} de ${PASS_LV} pontos`}</span><div class="bar"><i style="width:${cheio ? 100 : Math.round(cur / PASS_LV * 100)}%"></i></div></div>
+    <p>${t.resta === 1 ? 'Último dia!' : `Faltam ${t.resta} dias.`} Termina em ${t.fim}, à meia-noite.</p>
+    ${pr ? `<button class="btn gold" data-pg="">Pegar ${pr === 1 ? 'prêmio' : pr + ' prêmios'}</button>` : ''}
+    ${vende && !pago ? `<div class="pcta"><canvas data-${top.k}="${top.o.id}" aria-hidden="true"></canvas><div><b>Trilha paga</b><p>${it} itens que não entram na loja e ${fmt(mo)} moedas. Cada prêmio abre quando você chega ao nível.${t.resta <= 10 ? ` <b class="av">Restam só ${t.resta === 1 ? 'hoje' : t.resta + ' dias'} para subir de nível.</b>` : ''}</p><button class="btn pay" data-pay="ps:${t.id}">Liberar por ${esc(payPrice('ps', t))}</button></div></div>` : ''}</div>
+    <div class="ptr${vende ? '' : ' so'}"><div class="ph"><span>Grátis</span><i></i>${vende ? `<span>${pago ? 'Paga (liberada)' : 'Paga'}</span>` : ''}</div>${Array.from({ length: PASS_N }, (_, i) => i + 1).filter(n => vende || t.f[n] !== undefined).map(n => `<div class="pr${l >= n ? ' ok' : ''}" data-n="${n}">${passCel(t, 'f', n)}<i class="nv">${n}</i>${vende ? passCel(t, 'p', n) : ''}</div>`).join('')}</div>
+    <div class="how"><span><b>Como subir:</b> cada partida dá até ${PASS_MAX} pontos, cada missão do dia dá ${PASS_MIS} e cumprir as três dá mais ${PASS_TRES}.</span><span><b>Só visual:</b> nada aqui deixa a cobra mais forte.</span><span><b>Fim da temporada:</b> o que você já alcançou é seu para sempre. O que ficou para trás não abre mais.</span></div>`;
+  requestAnimationFrame(() => { if (screen === 'pass') for (const c of $$('#passbox canvas')) if (c.offsetWidth) drawCardPreview(c); });
+}
+function onPassClick(e) {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pg !== undefined) { passPega(d.pg); return; }
+  if (d.pay) { payStart(d.pay); return; }
+  if (d.pv) { Snd.click(); openItem(d.pv + ':passe'); return; }
+  if (d.pu) { Snd.click(); const [k, id] = d.pu.split(':'); giveIt({ k, o: byKind(k, id) }); save(); renderPass(); }
 }
 
 /* ---------- modo Livre 360°: movimento contínuo em qualquer direção, mapa grande e câmera ---------- */
@@ -5070,7 +5218,7 @@ function netPodium(rows, kind, team) {
   $('#podme').textContent = kind === 3 ? (pos === 1 ? 'Seu time venceu!' : 'Seu time perdeu. Na próxima!') + (prize ? ` Prêmio: ${prize} moedas.` : '') : pos ? `Você ficou em ${pos}º de ${rows.length}.` + (prize ? ` Prêmio: ${prize} moedas.` : '') : '';
   if (prize) { S.coins += prize; }
   if (pos === 1) { S.stats.podium = num(S.stats.podium) + 1; checkUnlocks(); }
-  addXp(40 + prize); save(); updateCoins();
+  addXp(40 + prize); passGain(40 + prize); save(); updateCoins();
   $('#podnew').hidden = g.net !== 'host' && !NET.hsrv;
   releaseInputs(); openModal('mpod'); Snd.record && Snd.record();
   if (pos === 1) confetti($('#mpod .box'));
@@ -5329,7 +5477,7 @@ function onGameOver(g) {
   const coins = Math.floor(Math.sqrt(Math.max(0, sc)) / 2) + g.gems * 2 + (g.net ? 0 : g.kills * 2) + (fuga ? g.fug.bonus : 0); // cada cobra derrubada vale 2 moedas // moedas crescem devagar com a pontuação: 2.500 pontos dão 25, 10 mil dão 50, 40 mil dão 100
   S.coins += coins;
   dailyAfterGame(g, sc, secs);
-  addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
+  addXp(Math.min(600, sc / 25 + secs / 3 + g.kills * 6 + g.fruits)); passGain(Math.min(PASS_MAX, sc / 25 + secs / 3 + g.kills * 6 + g.fruits));
   if (g.free && !g.net) st.maxKillsFree = Math.max(num(st.maxKillsFree), g.kills);
   checkUnlocks();
   save(); updateCoins();
@@ -5897,6 +6045,8 @@ function fixSave() {
   if (!S.thv) { S.thv = 1; if (!S.themes.includes(S.theme)) S.themes.push(S.theme); } // cenários passaram a custar moedas: quem já usava um, fica com ele
   if (!S.themes.includes(S.theme) && !S.unl.includes(S.theme) && themeById(S.theme).price) S.theme = 'jardim';
   if (!Array.isArray(S.buys)) S.buys = [];
+  if (!Array.isArray(S.pp)) S.pp = []; if (!S.passe || typeof S.passe !== 'object') S.passe = { t: '', p: 0, got: [], h: {} }; if (S.passe.t && !PASSES.some(t => t.id === S.passe.t)) S.passe.t = '';
+  for (const c of S.buys) { const m = /^ps-(t\d+)-/.exec(c); if (m && !S.pp.includes(m[1])) S.pp.push(m[1]); }
   if (!MODES.some(m => m.id === S.mode)) S.mode = 'livre';
   if (!Array.isArray(S.trails)) S.trails = ['none']; if (!S.trails.includes('none')) S.trails.push('none');
   if (!Array.isArray(S.unl)) S.unl = [];
