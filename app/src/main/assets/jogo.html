@@ -494,7 +494,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
       <button class="btn ghost w" id="bhelp2"><svg class="i"><use href="#i-help"/></svg>Como jogar</button>
       <a class="btn ghost w" id="bsite2" href="../#baixar" hidden><svg class="i"><use href="#i-down"/></svg>Baixar ou instalar o jogo</a>
       <a class="btn ghost w" href="https://wa.me/5511982808208" target="_blank" rel="noopener"><svg class="i"><use href="#i-fone"/></svg>WhatsApp (11) 98280-8208</a>
-      <a class="btn ghost w" href="https://oveelhafps-bit.github.io/Snakeon/privacidade/" target="_blank" rel="noopener"><svg class="i"><use href="#i-lock"/></svg>Política de privacidade</a>
+      <a class="btn ghost w" href="https://www.snakeon.com.br/privacidade/" target="_blank" rel="noopener"><svg class="i"><use href="#i-lock"/></svg>Política de privacidade</a>
       <p class="note">Desenvolvido por oveelhagod. <span id="cloudnote">Seu progresso fica salvo neste aparelho.</span></p>
       <button class="btn ghost w danger" id="breset"><svg class="i"><use href="#i-trash"/></svg>Apagar progresso</button>
     </div>
@@ -711,6 +711,7 @@ body.land .stats div{padding:6px}
 body.land .stats b{font-size:20px}
 body.land .box .col .btn{min-height:46px}
 body.land .items{max-height:calc(var(--sh,100vh) - 190px)}
+body.lowh.land #mtut .box{width:min(100%,780px)}body.lowh.land #mtut .items{flex-direction:row;align-items:stretch}body.lowh.land #mtut .items>div{flex:1 1 0;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px;padding:10px 12px}body.lowh.land #mtut .col{flex-direction:row}body.lowh.land #mtut .col .btn{flex:1 1 0;font-size:16px;padding-inline:10px}
 body.land .qs{margin-top:10px}
 body.playing .toast{padding:7px 14px 7px 11px;font-size:14px}
 body.playing #toasts,body.playing #dpad.on~#toasts{bottom:auto;top:calc(var(--sat) + 104px);width:min(calc(var(--sw,100vw) * .8),330px)}
@@ -748,7 +749,7 @@ body.playing:has(.modal.on) #toasts{top:calc(var(--sat) + 8px)}
       <div><span class="tn">2</span><span class="so-cel"><b>Turbo</b><span>Segure o botão Turbo para correr. Ele gasta um pouco do seu tamanho.</span></span><span class="so-pc"><b>Turbo</b><span>Segure o clique ou a barra de espaço para correr. Ele gasta um pouco do seu tamanho.</span></span></div>
       <div><span class="tn">3</span><span><b>Derrote as outras</b><span>Quem bate a cabeça no corpo de outra cobra perde. Passe na frente delas e coma os restos brilhantes.</span></span></div>
     </div>
-    <div class="col"><button class="btn gold" id="tutok"><svg class="i"><use href="#i-play"/></svg>Jogar</button></div>
+    <div class="col"><button class="btn gold" id="tutok"><svg class="i"><use href="#i-play"/></svg>Jogar</button><button class="btn ghost" id="tutprog">Já joguei antes: trazer progresso</button></div>
   </div>
 </div>
 <div class="modal" id="mnet" role="dialog" aria-modal="true" aria-labelledby="nettitle">
@@ -771,7 +772,7 @@ body.playing:has(.modal.on) #toasts{top:calc(var(--sat) + 8px)}
       <button class="btn ghost w" id="netcancel">Voltar</button>
     </div>
     <div id="netoff" hidden>
-      <p class="why">O modo online funciona no site do jogo, oveelhafps-bit.github.io/Snakeon, no jogo instalado e no programa de PC. Aqui dentro do Claude, a ligação direta entre os aparelhos é bloqueada.</p>
+      <p class="why">O modo online funciona no site do jogo, www.snakeon.com.br, no jogo instalado e no programa de PC. Aqui dentro do Claude, a ligação direta entre os aparelhos é bloqueada.</p>
       <div class="col"><button class="btn gold" id="netoffok">Entendi</button></div>
     </div>
   </div>
@@ -930,7 +931,7 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
   <div class="box">
     <h3 id="atitle"></h3>
     <p class="why" id="atext"></p>
-    <div class="col"><button class="btn gold" id="ayes"></button><button class="btn ghost" data-close>Cancelar</button></div>
+    <div class="col"><button class="btn gold" id="ayes"></button><button class="btn ghost" id="ano" data-close>Cancelar</button></div>
   </div>
 </div>
 <div class="cd" id="cd"></div>
@@ -1295,7 +1296,8 @@ for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.
 // loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
 // são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
 const PAY_URL = '';
-const PAY_SITE = 'https://oveelhafps-bit.github.io/Snakeon/jogar/'; // o jogo no site (a página inicial fica um nível acima)
+const SITE = 'https://www.snakeon.com.br/', CASA_VELHA = 'oveelhafps-bit.github.io'; // endereço oficial; o antigo continua no ar para quem já jogava lá
+const PAY_SITE = SITE + 'jogar/'; // o jogo no site (a página inicial fica um nível acima)
 // custo em moedas: três vezes o valor de tabela (o 'price' das skins também define a raridade e o preço em reais, por isso o custo fica à parte)
 const COIN_X = 3;
 for (const o of [...SKINS, ...THEMES]) o.custo = o.price * COIN_X;
@@ -2940,7 +2942,7 @@ function openModal(id) {
 }
 function closeModal(id) { $('#' + id).classList.remove('on'); }
 function closeAllModals() { for (const m of $$('.modal')) m.classList.remove('on'); }
-function ask(title, text, yes, fn) { $('#atitle').textContent = title; $('#atext').textContent = text; $('#ayes').textContent = yes; askFn = fn; openModal('mask'); }
+function ask(title, text, yes, fn, no) { $('#atitle').textContent = title; $('#atext').textContent = text; $('#ayes').textContent = yes; $('#ano').textContent = no || 'Cancelar'; askFn = fn; openModal('mask'); }
 function trail(C, x, y, path) {
   const cells = [y * C + x];
   for (const ch of path) { const d = 'URDL'.indexOf(ch); x = (x + DIRS[d][0] + C) % C; y += DIRS[d][1]; cells.push(y * C + x); }
@@ -3524,6 +3526,25 @@ async function progLoad(txt) {
     return true;
   } catch (e) { return false; }
 }
+/* mudança para www.snakeon.com.br: o endereço antigo continua abrindo o jogo, e o progresso vai junto no link */
+const noAntigo = () => !APP && location.hostname === CASA_VELHA;
+const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches);
+const jaJogou = () => num(S.stats && S.stats.games) > 0 || S.coins > 50;
+async function levaProgresso() { const c = await progCode(); location.href = PAY_SITE + '#progresso=' + c; }
+function avisoCasaNova() { // uma vez só, no menu, para quem tem progresso no endereço antigo
+  if (!noAntigo() || G || screen !== 'menu' || !jaJogou() || $('.modal.on')) return;
+  try { if (localStorage.getItem('snakeon-casa')) return; localStorage.setItem('snakeon-casa', '1'); } catch (e) { return; }
+  if (instalado()) info('O Snake.ON tem endereço novo', 'Agora o jogo mora em www.snakeon.com.br. Este ícone continua funcionando e recebendo as novidades, com o seu progresso.');
+  else ask('O Snake.ON tem endereço novo', 'Agora o jogo mora em www.snakeon.com.br. Suas moedas, skins e recordes vão junto.', 'Ir com meu progresso', levaProgresso, 'Agora não');
+}
+function progFromLink() { // chegou do endereço antigo com o progresso no link, ou o site antigo pediu para levar
+  const m = /^#progresso=(COBRA2[A-Za-z0-9_.-]+)$/.exec(location.hash || '');
+  if (!m) { if (noAntigo() && /[?&]levar=1/.test(location.search)) { levaProgresso(); return true; } return false; }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  const traz = async () => { const ok = await progLoad(m[1]); toast(ok ? 'Progresso trazido! Você tem ' + fmt(S.coins) + ' moedas.' : 'Não deu para ler o progresso que veio no link.', ok ? 'check' : 'x'); };
+  if (jaJogou()) ask('Trazer o progresso do endereço antigo?', `Ele entra no lugar do que está aqui: ${fmt(S.coins)} moedas e ${fmt(num(S.stats.games))} partidas.`, 'Trazer', traz); else traz();
+  return true;
+}
 function toggleSet(k) {
   Snd.init();
   S.set[k] = !S.set[k]; save();
@@ -3596,6 +3617,7 @@ function buildUI() {
   $('#t-edget').addEventListener('click', () => toggleSet('edget'));
   $('#t-cb').addEventListener('click', () => toggleSet('cb'));
   for (const k of ['vsfx', 'vmus']) $('#' + k).addEventListener('input', e => { Snd.init(); S.set[k] = clamp(+e.target.value / 100, 0, 1); save(); Snd.vol(); if (k === 'vsfx') Snd.click(); });
+  $('#tutprog').onclick = () => { Snd.click(); closeModal('mtut'); $('#prcode').value = ''; $('#prmsg').textContent = ''; openModal('mprog'); };
   $('#tutok').onclick = () => { Snd.init(); Snd.click(); S.tut = true; save(); closeModal('mtut'); wantFull(); startGame(S.mode); };
   for (const b of $$('#joyfix button')) b.addEventListener('click', () => { S.set.joyfix = b.dataset.v === '1'; save(); Snd.click(); applyPrefs(); renderSettings(); });
   $('#bjedit').onclick = () => { // abre o jogo parado, com o joystick pronto para arrastar
@@ -5042,8 +5064,7 @@ function netEmo(i) {
   const p = g.snakes[0]; p.emo = i; p.emoT = g.time + 2500;
   if (g.net === 'client') { try { NET.conn && NET.conn.send({ t: 'emo', e: i }); } catch (e) { } }
 }
-// convite: no site usa o próprio endereço; no programa de PC (127.0.0.1) e dentro do Claude, manda sempre para o jogo no site
-function netLink() { return (!APP && location.protocol === 'https:' && !/claude/.test(location.hostname) ? location.origin + location.pathname : PAY_SITE) + '#sala-' + NET.code; }
+function netLink() { return PAY_SITE + '#sala-' + NET.code; } // o convite aponta sempre para o endereço oficial
 function netFromLink() { // convite: o endereço termina em #sala-CÓDIGO
   const m = /^#sala-([A-Za-z0-9]{5})$/.exec(location.hash || ''); if (!m || !netOk()) return false;
   S.mode = 'online'; openNet(true); $('#netcode').value = m[1].toUpperCase(); netMsg('Convite para a sala ' + m[1].toUpperCase() + '. Confira seu nome e toque em Entrar.');
@@ -5979,7 +6000,7 @@ function boot(data) {
   appStart(); resize();
   startDemo(); layout();
   showScreen('menu');
-  setTimeout(() => netFromLink() || modeFromLink(), 300); // abriu por um link de convite, ou o site mandou direto para um modo?
+  setTimeout(() => progFromLink() || netFromLink() || modeFromLink() || setTimeout(avisoCasaNova, 900), 300); // veio com progresso, por um convite, ou o site mandou direto para um modo?
   siteButton();
   setTimeout(payResume, 900); // voltou do Mercado Pago?
   const saved = data && data.g ? restoreGame(data.g) : null;

@@ -2,7 +2,7 @@
 import json, html, os
 D = '/home/claude/play/'; T = json.load(open(D + 'loja/textos.json')); P = json.load(open(D + 'loja/produtos.json'))
 E = lambda s: html.escape(s, quote=False)
-SITE = 'https://oveelhafps-bit.github.io/Snakeon/'; PRIV = SITE + 'privacidade/'; G = 'https://support.google.com/googleplay/android-developer/answer/'
+SITE = 'https://www.snakeon.com.br/'; PRIV = SITE + 'privacidade/'; G = 'https://support.google.com/googleplay/android-developer/answer/'
 n = [0]
 def cp(txt, nome, longo=False):  # valor com botão de copiar
     n[0] += 1; i = f'c{n[0]}'

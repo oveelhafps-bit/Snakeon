@@ -16,10 +16,10 @@ NOTAS DA VERSÃO
 {T['novidades']}
 
 POLÍTICA DE PRIVACIDADE
-https://oveelhafps-bit.github.io/Snakeon/privacidade/
+https://www.snakeon.com.br/privacidade/
 
 SITE
-https://oveelhafps-bit.github.io/Snakeon/
+https://www.snakeon.com.br/
 
 IMAGENS
 icone-512.png: ícone do app
