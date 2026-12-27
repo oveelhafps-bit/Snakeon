@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Acessos do Snake.ON</title><link rel="icon" type="image/png" href="../icon-192.png">
+<style>@font-face{font-family:Fredoka;src:url(../site/fredoka.woff2) format("woff2");font-weight:300 700;font-stretch:75% 125%;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#9fd055 url(../site/chao-jardim.webp) 50% 0/512px;color:#10301f;font:400 17px/1.45 Fredoka,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}h1{margin:0 0 2px;font-size:30px;line-height:1.1}h2{margin:0 0 12px;font-size:20px}p{margin:0}
+.c{margin-top:16px;padding:18px;border-radius:24px;background:#fbfdf4}.n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.n b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.n span,.q{color:#476352;font-size:15px;line-height:1.25}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;color:#476352;text-align:right;padding:0 0 6px}td{padding:6px 0;text-align:right;border-top:1px solid #dff0bd}th:first-child,td:first-child{text-align:left;white-space:nowrap}td.b{width:34%;padding:0 6px 0 14px}td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:#2f8a4c;min-width:2px}
+label{display:flex;gap:12px;align-items:center;min-height:44px}input{width:24px;height:24px;flex:none;accent-color:#17613a}.q{margin-top:8px}</style></head>
+<body><main><h1>Acessos do Snake.ON</h1><p id="st" role="status">Carregando...</p>
+<div class="c"><h2>Hoje</h2><div class="n" id="hoje"></div></div>
+<div class="c"><h2>Desde 27 de dezembro de 2026</h2><div class="n" id="tudo"></div></div>
+<div class="c"><h2>Dia a dia</h2><table><thead><tr><th>Dia</th><th></th><th>Acessos</th><th>Aparelhos</th><th>No jogo</th></tr></thead><tbody id="dias"></tbody></table></div>
+<div class="c"><label><input type="checkbox" id="dono"><span>Não contar as minhas visitas neste aparelho</span></label><p class="q">Acesso é cada vez que alguém abre o site ou o jogo no navegador. Aparelho conta uma vez por dia. O aplicativo Android e o programa de Windows não entram na conta. É uma estimativa: quem bloqueia contadores não aparece.</p></div></main>
+<script>
+(function () {
+  var A = 'https://abacus.jasoncameron.dev/get/snakeon.com.br/', K = ['acessos', 'pessoas', 'jogo'], T = ['acessos', 'aparelhos', 'abriram o jogo'], $ = function (i) { return document.getElementById(i); }, INI = '2026-12-27', C = {};
+  try { C = JSON.parse(localStorage.getItem('snakeon-painel') || '{}') || {}; } catch (e) { }
+  var dia = function (n) { return new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }, f = function (n) { return (n || 0).toLocaleString('pt-BR'); };
+  var pega = function (k) { return fetch(A + k, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (r.status === 404) return 0; if (!r.ok) throw r.status; return r.json().then(function (j) { return +j.value || 0; }); }); };
+  var tres = function (s) { return Promise.all(K.map(function (k) { return pega(k + s); })); };
+  var caixas = function (id, v) { $(id).innerHTML = v.map(function (n, i) { return '<div><b>' + f(n) + '</b><span>' + T[i] + '</span></div>'; }).join(''); };
+  function tabela(h) {
+    var l = []; for (var i = 0; i < 30; i++) { var d = dia(i); if (d < INI) break; var v = i ? C[d] : h; if (v) l.push([d, v]); }
+    var m = Math.max.apply(null, l.map(function (x) { return x[1][0]; }).concat(1));
+    $('dias').innerHTML = l.map(function (x) { var p = x[0].split('-'); return '<tr><td>' + p[2] + '/' + p[1] + '</td><td class="b"><i style="width:' + Math.round(x[1][0] / m * 100) + '%"></i></td><td>' + f(x[1][0]) + '</td><td>' + f(x[1][1]) + '</td><td>' + f(x[1][2]) + '</td></tr>'; }).join('');
+  }
+  // o serviço aceita 30 perguntas a cada 10 segundos: até seis dias antigos por vez. Dia que já acabou fica guardado aqui
+  function carrega() {
+    var h; return Promise.all([tres('-' + dia(0)), tres('')]).then(function (r) {
+      h = r[0]; caixas('hoje', h); caixas('tudo', r[1]); tabela(h);
+      var falta = []; for (var i = 1; i < 30 && falta.length < 6; i++) { var d = dia(i); if (d < INI) break; if (!C[d]) falta.push([d, i]); }
+      return Promise.all(falta.map(function (x) { return tres('-' + x[0]).then(function (v) { C[x[0]] = v; }); })).then(function () { try { localStorage.setItem('snakeon-painel', JSON.stringify(C)); } catch (e) { } tabela(h); return falta.length === 6; });
+    }).then(function (mais) { $('st').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. Atualiza sozinho.'; setTimeout(carrega, mais ? 11000 : 60000); })
+      .catch(function () { $('st').textContent = 'O contador não respondeu. Tentando de novo...'; setTimeout(carrega, 15000); });
+  }
+  try { $('dono').checked = localStorage.getItem('snakeon-dono') === '1'; $('dono').onchange = function () { localStorage.setItem('snakeon-dono', this.checked ? '1' : '0'); }; } catch (e) { }
+  carrega();
+})();
+</script></body></html>
