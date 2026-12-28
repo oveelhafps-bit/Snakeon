@@ -263,7 +263,16 @@ body.wide.land:not(.lowh) .hsc b{font-size:calc(35px*var(--z))}body.wide.land:no
 .btn.pay{background:linear-gradient(#5fd0ff,#1f8fe0);color:#06243d;box-shadow:0 5px 0 #0d5a99}
 .chest.shake canvas{animation:chs .5s ease-in-out 2}
 @keyframes chs{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
-#mprize canvas{width:180px;height:140px;display:block;margin:6px auto;border-radius:16px}
+#mprize canvas,#acv{width:180px;height:140px;display:block;margin:6px auto;border-radius:16px}#acv[hidden]{display:none}body.lowh #acv{display:none}
+.box .nota{font-size:13px}.box .nota a{color:var(--ink);text-underline-offset:3px}
+.cod{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin:4px 0 12px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(0,0,0,.24);text-align:left}.cod[hidden]{display:none}.cod small{color:var(--mut);font-size:13px;line-height:1.2}.cod b{grid-row:2;font-size:14px;line-height:1.25;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.cod .btn{grid-row:1/3;grid-column:2;width:auto;min-height:44px;padding:0 14px;font-size:15px}
+#rscods:empty{display:none}#rscods{max-height:calc(var(--sh,100vh)*.3);overflow:auto;margin:0 0 4px}#rscods .cod{margin:0 0 8px}
+.esp{display:flex;justify-content:center;gap:7px;height:22px;margin:2px 0 8px;align-items:center}.esp i{width:13px;height:13px;border-radius:50%;background:#5cc94a;animation:esp 1.3s ease-in-out infinite}.esp i:nth-child(2){animation-delay:.12s}.esp i:nth-child(3){animation-delay:.24s}.esp i:nth-child(4){animation-delay:.36s}.esp i:last-child{width:17px;height:17px;background:#7be05f;animation-delay:.48s}.esp.fim{display:none}
+body.lowh.land :is(#mpaga,#mprize,#mrest) .box{width:min(100%,520px)}body.lowh.land :is(#mpaga,#mprize,#mrest) .col{display:flex;flex-direction:row;gap:8px}body.lowh.land :is(#mpaga,#mprize,#mrest) .col>*{flex:1;width:auto;min-width:0;margin:0;padding-left:8px;padding-right:8px}body.lowh.land #mprize canvas{width:132px;height:84px}body.lowh.land #rscods{max-height:none}
+#rscods h4{margin:0 0 8px;font-size:15px;text-align:left}
+@keyframes esp{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.esp i{animation:none}}
+body:not(.playing):has(.modal.on) #toasts#toasts{bottom:auto;top:calc(var(--sat) + 8px)}
+.rk li.empty canvas{display:block;width:200px;height:110px;margin:0 auto 10px}
 </style>
 <style>
 #shop .hd,#shop .pane,#shop .stabs{max-width:640px}
@@ -369,7 +378,7 @@ body.land .hero{grid-template-columns:1.15fr 1fr;align-items:center}body.land .h
 <section class="scr sub" id="skins" aria-label="Visual">
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Visual</h2><span class="coins"><i class="coin"></i><b class="ccount">0</b></span></div>
   <div class="pane">
-    <div class="seg tabs" id="vtabs" role="group" aria-label="Tipo"><button data-t="skins" aria-pressed="true">Skins</button><button data-t="themes" aria-pressed="false">Cenários</button><button data-t="trails" aria-pressed="false">Rastros</button></div>
+    <div class="seg tabs" id="vtabs" role="group" aria-label="Tipo"><button data-t="skins" aria-pressed="true">Skins</button><button data-t="themes" aria-pressed="false">Cenários</button><button data-t="trails" aria-pressed="false">Efeitos</button></div>
     <div class="grid" id="vgrid"></div>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
@@ -684,6 +693,7 @@ body.freegame .hsc small{color:#e4f3dc}
 
 <style>
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:calc(var(--sat) + 16px) 18px calc(var(--sab) + 16px);background:rgba(2,16,10,.62);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;overflow-y:auto}
+.modal{align-items:start}.modal>.box{margin-top:auto;margin-bottom:auto} /* janela mais alta que a tela: começa no topo e rola, em vez de esconder o título */
 .modal.on{opacity:1;visibility:visible;transition:opacity .2s}
 .box{position:relative;overflow:hidden;width:min(100%,390px);border-radius:28px;background:linear-gradient(#17503a,#0d3424);padding:22px 20px 20px;box-shadow:0 22px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);text-align:center;transform:scale(.94);transition:transform .2s}
 .modal.on .box{transform:none}
@@ -943,13 +953,15 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
     <p class="why">Digite o código do pedido que apareceu depois do pagamento. A compra volta neste aparelho.</p>
     <input class="nin" id="rscode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SK-NEON-..." aria-label="Código do pedido">
     <div class="col" style="margin-top:12px"><button class="btn gold" id="rsok">Restaurar</button><button class="btn ghost" data-close>Cancelar</button></div>
+    <div id="rscods" style="margin-top:14px"></div>
   </div>
 </div>
 <div class="modal" id="mpaga" role="dialog" aria-modal="true" aria-labelledby="pgtitle">
   <div class="box">
     <h3 id="pgtitle">Esperando o pagamento</h3>
     <p class="why" id="pgtext"></p>
-    <p class="why" style="font-size:13px;user-select:text">Código do pedido: <b id="pgcode"></b></p>
+    <div class="esp" id="pgesp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cod" id="pgcode"><small>Código do pedido</small><b></b><button class="btn" type="button"><svg class="i"><use href="#i-copy"/></svg>Copiar</button></div>
     <div class="col"><a class="btn gold" id="pglink" target="_blank" style="text-decoration:none">Abrir o pagamento</a><button class="btn" id="pgok">Já paguei</button><button class="btn ghost" data-close>Fechar</button></div>
   </div>
 </div>
@@ -958,13 +970,16 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
     <h3 id="pztitle">Você ganhou!</h3>
     <canvas id="pzcv" aria-hidden="true"></canvas>
     <p class="why" id="pztext"></p>
+    <div class="cod" id="pzcode" hidden><small>Código do pedido</small><b></b><button class="btn" type="button"><svg class="i"><use href="#i-copy"/></svg>Copiar</button></div>
     <div class="col"><button class="btn gold" id="pzuse">Usar agora</button><button class="btn ghost" data-close>Depois</button></div>
   </div>
 </div>
 <div class="modal" id="mask" role="dialog" aria-modal="true" aria-labelledby="atitle">
   <div class="box">
     <h3 id="atitle"></h3>
+    <canvas id="acv" aria-hidden="true" hidden></canvas>
     <p class="why" id="atext"></p>
+    <p class="why nota" id="anota" hidden>Menor de 18 anos: peça a um responsável. Ao pagar, você aceita os <a href="https://www.snakeon.com.br/termos/" target="_blank" rel="noopener">termos de uso</a>, com 7 dias para desistir.</p>
     <div class="col"><button class="btn gold" id="ayes"></button><button class="btn ghost" id="ano" data-close>Cancelar</button></div>
   </div>
 </div>

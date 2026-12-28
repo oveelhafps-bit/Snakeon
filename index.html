@@ -171,7 +171,7 @@ h2{font-weight:700;font-size:clamp(34px,1rem + 3.3vw,60px);line-height:1.04;font
 .pele span{display:inline-block;padding:4px 11px;border-radius:9px;text-shadow:0 1px 6px rgba(4,24,42,.8)}
 @media (hover:hover){.pele:hover{background:rgba(255,255,255,.09)}}
 .pele[aria-pressed=true] span{background:var(--ouro);color:#3d2700;text-shadow:none;font-weight:600}
-#b-todas{display:none}
+#b-todas{display:none}#b-loja{width:max-content;margin-top:28px}
 @media (max-width:1023px){.peles{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:767px){.peles{grid-template-columns:repeat(3,1fr);gap:6px 2px;margin:22px -8px 0}.pele{padding:8px 2px;font-size:15px}.peles:not(.todas) .pele:nth-child(n+16){display:none}#b-todas{display:flex;width:100%;margin-top:20px}}
 
@@ -277,9 +277,10 @@ h2{font-weight:700;font-size:clamp(34px,1rem + 3.3vw,60px);line-height:1.04;font
 
 <section class="trecho mar passo" id="skins"><div class="chao"></div><div class="miolo">
   <h2>Vista a sua cobra</h2>
-  <p class="sub">Toque em uma skin e a cobra desta página troca de pele. No jogo, três já são suas, outras custam moedas ou são prêmio de desafio, e as mais raras chegam à loja em breve.</p>
+  <p class="sub">Toque em uma skin e a cobra desta página troca de pele. No jogo, três já são suas, outras custam moedas ou são prêmio de desafio, e as mais raras estão na loja, a partir de R$ 4,90.</p>
   <div class="peles" id="peles"></div>
   <button type="button" class="bt escuro" id="b-todas">Ver todas as skins</button>
+  <a class="bt" id="b-loja" href="jogar/?ir=loja">Abrir a loja</a>
 </div></section>
 
 <section class="trecho noite passo" id="baixar"><div class="chao"></div><div class="miolo">
@@ -307,7 +308,9 @@ h2{font-weight:700;font-size:clamp(34px,1rem + 3.3vw,60px);line-height:1.04;font
 <section class="trecho jardim fim passo" id="duvidas"><div class="chao"></div><div class="miolo">
   <h2>Dúvidas</h2>
   <div class="pergs">
-    <div class="perg"><h3>É grátis?</h3><p>É. Dá para jogar todos os modos sem pagar, sem anúncio e sem cadastro. Algumas skins vão ser vendidas mais para a frente, e elas só mudam a aparência da cobra.</p></div>
+    <div class="perg"><h3>É grátis?</h3><p>É. Dá para jogar todos os modos sem pagar, sem anúncio e sem cadastro. Algumas skins, efeitos e o passe da temporada são pagos, e só mudam a aparência da cobra.</p></div>
+    <div class="perg"><h3>Como funciona a compra?</h3><p>Você escolhe na loja do jogo e paga com Pix ou cartão, pelo Mercado Pago. O item chega sozinho no jogo. Guarde o código do pedido para usar em outro aparelho. Dá para desistir em até 7 dias.</p></div>
+    <div class="perg"><h3>O que é o passe?</h3><p>Uma trilha de 20 prêmios que dura 30 dias. Todo mundo sobe de nível jogando e ganha os prêmios grátis. Quem compra o passe, por R$ 19,90, abre também a trilha paga.</p></div>
     <div class="perg"><h3>Preciso baixar para jogar?</h3><p>Não. O jogo abre no navegador do celular e do computador. Instalar serve para ter o ícone, jogar em tela cheia e abrir sem internet.</p></div>
     <div class="perg"><h3>Como são os controles?</h3><p>No celular, um joystick no canto e um botão de turbo. No computador, a cobra segue o mouse e o clique dá o turbo. Setas e WASD também funcionam.</p></div>
     <div class="perg"><h3>Meu progresso passa para outro aparelho?</h3><p>Passa. No jogo, abra Ajustes, toque em Copiar código e use Trazer código no outro aparelho. Moedas, skins e recordes vão juntos.</p></div>
