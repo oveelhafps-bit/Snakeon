@@ -2057,7 +2057,7 @@ function openModal(id) {
 }
 function closeModal(id) { $('#' + id).classList.remove('on'); }
 function closeAllModals() { for (const m of $$('.modal')) m.classList.remove('on'); }
-function ask(title, text, yes, fn, no, x) { const cv = $('#acv'); cv.hidden = $('#anota').hidden = !x; if (x) mostraItem(cv, x); $('#atitle').textContent = title; $('#atext').textContent = text; $('#ayes').textContent = yes; $('#ano').textContent = no || 'Cancelar'; askFn = fn; openModal('mask'); }
+function ask(title, text, yes, fn, no, x) { const cv = $('#acv'); cv.hidden = $('#anota').hidden = !x; $('#aapel').hidden = true; if (x) mostraItem(cv, x); $('#atitle').textContent = title; $('#atext').textContent = text; $('#ayes').textContent = yes; $('#ano').textContent = no || 'Cancelar'; askFn = fn; openModal('mask'); }
 function trail(C, x, y, path) {
   const cells = [y * C + x];
   for (const ch of path) { const d = 'URDL'.indexOf(ch); x = (x + DIRS[d][0] + C) % C; y += DIRS[d][1]; cells.push(y * C + x); }
@@ -2558,19 +2558,20 @@ function onVisualClick(e) {
 
 /* ranking */
 const dateStr = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const posCls = p => p <= 3 ? 'pos m m' + p : 'pos';
 function rankRow(pos, name, score, meta, me) {
-  return `<li${me ? ' class="me"' : ''}><span class="pos">${pos}</span><span><b class="nm">${esc(name)}</b><small class="meta">${esc(meta)}</small></span><span class="sc">${fmt(score)}</span></li>`;
+  return `<li${me ? ' class="me"' : ''}><span class="${posCls(pos)}">${pos}</span><span><b class="nm">${esc(name)}</b><small class="meta">${esc(meta)}</small></span><span class="sc">${fmt(score)}</span></li>`;
 }
 function renderRank() {
-  if (modeById(rmode).noRank) rmode = 'livre';
-  $('#rmodes').innerHTML = MODES.filter(m => !m.noRank).map(m => `<button class="chip" data-rm="${m.id}" aria-pressed="${m.id === rmode}">${esc(m.name)}</button>`).join('');
-  const nuvem = !!(window.claude && typeof window.claude.use === 'function'); const rko = rankOn(); $('#rscope').hidden = !nuvem && !rko; if (!nuvem && !rko) rscope = 'local'; $('#rscope [data-s=sem]').hidden = !rko; if (nuvem && rscope === 'sem') rscope = 'tudo';
+  if (modeById(rmode).noRank || (rankOn() && modeById(rmode).zen)) rmode = 'livre';
+  $('#rmodes').innerHTML = MODES.filter(m => !m.noRank && !(m.zen && rankOn())).map(m => `<button class="chip" data-rm="${m.id}" aria-pressed="${m.id === rmode}">${esc(m.name)}</button>`).join('');
+  const nuvem = !!(window.claude && typeof window.claude.use === 'function'); const rko = rankOn(); if (rko && rscope === 'local') rscope = 'sem'; $('#rscope [data-s=local]').hidden = rko; $('#rscope').hidden = !nuvem && !rko; if (!nuvem && !rko) rscope = 'local'; $('#rscope [data-s=sem]').hidden = !rko; if (nuvem && rscope === 'sem') rscope = 'tudo';
   for (const b of $$('#rscope button')) b.setAttribute('aria-pressed', b.dataset.s === rscope);
-  $('#rnick').textContent = S.nick; $('#rwho').hidden = rko && rscope !== 'local' && S.rkon !== 1;
+  $('#rnick').textContent = S.nick; $('#rwho').hidden = rko && rscope !== 'local'; $('#rinfo').hidden = true;
   if (rscope !== 'local') { if (rko) rankDesenha(); else loadOnline(); return; }
   const list = S.scores[rmode] || [];
   $('#rlist').innerHTML = list.length
-    ? list.map((e, i) => rankRow(i + 1, e.n, e.s, `${(SPEEDS[e.d] || SPEEDS[1]).name} · tam. ${e.l} · ${dateStr(e.t)}`, false)).join('')
+    ? list.map((e, i) => rankRow(i + 1, e.n, e.s, `Tamanho ${e.l}, ${(SPEEDS[e.d] || SPEEDS[1]).name.toLowerCase()}, ${dateStr(e.t)}`, false)).join('')
     : `<li class="empty"><canvas id="rcv" aria-hidden="true"></canvas>Seu primeiro recorde neste modo vai aparecer aqui.<button class="btn gold" id="rplay"><svg class="i"><use href="#i-play"/></svg>Jogar ${esc(modeById(rmode).name)}</button></li>`;
   if ($('#rcv')) requestAnimationFrame(() => { const p = $('#rcv') && prepCanvas($('#rcv')); if (p) drawCurvy(p.c, p.w, p.h, S.skin, 'x', 0, {}); });
   if ($('#rplay')) $('#rplay').onclick = () => { Snd.click(); S.mode = rmode; save(); startGame(rmode); };
@@ -2655,7 +2656,7 @@ function renderAch() {
 
 /* ajustes */
 function renderSettings() {
-  if (document.activeElement !== $('#nick')) $('#nick').value = S.nick; $('#rkrow').hidden = !rankOn(); $('#rksw').setAttribute('aria-pressed', S.rkon === 1); $('#rksw').classList.toggle('on', S.rkon === 1);
+  if (document.activeElement !== $('#nick')) $('#nick').value = S.nick; $('#rkrow').hidden = !rankOn(); $('#rksw').setAttribute('aria-pressed', S.rkon !== 2);
   for (const k of ['sfx', 'music', 'vib', 'grid']) $('#t-' + k).setAttribute('aria-pressed', !!S.set[k]);
   for (const b of $$('#ctrl button')) b.setAttribute('aria-pressed', b.dataset.c === S.set.ctrl);
   $('#ctrlnote').textContent = ctrlNote(S.set.ctrl);
@@ -2802,7 +2803,7 @@ function buildUI() {
     S.tut = true; startGame(m); S.tut = tut; S.mode = prev; save();
     if (G) { G.state = 'paused'; G.pausedFrom = 'ready'; openStickEditor('set'); }
   };
-  $('#rksw').addEventListener('click', () => { Snd.click(); if (S.rkon === 1) rankSai(); else rankEntra(); });
+  $('#rksw').addEventListener('click', () => { Snd.click(); if (S.rkon !== 2) rankSai(); else rankEntra(); });
   const nk = $('#nick');
   nk.addEventListener('change', () => setNick(nk.value));
   nk.addEventListener('blur', () => setNick(nk.value));
@@ -4417,7 +4418,7 @@ function buildNet() {
 
 /* ---------- ranking online ----------
    No começo da partida o servidor dá um bilhete (modo, velocidade e hora). No fim o jogo devolve o bilhete com os pontos, e o servidor confere se dava para fazer aquilo naquele tempo.
-   S.rkon: 0 ainda não respondeu, 1 participa, 2 saiu. S.rk: número secreto deste jogador, que só serve para o servidor saber qual linha é dele */
+   Todo mundo entra sozinho na primeira partida e pode sair em Ajustes. S.rkon: 0 ainda não jogou, 1 participa, 2 saiu. S.rk: número secreto deste jogador, que só serve para o servidor saber qual linha é dele */
 const RK = { cache: new Map(), req: 0 };
 const rankOn = () => !!RANK_URL && !DISC && !window.claude;
 const rankModo = m => { const x = MODES.find(o => o.id === m); return !!x && !x.noRank && !x.zen; };
@@ -4430,26 +4431,25 @@ function rankComeca(g) { // só pede o bilhete; nenhum dado de quem joga vai jun
 function rankFim(g, sc) {
   const el = $('#orank'); el.hidden = true; el.textContent = ''; if (!rankOn() || !(sc > 0) || g.net || g.duel || !rankModo(g.mode) || S.rkon === 2) return;
   const dados = { t: g.bil, pts: sc, tam: g.maxLen, fr: g.fruits, ge: g.gems, pe: g.pellets || 0, ki: g.kills, bo: g.bossKills || 0, ba: g.chests || 0, seg: Math.round(g.time / 100) / 10 };
-  if (!g.bil) { if (S.rkon === 1) { el.hidden = false; el.textContent = 'Sem internet no começo da partida: os pontos ficaram só neste aparelho.'; } return; }
-  el.hidden = false;
-  if (S.rkon === 1) { rankManda(g, dados); return; }
-  el.innerHTML = '<button class="btn" type="button"><svg class="i"><use href="#i-trophy"/></svg>Pôr no ranking online</button>';
-  el.firstChild.onclick = () => { Snd.click(); rankEntra(() => rankManda(g, dados)); };
+  if (!g.bil) { { el.hidden = false; el.textContent = 'Sem internet no começo da partida: os pontos ficaram só neste aparelho.'; } return; }
+  el.hidden = false; g.rkNovo = S.rkon !== 1; rankLiga(); rankManda(g, dados);
 }
+function rankLiga() { if (!/^[a-f0-9]{32}$/.test(S.rk)) S.rk = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); S.rkon = 1; save(); }
+const rankApelido = () => { showScreen('set'); setTimeout(() => $('#nick').focus(), 250); };
 async function rankManda(g, dados, de) {
   const el = $('#orank'), meu = () => g === G; g.rkEnv = true; el.textContent = 'Enviando para o ranking...';
   const nk = nomeLimpo(S.nick);
   try {
     const d = await rankPede('/fim', { ...dados, eu: S.rk, nick: S.nick, skin: S.skin, prova: PROVA.get(itemDe('sk', skinById(S.skin))) }); RK.cache.clear(); if (!meu()) return;
-    if (d.ok) { el.innerHTML = `<b>${d.sem.p}º da semana</b> e ${d.tudo.p}º no geral${d.sem.melhor ? '' : '. Vale a sua melhor partida'}`; el.classList.toggle('top', d.sem.p <= 10 && d.sem.melhor); if (d.sem.melhor && d.sem.p <= 3) confetti($('#mover .box')); if (d.nick === 'Jogador' && nk === 'Jogador' && S.nick !== 'Jogador') el.append('. Este apelido não pode aparecer: troque em Ajustes.'); }
+    if (d.ok) { el.innerHTML = `<button class="ver" type="button"><svg class="i"><use href="#i-trophy"/></svg><span><b>${d.sem.p}º da semana</b>, <span>${d.tudo.p}º no geral</span>${d.sem.melhor ? '' : '<br>Vale a sua melhor partida'}</span><svg class="i"><use href="#i-back"/></svg></button>`; el.firstChild.onclick = () => { Snd.click(); rmode = g.mode; rscope = 'sem'; toMenu(); showScreen('rank'); }; el.classList.toggle('top', d.sem.p <= 10 && d.sem.melhor); if (g.rkNovo) { el.insertAdjacentHTML('beforeend', '<p>Todo mundo vê o seu apelido.<button class="lk" type="button">Mudar ou sair</button></p>'); el.querySelector('.lk').onclick = () => { Snd.click(); toMenu(); rankApelido(); }; } if (d.sem.melhor && d.sem.p <= 3) confetti($('#mover .box')); if (d.nick === 'Jogador' && nk === 'Jogador' && S.nick !== 'Jogador') el.append('Este apelido não pode aparecer. Troque em Ajustes.'); }
     else el.textContent = d.erro === 'espere' ? 'Muitas partidas seguidas. Esta ficou só neste aparelho.' : 'Esta partida não entrou no ranking online.';
   } catch (e) { if (!meu()) return; el.innerHTML = 'Sem ligação com o ranking.<button class="lk" type="button">Tentar de novo</button>'; el.querySelector('button').onclick = () => { Snd.click(); rankManda(g, dados, true); }; }
 }
-function rankEntra(depois) {
-  ask('Entrar no ranking online?', `Todo mundo vai ver o seu apelido, "${nomeLimpo(S.nick)}", a sua skin e os seus pontos. Use um apelido que não seja o seu nome. Dá para sair quando quiser, em Ajustes.`, 'Entrar', () => {
-    if (!/^[a-f0-9]{32}$/.test(S.rk)) S.rk = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-    S.rkon = 1; save(); if (screen === 'set') renderSettings(); if (screen === 'rank') renderRank(); if (depois) depois(); else toast('Pronto! As próximas partidas entram no ranking.', 'trophy');
-  }, 'Agora não');
+function rankEntra() { // só para quem saiu e quer voltar
+  ask('Entrar no ranking online?', 'Todo mundo vai ver o seu apelido, a sua skin e os seus pontos. Não use o seu nome verdadeiro. Dá para sair quando quiser, em Ajustes.', 'Entrar', () => {
+    setNick($('#aapin').value);
+    rankLiga(); if (screen === 'set') renderSettings(); if (screen === 'rank') renderRank(); toast('Pronto! As próximas partidas entram no ranking.', 'trophy');
+  }, 'Agora não'); $('#aapel').hidden = false; $('#aapin').value = S.nick; $('#aapin').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
 }
 function rankSai() {
   ask('Sair do ranking online?', 'O seu apelido e todos os seus pontos são apagados de lá. Os recordes deste aparelho continuam.', 'Sair e apagar', async () => {
@@ -4457,22 +4457,24 @@ function rankSai() {
     renderSettings();
   });
 }
-function rankDesenha() { // aba Semana ou Todos os tempos
+function rankDesenha() { // abas Semana e Geral
   const ol = $('#rlist'), m = rmode, tudo = rscope === 'tudo', req = ++RK.req, ck = m + tudo, c = RK.cache.get(ck);
   if (!rankModo(m)) { ol.innerHTML = '<li class="empty">O Zen não entra no ranking online, porque ele não tem fim.</li>'; return; }
   if (c) poe(c.d); else ol.innerHTML = '<li class="empty">Carregando ranking...</li>'; if (c && Date.now() - c.t < 20000) return;
-  rankPede('/top', { modo: m, tudo, eu: S.rkon === 1 ? S.rk : undefined }).then(d => { if (!d.ok) throw 0; RK.cache.set(ck, { t: Date.now(), d }); if (vale()) poe(d); })
+  rankPede('/top', { modo: m, tudo, eu: S.rkon === 1 && S.rk || undefined }).then(d => { if (!d.ok) throw 0; RK.cache.set(ck, { t: Date.now(), d }); if (vale()) poe(d); })
     .catch(() => { if (!vale() || c) return; ol.innerHTML = '<li class="empty">Sem ligação com o ranking agora.<button class="btn" type="button">Tentar de novo</button></li>'; ol.querySelector('button').onclick = () => { Snd.click(); renderRank(); }; });
   function vale() { return req === RK.req && screen === 'rank' && rscope !== 'local'; }
-  function linha(p, x, eu) { return `<li class="on${eu ? ' me' : ''}"><span class="pos">${p}</span><canvas data-k="${SKINS.some(o => o.id === x.k) ? x.k : 'jardim'}" aria-hidden="true"></canvas><span><b class="nm">${esc(nomeLimpo(x.n))}</b><small class="meta">${(SPEEDS[x.d] || SPEEDS[1]).name}, tamanho ${fmt(num(x.l))}</small></span><span class="sc">${fmt(num(x.s))}</span></li>`; }
+  function linha(p, x, eu) { return `<li class="on${eu ? ' me' : ''}"><span class="${posCls(p)}">${p}</span><canvas data-k="${SKINS.some(o => o.id === x.k) ? x.k : 'jardim'}" aria-hidden="true"></canvas><span><b class="nm">${esc(nomeLimpo(x.n))}</b><small class="meta">Tamanho ${fmt(num(x.l))}<span class="vl">, ${(SPEEDS[x.d] || SPEEDS[1]).name.toLowerCase()}</span></small></span><span class="sc">${fmt(num(x.s))}</span></li>`; }
   function poe(d) {
-    const l = Array.isArray(d.lista) ? d.lista.slice(0, 100) : [], fora = d.eu && d.eu.p > l.length;
+    const l = Array.isArray(d.lista) ? d.lista.slice(0, 100) : [], lugar = x => l.findIndex(o => o.s === x.s) + 1, fora = d.eu && !l.some(x => x.eu), meu = d.eu && (fora ? d.eu.p : lugar(l.find(x => x.eu))); // empate: mesmo lugar para os dois
     const jogar = `<button class="btn gold" id="rplay"><svg class="i"><use href="#i-play"/></svg>Jogar ${esc(modeById(m).name)}</button>`;
-    ol.innerHTML = (S.rkon === 1 ? '' : '<li class="empty conv">Você ainda não aparece aqui.<button class="btn" id="rkentra"><svg class="i"><use href="#i-trophy"/></svg>Quero participar</button></li>')
-      + (l.length ? l.map((x, i) => linha(i + 1, x, x.eu)).join('') + (fora ? '<li class="empty sep">A sua posição</li>' + linha(d.eu.p, { ...d.eu, n: S.nick, k: S.skin }, true) : '') : `<li class="empty">${tudo ? 'Ninguém pontuou neste modo ainda.' : 'Ninguém pontuou nesta semana ainda.'} O primeiro lugar está livre!${jogar}</li>`);
+    const dias = Math.ceil((Date.parse(d.sem + 'T03:00:00Z') + 6048e5 - Date.now()) / 864e5), volta = tudo ? 'As melhores partidas de sempre' : dias > 1 ? `Recomeça em ${dias} dias` : 'Último dia desta semana', inf = $('#rinfo'); inf.hidden = false;
+    inf.innerHTML = S.rkon !== 2 ? `<span><b>${d.eu ? `Você está em ${fmt(num(meu))}º` : 'Jogue e apareça aqui'}</b>${volta}</span><button class="btn" id="rknick">Mudar apelido</button>` : `<span><b>Você saiu do ranking</b>${volta}</span><button class="btn" id="rkentra">Entrar</button>`;
+    ol.innerHTML = (l.length ? l.map(x => linha(lugar(x), x, x.eu)).join('') + (fora ? '<li class="empty sep">A sua posição</li>' + linha(d.eu.p, { ...d.eu, n: S.nick, k: S.skin }, true) : '') : `<li class="empty">${tudo ? 'Ninguém pontuou neste modo ainda.' : 'Ninguém pontuou nesta semana ainda.'} O primeiro lugar está livre!${jogar}</li>`);
+    if ($('#rknick')) $('#rknick').onclick = () => { Snd.click(); rankApelido(); };
     if ($('#rkentra')) $('#rkentra').onclick = () => { Snd.click(); rankEntra(); };
     if ($('#rplay')) $('#rplay').onclick = () => { Snd.click(); S.mode = m; save(); startGame(m); };
-    const cv = [...ol.querySelectorAll('canvas')]; let i = 0; (function mais() { if (!vale()) return; for (let k = 0; k < 8 && i < cv.length; k++, i++) { const p = prepCanvas(cv[i]); if (p) drawCurvy(p.c, p.w, p.h, cv[i].dataset.k, 'r' + i, 0, { n: 14, cell: p.h / 3.9 }); } if (i < cv.length) requestAnimationFrame(mais); })();
+    const cv = [...ol.querySelectorAll('canvas')]; let i = 0; (function mais() { if (!vale()) return; for (let k = 0; k < 8 && i < cv.length; k++, i++) { const p = prepCanvas(cv[i]); if (p) drawCurvy(p.c, p.w, p.h, cv[i].dataset.k, 'c', 0, { n: 14, cell: p.h / 2.5, cx: 0.4 }); } if (i < cv.length) requestAnimationFrame(mais); })();
   }
 }
 
@@ -4713,7 +4715,7 @@ function onGameOver(g) {
   if (m === 'arena' || g.free) cells[3] = ['Derrotadas', g.kills];
   if (g.mode === 'tesouro') cells[1] = ['Baús', g.chests];
   $('#ostats').innerHTML = cells.map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
-  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${fuga ? `<small>· ${g.fug.bonus} pela fase</small>` : pos >= 0 ? `<small>· ${pos + 1}º nos seus recordes</small>` : ''}`;
+  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${fuga ? `<small>${g.fug.bonus} pela fase</small>` : pos >= 0 && !rankOn() ? `<small>${pos + 1}º nos seus recordes</small>` : ''}`;
   $('#ocopy').dataset.txt = fuga ? `Escapei na fase ${g.fug.n} do Fugitivo do Snake.ON: ${durTxt(g.fug.t)} com todas as cobras atrás de mim!` : g.fug ? `Aguentei ${mmss(secs)} na fase ${g.fug.n} do Fugitivo do Snake.ON, com todas as cobras atrás de mim!` : `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Snake.ON, com uma cobra de tamanho ${g.maxLen}!`;
   const t0 = performance.now(), run = ++overAnim;
   let lastC = 0;

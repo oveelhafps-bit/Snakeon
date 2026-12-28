@@ -272,8 +272,11 @@ body.lowh.land :is(#mpaga,#mprize,#mrest) .box{width:min(100%,520px)}body.lowh.l
 #rscods h4{margin:0 0 8px;font-size:15px;text-align:left}
 @keyframes esp{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.esp i{animation:none}}
 body:not(.playing):has(.modal.on) #toasts#toasts{bottom:auto;top:calc(var(--sat) + 8px)}
-.rk li.on{grid-template-columns:38px 58px minmax(0,1fr) auto}.rk li.on canvas{width:58px;height:36px;display:block}.rk li.conv{padding:4px 0 12px}.rk li.conv .btn{margin-top:8px}.rk li.sep{padding:8px 0 2px;font-size:14px}
-.rk li:not(:nth-child(-n+3)).on:has(.p1) .pos{color:inherit}
+.rk li.on{grid-template-columns:34px 44px minmax(0,1fr) auto;padding:9px 14px 9px 10px}.rk li.on canvas{width:44px;height:44px;display:block;border-radius:50%;background:#5f9a3a}.rk li.on .pos{font-size:18px}.rk li.on .m{font-size:17px}.rk li.sep{padding:8px 0 2px;font-size:14px}
+@media (max-width:359px){.rk li.on{grid-template-columns:32px 36px minmax(0,1fr) auto;gap:7px;padding-right:10px}.rk li.on canvas{width:36px;height:36px}.rk .nm{font-size:16px}#rinfo{gap:8px;font-size:14px}#rinfo .btn{padding:0 10px;font-size:15px}.rk li.on .vl{display:none}.rk .sc{font-size:18px}}
+#rinfo{display:flex;align-items:center;gap:12px;min-height:50px;margin:10px 2px 12px;font-size:15px;line-height:1.3;color:var(--mut)}#rinfo span{flex:1;min-width:0}#rinfo b{display:block;color:var(--ink);font-weight:600;font-size:16px}#rinfo .btn{flex:none;width:auto;min-height:46px;padding:0 14px;font-size:16px}
+#mask .apel{display:block;margin:0 0 12px;text-align:left;font-size:15px;color:var(--mut)}#mask .apel input{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;border:2px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:18px;font-weight:600;text-align:center}#orank .ver span span{white-space:nowrap}#orank p{margin:2px 0 0;font-size:14px}
+#orank .ver{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:6px 12px;border:0;border-radius:14px;background:rgba(0,0,0,.22);color:var(--mut);font:inherit;cursor:pointer}#orank .ver .i{flex:none;color:#ffd34d}#orank .ver .i:last-child{color:inherit;transform:rotate(180deg)}
 #orank{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.3;color:var(--mut)}#orank b{color:var(--ink)}#orank.top b{color:#ffd34d}#orank .btn{width:100%}#orank .lk{margin-left:6px;padding:10px 4px;border:0;background:none;color:#ffd34d;font:inherit;font-weight:600;cursor:pointer}
 .rk li.empty canvas{display:block;width:200px;height:110px;margin:0 auto 10px}
 </style>
@@ -398,9 +401,9 @@ body.land .hero{grid-template-columns:1.15fr 1fr;align-items:center}body.land .h
 ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .rk li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--card)}
 .rk .pos{font-weight:700;font-size:20px;text-align:center;color:var(--mut)}
-.rk li:nth-child(1) .pos{color:#ffd34d}.rk li:nth-child(2) .pos{color:#dfe8ef}.rk li:nth-child(3) .pos{color:#f0a868}
+.rk .m{justify-self:center;width:32px;height:32px;border-radius:50%;font-size:17px;line-height:32px;color:#2b1c00;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}.rk .m1{background:#ffd34d}.rk .m2{background:#dfe8ef}.rk .m3{background:#f0a868}
 .rk .nm{display:block;font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk .meta{display:block;font-size:13px;color:var(--mut)}
+.rk .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mut)}
 .rk .sc{font-weight:700;font-size:21px;color:var(--gold)}
 .rk li.me{box-shadow:inset 0 0 0 2.5px var(--leaf)}
 .rk li.empty{display:block;background:none;text-align:center;color:var(--mut);padding:22px 10px}.rk li.empty .btn{display:flex;width:max-content;min-width:min(100%,260px);margin:16px auto 0}
@@ -411,6 +414,7 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
     <div class="chips" id="rmodes" role="group" aria-label="Modo"></div>
     <div class="seg" id="rscope" role="group" aria-label="Onde"><button data-s="local" aria-pressed="true">Só meus</button><button data-s="sem" aria-pressed="false">Semana</button><button data-s="tudo" aria-pressed="false">Geral</button></div>
     <div class="who" id="rwho">Você aparece como <b id="rnick"></b><button id="rnickedit">mudar</button></div>
+    <div id="rinfo" hidden></div>
     <ol class="rk" id="rlist"></ol>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
@@ -709,7 +713,7 @@ body.freegame .hsc small{color:#e4f3dc}
 .stats div{padding:9px 6px;border-radius:15px;background:rgba(0,0,0,.25)}
 .stats b{display:block;font-size:23px;line-height:1.1}
 .stats span{font-size:13px;color:var(--mut)}
-.earn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:18px;margin-bottom:6px}
+.earn{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:18px;margin-bottom:6px}
 .earn small{color:var(--mut);font-weight:500;font-size:14px}
 .col{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .col .btn{width:100%}
@@ -984,6 +988,7 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
     <h3 id="atitle"></h3>
     <canvas id="acv" aria-hidden="true" hidden></canvas>
     <p class="why" id="atext"></p>
+    <label class="apel" id="aapel" hidden>Seu apelido<input id="aapin" maxlength="16" autocomplete="off" enterkeyhint="done"></label>
     <p class="why nota" id="anota" hidden>Menor de 18 anos: peça a um responsável. Ao pagar, você aceita os <a href="https://www.snakeon.com.br/termos/" target="_blank" rel="noopener">termos de uso</a>, com 7 dias para desistir.</p>
     <div class="col"><button class="btn gold" id="ayes"></button><button class="btn ghost" id="ano" data-close>Cancelar</button></div>
   </div>
