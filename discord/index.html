@@ -272,6 +272,9 @@ body.lowh.land :is(#mpaga,#mprize,#mrest) .box{width:min(100%,520px)}body.lowh.l
 #rscods h4{margin:0 0 8px;font-size:15px;text-align:left}
 @keyframes esp{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.esp i{animation:none}}
 body:not(.playing):has(.modal.on) #toasts#toasts{bottom:auto;top:calc(var(--sat) + 8px)}
+.rk li.on{grid-template-columns:38px 58px minmax(0,1fr) auto}.rk li.on canvas{width:58px;height:36px;display:block}.rk li.conv{padding:4px 0 12px}.rk li.conv .btn{margin-top:8px}.rk li.sep{padding:8px 0 2px;font-size:14px}
+.rk li:not(:nth-child(-n+3)).on:has(.p1) .pos{color:inherit}
+#orank{margin:0 0 10px;text-align:center;font-size:15px;line-height:1.3;color:var(--mut)}#orank b{color:var(--ink)}#orank.top b{color:#ffd34d}#orank .btn{width:100%}#orank .lk{margin-left:6px;padding:10px 4px;border:0;background:none;color:#ffd34d;font:inherit;font-weight:600;cursor:pointer}
 .rk li.empty canvas{display:block;width:200px;height:110px;margin:0 auto 10px}
 </style>
 <style>
@@ -406,8 +409,8 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Ranking</h2></div>
   <div class="pane">
     <div class="chips" id="rmodes" role="group" aria-label="Modo"></div>
-    <div class="seg" id="rscope" role="group" aria-label="Onde"><button data-s="local" aria-pressed="true">Neste aparelho</button><button data-s="online" aria-pressed="false">Online</button></div>
-    <div class="who">Você aparece como <b id="rnick"></b><button id="rnickedit">mudar</button></div>
+    <div class="seg" id="rscope" role="group" aria-label="Onde"><button data-s="local" aria-pressed="true">Só meus</button><button data-s="sem" aria-pressed="false">Semana</button><button data-s="tudo" aria-pressed="false">Geral</button></div>
+    <div class="who" id="rwho">Você aparece como <b id="rnick"></b><button id="rnickedit">mudar</button></div>
     <ol class="rk" id="rlist"></ol>
   </div>
   <div class="backbar"><button class="btn ghost" data-back><svg class="i"><use href="#i-back"/></svg>Voltar</button></div>
@@ -463,7 +466,8 @@ ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:
   <div class="hd"><button class="ico" data-back aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button><h2>Ajustes</h2></div>
   <div class="pane"><div class="secs">
     <div class="sec"><h3 class="dh">Você</h3>
-      <div class="row"><label for="nick">Seu nome no ranking</label><input id="nick" maxlength="16" autocomplete="nickname" enterkeyhint="done"></div>
+      <div class="row"><label for="nick">Seu apelido</label><input id="nick" maxlength="16" autocomplete="nickname" enterkeyhint="done"></div>
+      <div class="row" id="rkrow" hidden><svg class="i"><use href="#i-trophy"/></svg><span class="lb">Ranking online<small>Todo mundo vê seu apelido, skin e pontos</small></span><button class="sw" id="rksw" aria-label="Ranking online"></button></div>
       <div class="row col"><span class="lb">Progresso<small>Leve moedas, skins e recordes para outro aparelho</small></span>
         <div class="duo"><button class="btn" id="prcopy"><svg class="i"><use href="#i-copy"/></svg>Copiar</button><button class="btn ghost" id="prpaste">Trazer código</button></div></div>
     </div>
@@ -913,6 +917,7 @@ body.replaying .stk,body.replaying #gbar,body.replaying #dpad,body.replaying #pw
     <div class="or">
     <div class="stats" id="ostats"></div>
     <div class="earn" id="oearn"></div>
+    <div id="orank" role="status" hidden></div>
     <div class="col">
       <button class="btn gold" id="oagain"><svg class="i"><use href="#i-restart"/></svg>Jogar de novo</button>
       <div class="duo"><button class="btn ghost" id="omenu"><svg class="i"><use href="#i-home"/></svg>Menu</button><button class="btn ghost" id="ocopy"><svg class="i"><use href="#i-copy"/></svg>Copiar</button></div>

@@ -35,7 +35,7 @@ function defaultSave() {
     nick: 'Jogador ' + rndi(100, 999), mode: 'livre', speed: 1,
     set: { qturn: false, edget: false, sfx: true, music: true, vib: true, ctrl: 'joy', joyfix: true, grid: true, sens: 'media', fctl: 'joy', onehand: true, hand: 'dir', orient: 'auto', oside: 'esq', cv: 2, jpx: -1, jpy: -1, jlx: -1, jly: -1, jsz: 1, fs: false, jsens: 'media', bots: 'normal', bigboard: true, vsfx: 1, vmus: 1, eco: false, cb: false },
     stats: { games: 0, fruits: 0, gems: 0, powers: 0, kills: 0, time: 0, maxLen: 0, maxScore: 0, maxCombo: 0, maxKills: 0, maxTempo: 0, maxSurvive: 0, maxFree: 0, modes: [], wins: 0, bosses: 0, chests: 0, online: 0, maxKillsFree: 0, podium: 0, fug: 0 },
-    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], pend: '', pendT: 0, pendU: '', xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], recibos: [], recT: 0, gp: [], comp: 0, passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
+    best: {}, scores: {}, ach: {}, updated: 0, unl: [], themes: ['jardim'], thv: 0, buys: [], rk: '', rkon: 0, pend: '', pendT: 0, pendU: '', xp: 0, tut: false, custom: { a: '#86e86e', b: '#38a94c', o: '#1c6a2c', p: 0 }, streak: { n: 0, last: '' }, trail: 'none', trails: ['none'], recibos: [], recT: 0, gp: [], comp: 0, passe: { t: '', p: 0, got: [], h: {} }, daily: { day: '', p: {}, got: [], modes: [] }
   };
 }
 let S = defaultSave();
@@ -67,6 +67,7 @@ function mergeSave(a, b) {
   if (Array.isArray(b.buys)) o.buys = [...new Set([...o.buys, ...b.buys.filter(x => typeof x === 'string' && x.length < 60)])].slice(0, 200);
   if (Array.isArray(b.trails)) o.trails = [...new Set([...o.trails, ...b.trails.filter(x => typeof x === 'string')])];
   if (Array.isArray(b.recibos)) o.recibos = [...new Set([...o.recibos, ...b.recibos.filter(x => /^(dono|mostra)\.[a-zA-Z0-9_.-]{100,170}$/.test(x))])].slice(0, 160); // só guarda: quem decide é a assinatura
+  if (/^[a-f0-9]{32}$/.test(b.rk)) { o.rk = b.rk; o.rkon = [1, 2].includes(b.rkon) ? b.rkon : 0; } else if (b.rkon === 2) o.rkon = 2;
   o.recT = Math.max(num(o.recT), num(b.recT)); if (b.comp) o.comp = 1;
   if (APP && Array.isArray(b.gp)) o.gp = [...new Set([...o.gp, ...b.gp.filter(x => typeof x === 'string' && x.length < 40)])].slice(0, 80);
   const bp = b.passe;
@@ -389,6 +390,7 @@ for (const t of THEMES) t.price = t.ch || t.id === 'jardim' ? 0 : THEME_PRICE[t.
 // loja: com moedas só as skins comuns (até 100) e os cenários; as raras, épicas e lendárias e todos os efeitos (rastros)
 // são pagos com dinheiro de verdade, pelo Mercado Pago. PAY_URL é o endereço do servidor de pagamento (vazio: ainda não ligado)
 const PAY_URL = 'https://snakeon-loja.oveelhafps.workers.dev';
+const RANK_URL = 'https://snakeon-ranking.oveelhafps.workers.dev'; // servidor do ranking online. Vazio: só existe o ranking deste aparelho
 const RECIBO_PUB = 'KDQA1QTcU_DwArfp4OoZhvQYW9ej8q9yYtYHvlztdPY.BguPNG6osk_-BsRuBDxiJ3nQ-1DwhdcaGi9tGBkD36A'; // chave pública que confere os recibos: x.y, como o servidor mostra em /chave. Vazia: nenhum item pago vale e nada é vendido
 const SITE = 'https://www.snakeon.com.br/', CASA_VELHA = 'oveelhafps-bit.github.io'; // endereço oficial; o antigo continua no ar para quem já jogava lá
 const PAY_SITE = SITE + 'jogar/'; // o jogo no site (a página inicial fica um nível acima)
@@ -2562,10 +2564,10 @@ function rankRow(pos, name, score, meta, me) {
 function renderRank() {
   if (modeById(rmode).noRank) rmode = 'livre';
   $('#rmodes').innerHTML = MODES.filter(m => !m.noRank).map(m => `<button class="chip" data-rm="${m.id}" aria-pressed="${m.id === rmode}">${esc(m.name)}</button>`).join('');
-  const nuvem = !!(window.claude && typeof window.claude.use === 'function'); $('#rscope').hidden = !nuvem; if (!nuvem) rscope = 'local'; // no site e no aplicativo só existe o ranking deste aparelho
+  const nuvem = !!(window.claude && typeof window.claude.use === 'function'); const rko = rankOn(); $('#rscope').hidden = !nuvem && !rko; if (!nuvem && !rko) rscope = 'local'; $('#rscope [data-s=sem]').hidden = !rko; if (nuvem && rscope === 'sem') rscope = 'tudo';
   for (const b of $$('#rscope button')) b.setAttribute('aria-pressed', b.dataset.s === rscope);
-  $('#rnick').textContent = S.nick;
-  if (rscope === 'online') { loadOnline(); return; }
+  $('#rnick').textContent = S.nick; $('#rwho').hidden = rko && rscope !== 'local' && S.rkon !== 1;
+  if (rscope !== 'local') { if (rko) rankDesenha(); else loadOnline(); return; }
   const list = S.scores[rmode] || [];
   $('#rlist').innerHTML = list.length
     ? list.map((e, i) => rankRow(i + 1, e.n, e.s, `${(SPEEDS[e.d] || SPEEDS[1]).name} · tam. ${e.l} · ${dateStr(e.t)}`, false)).join('')
@@ -2579,7 +2581,7 @@ async function loadOnline() {
   ol.innerHTML = '<li class="empty">Carregando ranking…</li>';
   try {
     const r = await Cloud.board(rmode);
-    if (req !== onlineReq || rscope !== 'online' || screen !== 'rank') return;
+    if (req !== onlineReq || rscope !== 'tudo' || screen !== 'rank') return;
     ol.innerHTML = r.rows.length
       ? r.rows.map((e, i) => rankRow(i + 1, e.n, e.s, `${(SPEEDS[e.d] || SPEEDS[1]).name} · tam. ${e.l}`, e.id === Cloud.uid)).join('') + (r.cached ? '<li class="empty">Pode estar desatualizado.</li>' : '')
       : '<li class="empty">Ninguém pontuou neste modo ainda. Faça o primeiro recorde!</li>';
@@ -2653,7 +2655,7 @@ function renderAch() {
 
 /* ajustes */
 function renderSettings() {
-  if (document.activeElement !== $('#nick')) $('#nick').value = S.nick;
+  if (document.activeElement !== $('#nick')) $('#nick').value = S.nick; $('#rkrow').hidden = !rankOn(); $('#rksw').setAttribute('aria-pressed', S.rkon === 1); $('#rksw').classList.toggle('on', S.rkon === 1);
   for (const k of ['sfx', 'music', 'vib', 'grid']) $('#t-' + k).setAttribute('aria-pressed', !!S.set[k]);
   for (const b of $$('#ctrl button')) b.setAttribute('aria-pressed', b.dataset.c === S.set.ctrl);
   $('#ctrlnote').textContent = ctrlNote(S.set.ctrl);
@@ -2697,7 +2699,7 @@ async function progLoad(txt) {
   } catch (e) { return false; }
 }
 // o que foi pago com dinheiro continua valendo mesmo apagando o progresso ou trazendo o de outro aparelho
-function voltaPagos(v) { S.recibos = [...new Set([...v.recibos, ...S.recibos])]; S.gp = v.gp.slice(); S.buys = [...new Set([...v.buys, ...S.buys])]; S.comp = 1; }
+function voltaPagos(v) { S.recibos = [...new Set([...v.recibos, ...S.recibos])]; S.gp = v.gp.slice(); S.buys = [...new Set([...v.buys, ...S.buys])]; S.comp = 1; if (!S.rk) { S.rk = v.rk; S.rkon = v.rkon; } }
 /* mudança para www.snakeon.com.br: o endereço antigo continua abrindo o jogo, e o progresso vai junto no link */
 const noAntigo = () => !APP && location.hostname === CASA_VELHA;
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches);
@@ -2800,6 +2802,7 @@ function buildUI() {
     S.tut = true; startGame(m); S.tut = tut; S.mode = prev; save();
     if (G) { G.state = 'paused'; G.pausedFrom = 'ready'; openStickEditor('set'); }
   };
+  $('#rksw').addEventListener('click', () => { Snd.click(); if (S.rkon === 1) rankSai(); else rankEntra(); });
   const nk = $('#nick');
   nk.addEventListener('change', () => setNick(nk.value));
   nk.addEventListener('blur', () => setNick(nk.value));
@@ -4412,6 +4415,67 @@ function buildNet() {
   $('#roomcopy').onclick = () => { Snd.click(); mandar('Entre na minha sala do Snake.ON! Toque no link: ' + netLink() + ' (código ' + NET.code + ')', 'Convite copiado!', 'Código: ' + NET.code); };
 }
 
+/* ---------- ranking online ----------
+   No começo da partida o servidor dá um bilhete (modo, velocidade e hora). No fim o jogo devolve o bilhete com os pontos, e o servidor confere se dava para fazer aquilo naquele tempo.
+   S.rkon: 0 ainda não respondeu, 1 participa, 2 saiu. S.rk: número secreto deste jogador, que só serve para o servidor saber qual linha é dele */
+const RK = { cache: new Map(), req: 0 };
+const rankOn = () => !!RANK_URL && !DISC && !window.claude;
+const rankModo = m => { const x = MODES.find(o => o.id === m); return !!x && !x.noRank && !x.zen; };
+async function rankPede(rota, corpo, ms) { const r = await timeout(fetch(RANK_URL + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), credentials: 'omit', cache: 'no-store' }), ms || 9000); return r.json(); }
+function rankComeca(g) { // só pede o bilhete; nenhum dado de quem joga vai junto
+  if (!rankOn() || !g || g.net || g.duel || g.demo || S.rkon === 2 || !rankModo(g.mode)) return;
+  const pega = de => rankPede('/inicio', { modo: g.mode, vel: g.speed }, 6000).then(d => { if (d && typeof d.t === 'string' && g.time < 2500) g.bil = d.t; }).catch(() => { if (de && g.state === 'ready') setTimeout(() => { if (g === G && g.state === 'ready') pega(false); }, 2500); });
+  pega(true);
+}
+function rankFim(g, sc) {
+  const el = $('#orank'); el.hidden = true; el.textContent = ''; if (!rankOn() || !(sc > 0) || g.net || g.duel || !rankModo(g.mode) || S.rkon === 2) return;
+  const dados = { t: g.bil, pts: sc, tam: g.maxLen, fr: g.fruits, ge: g.gems, pe: g.pellets || 0, ki: g.kills, bo: g.bossKills || 0, ba: g.chests || 0, seg: Math.round(g.time / 100) / 10 };
+  if (!g.bil) { if (S.rkon === 1) { el.hidden = false; el.textContent = 'Sem internet no começo da partida: os pontos ficaram só neste aparelho.'; } return; }
+  el.hidden = false;
+  if (S.rkon === 1) { rankManda(g, dados); return; }
+  el.innerHTML = '<button class="btn" type="button"><svg class="i"><use href="#i-trophy"/></svg>Pôr no ranking online</button>';
+  el.firstChild.onclick = () => { Snd.click(); rankEntra(() => rankManda(g, dados)); };
+}
+async function rankManda(g, dados, de) {
+  const el = $('#orank'), meu = () => g === G; g.rkEnv = true; el.textContent = 'Enviando para o ranking...';
+  const nk = nomeLimpo(S.nick);
+  try {
+    const d = await rankPede('/fim', { ...dados, eu: S.rk, nick: S.nick, skin: S.skin, prova: PROVA.get(itemDe('sk', skinById(S.skin))) }); RK.cache.clear(); if (!meu()) return;
+    if (d.ok) { el.innerHTML = `<b>${d.sem.p}º da semana</b> e ${d.tudo.p}º no geral${d.sem.melhor ? '' : '. Vale a sua melhor partida'}`; el.classList.toggle('top', d.sem.p <= 10 && d.sem.melhor); if (d.sem.melhor && d.sem.p <= 3) confetti($('#mover .box')); if (d.nick === 'Jogador' && nk === 'Jogador' && S.nick !== 'Jogador') el.append('. Este apelido não pode aparecer: troque em Ajustes.'); }
+    else el.textContent = d.erro === 'espere' ? 'Muitas partidas seguidas. Esta ficou só neste aparelho.' : 'Esta partida não entrou no ranking online.';
+  } catch (e) { if (!meu()) return; el.innerHTML = 'Sem ligação com o ranking.<button class="lk" type="button">Tentar de novo</button>'; el.querySelector('button').onclick = () => { Snd.click(); rankManda(g, dados, true); }; }
+}
+function rankEntra(depois) {
+  ask('Entrar no ranking online?', `Todo mundo vai ver o seu apelido, "${nomeLimpo(S.nick)}", a sua skin e os seus pontos. Use um apelido que não seja o seu nome. Dá para sair quando quiser, em Ajustes.`, 'Entrar', () => {
+    if (!/^[a-f0-9]{32}$/.test(S.rk)) S.rk = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    S.rkon = 1; save(); if (screen === 'set') renderSettings(); if (screen === 'rank') renderRank(); if (depois) depois(); else toast('Pronto! As próximas partidas entram no ranking.', 'trophy');
+  }, 'Agora não');
+}
+function rankSai() {
+  ask('Sair do ranking online?', 'O seu apelido e todos os seus pontos são apagados de lá. Os recordes deste aparelho continuam.', 'Sair e apagar', async () => {
+    try { const d = S.rk ? await rankPede('/sair', { eu: S.rk }) : { ok: true }; if (!d.ok) throw 0; S.rkon = 2; RK.cache.clear(); save(); toast('Você saiu do ranking online.', 'check'); } catch (e) { toast('Sem ligação com o ranking agora. Tente de novo.', 'x'); }
+    renderSettings();
+  });
+}
+function rankDesenha() { // aba Semana ou Todos os tempos
+  const ol = $('#rlist'), m = rmode, tudo = rscope === 'tudo', req = ++RK.req, ck = m + tudo, c = RK.cache.get(ck);
+  if (!rankModo(m)) { ol.innerHTML = '<li class="empty">O Zen não entra no ranking online, porque ele não tem fim.</li>'; return; }
+  if (c) poe(c.d); else ol.innerHTML = '<li class="empty">Carregando ranking...</li>'; if (c && Date.now() - c.t < 20000) return;
+  rankPede('/top', { modo: m, tudo, eu: S.rkon === 1 ? S.rk : undefined }).then(d => { if (!d.ok) throw 0; RK.cache.set(ck, { t: Date.now(), d }); if (vale()) poe(d); })
+    .catch(() => { if (!vale() || c) return; ol.innerHTML = '<li class="empty">Sem ligação com o ranking agora.<button class="btn" type="button">Tentar de novo</button></li>'; ol.querySelector('button').onclick = () => { Snd.click(); renderRank(); }; });
+  function vale() { return req === RK.req && screen === 'rank' && rscope !== 'local'; }
+  function linha(p, x, eu) { return `<li class="on${eu ? ' me' : ''}"><span class="pos">${p}</span><canvas data-k="${SKINS.some(o => o.id === x.k) ? x.k : 'jardim'}" aria-hidden="true"></canvas><span><b class="nm">${esc(nomeLimpo(x.n))}</b><small class="meta">${(SPEEDS[x.d] || SPEEDS[1]).name}, tamanho ${fmt(num(x.l))}</small></span><span class="sc">${fmt(num(x.s))}</span></li>`; }
+  function poe(d) {
+    const l = Array.isArray(d.lista) ? d.lista.slice(0, 100) : [], fora = d.eu && d.eu.p > l.length;
+    const jogar = `<button class="btn gold" id="rplay"><svg class="i"><use href="#i-play"/></svg>Jogar ${esc(modeById(m).name)}</button>`;
+    ol.innerHTML = (S.rkon === 1 ? '' : '<li class="empty conv">Você ainda não aparece aqui.<button class="btn" id="rkentra"><svg class="i"><use href="#i-trophy"/></svg>Quero participar</button></li>')
+      + (l.length ? l.map((x, i) => linha(i + 1, x, x.eu)).join('') + (fora ? '<li class="empty sep">A sua posição</li>' + linha(d.eu.p, { ...d.eu, n: S.nick, k: S.skin }, true) : '') : `<li class="empty">${tudo ? 'Ninguém pontuou neste modo ainda.' : 'Ninguém pontuou nesta semana ainda.'} O primeiro lugar está livre!${jogar}</li>`);
+    if ($('#rkentra')) $('#rkentra').onclick = () => { Snd.click(); rankEntra(); };
+    if ($('#rplay')) $('#rplay').onclick = () => { Snd.click(); S.mode = m; save(); startGame(m); };
+    const cv = [...ol.querySelectorAll('canvas')]; let i = 0; (function mais() { if (!vale()) return; for (let k = 0; k < 8 && i < cv.length; k++, i++) { const p = prepCanvas(cv[i]); if (p) drawCurvy(p.c, p.w, p.h, cv[i].dataset.k, 'r' + i, 0, { n: 14, cell: p.h / 3.9 }); } if (i < cv.length) requestAnimationFrame(mais); })();
+  }
+}
+
 /* ---------- fluxo da partida ---------- */
 let lastInv = '', shownScore = 0, lastSecs = '', overAnim = 0, lastArena = '', DUEL = [0, 0], DUELKEEP = false, lastTb = -1;
 const HC = {};
@@ -4468,6 +4532,7 @@ function startGame(modeId) {
     if (G.net === 'client') { G.snakes = [G.snakes[0]]; G.snakes[0].id = NET.myId; G.snakes[0].alive = false; G.snakes[0].pts = []; G.foods = []; }
     return;
   }
+  rankComeca(G);
   showHint(true);
 }
 const MAPA = { Labirinto: 'Labirinto: cuidado com os muros', Lagoa: 'Lagoa: a água deixa a cobra lenta', Portais: 'Portais: saia no da mesma cor', Pedreira: 'Pedreira: cuidado com as pedras' };
@@ -4648,7 +4713,7 @@ function onGameOver(g) {
   if (m === 'arena' || g.free) cells[3] = ['Derrotadas', g.kills];
   if (g.mode === 'tesouro') cells[1] = ['Baús', g.chests];
   $('#ostats').innerHTML = cells.map(([a, b]) => `<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('');
-  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${fuga ? `<small>· ${g.fug.bonus} pela fase</small>` : pos >= 0 ? `<small>· ${pos + 1}º no ranking</small>` : ''}`;
+  $('#oearn').innerHTML = `<i class="coin"></i><span>+<span id="ocoins">0</span> moedas</span>${fuga ? `<small>· ${g.fug.bonus} pela fase</small>` : pos >= 0 ? `<small>· ${pos + 1}º nos seus recordes</small>` : ''}`;
   $('#ocopy').dataset.txt = fuga ? `Escapei na fase ${g.fug.n} do Fugitivo do Snake.ON: ${durTxt(g.fug.t)} com todas as cobras atrás de mim!` : g.fug ? `Aguentei ${mmss(secs)} na fase ${g.fug.n} do Fugitivo do Snake.ON, com todas as cobras atrás de mim!` : `Fiz ${fmt(sc)} pontos no modo ${modeById(m).name} do Snake.ON, com uma cobra de tamanho ${g.maxLen}!`;
   const t0 = performance.now(), run = ++overAnim;
   let lastC = 0;
@@ -4660,7 +4725,7 @@ function onGameOver(g) {
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-  openModal('mover');
+  rankFim(g, sc); openModal('mover');
   if (fuga || (rec && sc > 0)) { setTimeout(() => Snd.record(), 300); confetti($('#mover .box')); }
   setTimeout(checkAch, 500);
 }
@@ -5134,7 +5199,7 @@ var Cloud = {
       try { if ((await user.can('data.write')) === false) this.canWrite = false; } catch (e) { }
       await this.pull();
       if (screen === 'set') renderSettings();
-      if (screen === 'rank' && rscope === 'online') loadOnline();
+      if (screen === 'rank' && rscope === 'tudo') loadOnline();
     } catch (e) { }
   },
   ref() { return this.db.doc('data/users/' + this.uid + '/save'); },
